@@ -3,6 +3,7 @@ package com.qendolin.betterclouds.rendering;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.textures.*;
+import com.mojang.renderpearl.backend.opengl.BorrowedGlTexture;
 import com.qendolin.betterclouds.util.Producer;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import net.minecraft.client.Minecraft;
@@ -10,7 +11,7 @@ import net.minecraft.resources.Identifier;
 
 /**
  * Unifies Minecraft textures, OpenGL texture ids, DH texture wrappers,
- * and Voxy texture wrappers under a single object that provides
+ * and other mod texture wrappers under a single object that provides
  * <code>GpuTextureView</code>s and <code>GpuSampler</code>s for
  * the Blaze3D renderer
  *
@@ -41,7 +42,7 @@ public class TextureWrapper {
     }
 
     public static TextureWrapper fromMcTexture(String name, Identifier mcTextureId, Producer<GpuSampler> customSampler) {
-        var view = Minecraft.getInstance().getTextureManager().getTexture(mcTextureId).getTextureView();
+        var view = Minecraft.getInstance().getTextureManager().getTexture(mcTextureId).textureView();
         return new TextureWrapper(name, 0 /* not cached as it does not go through #from */, view, customSampler.produce()).asBorrowed();
     }
 

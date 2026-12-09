@@ -128,10 +128,6 @@
   "betterclouds.config.entry.samplingScale.description" : "세부 빈도에 영향을 줍니다",
   "betterclouds.config.entry.writeDepth" : "깊이 버퍼 작성",
   "betterclouds.config.entry.writeDepth.description" : "특정 셰이더 효과에서 필요합니다",
-  "betterclouds.config.entry.useIrisFBO" : "Iris FBO 사용",
-  "betterclouds.config.entry.useIrisFBO.description" : "크래시를 경험하지 않는 한 이 항목을 끄지 마세요",
-  "betterclouds.config.entry.irisSupport" : "아이리스 지원",
-  "betterclouds.config.entry.irisSupport.description" : "셰이더가 활성화된 경우 구름 렌더링",
   "betterclouds.config.entry.cloudOverride" : "항상 구름 렌더링",
   "betterclouds.config.entry.cloudOverride.description" : "셰이더 팩 설정에 관계없이 구름을 렌더링합니다",
   "betterclouds.config.entry.shaderPreset" : "셰이더 프리셋",
@@ -146,6 +142,4 @@
   "betterclouds.config.entry.sunPathAngle" : "태양/달 각도",
   "betterclouds.config.entry.sunPathAngle.description" : "셰이더가 이 옵션을 지원하는 경우 태양/달 회전 축의 기울기를 설정합니다",
   "betterclouds.config.entry.upscaleResolutionFactor" : "해상도 스케일 업",
-  "betterclouds.config.entry.upscaleResolutionFactor.description" : "TAAU를 지원하는 셰이더와의 호환성을 위해 사용되는 해상도",
-  "betterclouds.config.text.shaders" : "§4셰이더 지원은 실험적입니다!§r\n일부 셰이더는 작동하고, 다른 셰이더는 작동하지 않습니다.\n셰이더 팩 설정에서 구름을 끄거나 '바닐라'로 설정하는 것이 가장 좋습니다.\n구름이 제대로 표시되지 않으면 아래의 색상 설정을 조정할 수 있습니다."
-}
+  "betterclouds.config.entry.upscaleResolutionFactor.description" : "TAAU를 지원하는 셰이더와의 호환성을 위해 사용되는 해상도"}

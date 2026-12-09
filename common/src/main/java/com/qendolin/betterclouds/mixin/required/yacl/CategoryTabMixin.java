@@ -48,7 +48,7 @@ public abstract class CategoryTabMixin implements CustomCategoryTabDuck {
     @Override
     public void betterclouds$applyOverride() {
         undoButton.active = false;
-        undoButton.visible = false;
+        undoButton.setVisible(false);
         betterclouds$override = true;
 
         try {

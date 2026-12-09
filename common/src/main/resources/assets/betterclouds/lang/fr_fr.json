@@ -117,10 +117,6 @@
   "betterclouds.config.entry.samplingScale.description" : "Affecte la fréquence des détails",
   "betterclouds.config.entry.writeDepth" : "Écrire le tampon de profondeur",
   "betterclouds.config.entry.writeDepth.description" : "Requis par certains effets de shader",
-  "betterclouds.config.entry.useIrisFBO" : "Utiliser Iris FBO",
-  "betterclouds.config.entry.useIrisFBO.description" : "Ne désactivez pas cela à moins que vous ne rencontriez des plantages",
-  "betterclouds.config.entry.irisSupport" : "Prise en charge d'Iris",
-  "betterclouds.config.entry.irisSupport.description" : "Afficher les nuages lorsque les shaders sont actifs",
   "betterclouds.config.entry.cloudOverride" : "Toujours afficher les nuages",
   "betterclouds.config.entry.cloudOverride.description" : "Affiche les nuages indépendamment des paramètres du pack de shaders",
   "betterclouds.config.entry.shaderPreset" : "Préréglage de shader",
@@ -135,6 +131,4 @@
   "betterclouds.config.entry.sunPathAngle" : "Angle du soleil/lune",
   "betterclouds.config.entry.sunPathAngle.description" : "Inclinaison de l'axe de rotation du soleil/lune, pour la compatibilité avec les shaders qui prennent en charge cette option",
   "betterclouds.config.entry.upscaleResolutionFactor" : "Mise à l'échelle de la résolution",
-  "betterclouds.config.entry.upscaleResolutionFactor.description" : "La résolution utilisée pour le suréchantillonnage, pour la compatibilité avec les shaders qui prennent en charge TAAU",
-  "betterclouds.config.text.shaders" : "§4Le support des shaders est expérimental !§r\nCertains shaders fonctionnent, d'autres pas.\nIl est préférable de désactiver les nuages dans les paramètres du pack de shaders ou de les définir sur 'vanilla' si cela est possible.\nVous pouvez jouer avec les paramètres de couleur ci-dessous si les nuages ne semblent pas corrects."
-}
+  "betterclouds.config.entry.upscaleResolutionFactor.description" : "La résolution utilisée pour le suréchantillonnage, pour la compatibilité avec les shaders qui prennent en charge TAAU"}

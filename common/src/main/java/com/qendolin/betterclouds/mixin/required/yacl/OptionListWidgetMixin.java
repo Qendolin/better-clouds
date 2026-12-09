@@ -76,7 +76,7 @@ public abstract class OptionListWidgetMixin extends AbstractSelectionList<Option
                 return List.of();
             }
 
-            public void extractContent(@NonNull GuiGraphicsExtractor context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
+            public void extractContent(@NonNull GuiGraphicsExtractor context, boolean hovered) {
             }
         };
         try {

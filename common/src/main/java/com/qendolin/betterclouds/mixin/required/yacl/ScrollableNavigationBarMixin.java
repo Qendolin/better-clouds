@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class ScrollableNavigationBarMixin {
 
     @Inject(method = "extractWidgetRenderState", at = @At("HEAD"))
-    private void betterclouds$drawTranslucentBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a, CallbackInfo ci) {
+    private void betterclouds$drawTranslucentBackground(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         Minecraft client = Minecraft.getInstance();
         if (!CustomScrollableNavigationBar.betterclouds$useTranslucentTheme(client)) {
             return;

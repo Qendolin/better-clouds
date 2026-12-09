@@ -31,7 +31,7 @@ public class ConfigScreen extends YACLScreen {
         }
         tabNavigationBar = new CustomScrollableNavigationBar(this.width, tabManager, config.categories()
                 .stream()
-                .map(category -> {
+                .<dev.isxander.yacl3.gui.tab.TabExt>map(category -> {
                     if (category instanceof PlaceholderCategory placeholder)
                         return new PlaceholderTab(placeholder, this);
                     var tab = new CategoryTab(this, category, tabArea);
@@ -60,9 +60,9 @@ public class ConfigScreen extends YACLScreen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+    public void extractBackground(GuiGraphicsExtractor context) {
         if (minecraft.level == null) {
-            this.extractPanorama(context, delta);
+            this.extractPanorama(context);
             this.extractBlurredBackground(context);
         }
         this.extractMenuBackground(context);
@@ -105,7 +105,7 @@ public class ConfigScreen extends YACLScreen {
         }
 
         @Override
-        public void extractBackground(@NonNull GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+        public void extractBackground(@NonNull GuiGraphicsExtractor context) {
             // nothing
         }
 

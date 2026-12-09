@@ -1,24 +1,22 @@
 package com.qendolin.betterclouds.mixin.required;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.resource.GraphicsResourceAllocator;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.api.commands.RenderPass;
-import com.mojang.renderpearl.api.textures.GpuTextureView;
 import com.mojang.renderpearl.frontend.FrontendRenderPass;
-import com.qendolin.betterclouds.compat.IrisCompat;
 import com.qendolin.betterclouds.rendering.CloudRenderCoordinator;
 import net.minecraft.client.CloudStatus;
 import net.minecraft.client.renderer.CloudRenderer;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.chunk.ChunkSectionsToRender;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
-import net.minecraft.client.renderer.oit.OitRenderPassProvider;
 import net.minecraft.client.renderer.oit.OitStage;
 import net.minecraft.client.renderer.state.OptionsRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector4f;
 import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -41,7 +39,7 @@ public abstract class LevelRendererMixin {
     private Vec3 betterclouds$lastCameraPos;
 
     @Inject(at = @At("HEAD"), method = "render")
-    private void captureFrustumAndCheckState(GraphicsResourceAllocator resourceAllocator, boolean renderOutline, CameraRenderState cameraState, GpuBufferSlice terrainFog, Vector4f fogColor, boolean shouldRenderSky, boolean hasPostEffects, CallbackInfo ci) {
+    private void captureFrustumAndCheckState(GraphicsResourceAllocator resourceAllocator, boolean renderOutline, CameraRenderState cameraState, GpuBufferSlice terrainFog, boolean hasPostEffects, CallbackInfo ci) {
         betterclouds$replaceClouds = false;
         betterclouds$renderClouds = null;
         CloudRenderCoordinator.instance.captureFrustum(cameraState);
@@ -49,14 +47,16 @@ public abstract class LevelRendererMixin {
     }
 
     @Inject(method = "render", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/framegraph/FrameGraphBuilder;execute(Lcom/mojang/blaze3d/resource/GraphicsResourceAllocator;Lcom/mojang/blaze3d/framegraph/FrameGraphBuilder$Inspector;)V"))
-    private void prepareClouds(GraphicsResourceAllocator allocator, boolean renderOutline,
-                               CameraRenderState camera, GpuBufferSlice terrainFog, Vector4f fogColor,
-                               boolean renderSky, boolean hasPostEffects, CallbackInfo ci) {
+            target = "Lnet/minecraft/client/renderer/LevelRenderer;addMainPass(Lcom/mojang/blaze3d/framegraph/FrameGraphBuilder;Lnet/minecraft/client/renderer/feature/FeatureRenderDispatcher$PreparedFrame;Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;Lnet/minecraft/client/renderer/chunk/ChunkSectionsToRender;Z)V"))
+    private void prepareClouds(GraphicsResourceAllocator resourceAllocator, boolean renderOutline,
+                               CameraRenderState cameraState, GpuBufferSlice fogBuffer,
+                               boolean consistentDepthRequired, CallbackInfo ci) {
         if (optionsRenderState.cloudStatus != CloudStatus.OFF) {
-            betterclouds$lastCameraPos = camera.pos;
-            betterclouds$replaceClouds = CloudRenderCoordinator.instance.renderClouds(
-                    render -> betterclouds$renderClouds = render, camera.pos, camera.cameraEntityPartialTicks);
+            betterclouds$lastCameraPos = cameraState.pos;
+            betterclouds$replaceClouds = CloudRenderCoordinator.instance.prepareRenderClouds(
+                    render -> betterclouds$renderClouds = render, cameraState.pos, cameraState.cameraEntityPartialTicks);
+        } else {
+            betterclouds$replaceClouds = false;
         }
     }
 
@@ -67,24 +67,38 @@ public abstract class LevelRendererMixin {
      * fixes <a href="https://github.com/Qendolin/better-clouds/issues/394">#394</a><br>
      * only runs if player is below cloud level
      */
-    @Inject(method = "executeSolid", at = @At("TAIL"))
-    private void renderCloudsBeforeTransparent(ChunkSectionsToRender chunkSectionsToRender, FeatureRenderDispatcher.PreparedFrame featureFrame, RenderPass renderPass, CallbackInfo ci) {
-        if (betterclouds$renderClouds == null || betterclouds$lastCameraPos == null || IrisCompat.instance.isShadersEnabled()) return;
-
+    @Inject(method = "executeClassicTransparency", at = @At(value = "HEAD"))
+    private void renderCloudsBeforeTransparent(ChunkSectionsToRender chunkSectionsToRender, ChunkSectionsToRender.ImprovedFogTextures improvedFogTextures, FeatureRenderDispatcher.PreparedFrame featureFrame, RenderPass renderPass, boolean unused, CallbackInfo ci) {
         var r = CloudRenderCoordinator.instance.renderer;
         if (betterclouds$lastCameraPos.y > (r != null ? r.getCloudHeight() : Integer.MAX_VALUE)) return;
 
         Consumer<RenderPass> render = betterclouds$renderClouds;
         betterclouds$renderClouds = null;
-        render.accept(renderPass instanceof FrontendRenderPass && !((FrontendRenderPassAccessor) renderPass).isClosed() ? renderPass : null);
+        if (render != null) render.accept(renderPass instanceof FrontendRenderPass && !((FrontendRenderPassAccessor) renderPass).isClosed() ? renderPass : null);
     }
 
     /**
      * after transparency, before debug, only runs if player is above cloud level<br>
      * todo: implement oit
      */
-    @Inject(method = "executeOutline", at = @At("HEAD"))
-    private void renderCloudsAfterTransparent(CallbackInfo ci) {
+    @Inject(method = "executeOutline", at = @At("TAIL"))
+    private void checkRenderCloudsAfterTransparent(FeatureRenderDispatcher.PreparedFrame featureFrame, CallbackInfo ci) {
+        if (featureFrame.hasAnySeeThrough()) return;
+        better_clouds$renderCloudsIfNotAlready();
+    }
+
+    @Inject(method = "executeSeeThrough", at = @At("TAIL"))
+    private void renderCloudsAfterTransparent(FeatureRenderDispatcher.PreparedFrame featureFrame, RenderTarget mainTarget, CallbackInfo ci) {
+        better_clouds$renderCloudsIfNotAlready();
+    }
+
+    @ModifyExpressionValue(method = "lambda$addCloudsPass$0", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/LevelRenderer;shouldRenderClouds()Z"))
+    private boolean cancelImprovedTransparencyCloudsPass(boolean original) {
+        return false;
+    }
+
+    @Unique
+    private void better_clouds$renderCloudsIfNotAlready() {
         Consumer<RenderPass> render = betterclouds$renderClouds;
         betterclouds$renderClouds = null;
         if (render != null) render.accept(null);
@@ -97,9 +111,8 @@ public abstract class LevelRendererMixin {
     }
 
     @WrapWithCondition(method = "executeOit", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/renderer/CloudRenderer;renderOit(Lnet/minecraft/client/CloudStatus;Lnet/minecraft/client/renderer/oit/OitStage;Lcom/mojang/renderpearl/api/textures/GpuTextureView;Lnet/minecraft/client/renderer/oit/OitRenderPassProvider$Parameters;)V"))
-    private boolean renderVanillaOitClouds(CloudRenderer renderer, CloudStatus status, OitStage stage,
-                                           GpuTextureView depth, OitRenderPassProvider.Parameters parameters) {
+            target = "Lnet/minecraft/client/renderer/LevelRenderer;blitClouds(Lnet/minecraft/client/renderer/oit/OitStage;Lcom/mojang/renderpearl/api/commands/RenderPass;)V"))
+    private boolean renderVanillaOitClouds(LevelRenderer levelRenderer, OitStage stage, RenderPass pass) {
         return !betterclouds$replaceClouds;
     }
 

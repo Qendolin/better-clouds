@@ -7,10 +7,10 @@ import com.mojang.renderpearl.api.textures.GpuTextureView;
 import com.qendolin.betterclouds.BetterCloudsStatic;
 import com.qendolin.betterclouds.config.ConfigManager;
 import com.qendolin.betterclouds.generator.ChunkedGenerator;
-import com.qendolin.betterclouds.mixin.duck.BiomeManagerDuck;
 import com.qendolin.betterclouds.mixin.provider.CloudinessProvider;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.RenderPassLayouts;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.fog.FogData;
 import net.minecraft.core.registries.Registries;
@@ -38,6 +38,7 @@ public abstract class CloudRenderer implements AutoCloseable {
     protected final Minecraft client = Minecraft.getInstance();
     protected ChunkedGenerator generator;
     protected ClientLevel level;
+    protected long worldSeed = 0;
 
     protected float cloudHeight;
 
@@ -73,7 +74,7 @@ public abstract class CloudRenderer implements AutoCloseable {
             return PrepareResult.FALLBACK;
 
         // Rendering clouds when underwater was making them very visible in unloaded chunks
-        if (client.gameRenderer.mainCamera().getFluidInCamera() != FogType.NONE)
+        if (!client.gameRenderer.mainCamera().getFogType().equals(FogType.NONE))
             return PrepareResult.NO_RENDER;
 
         cloudHeight = level.environmentAttributes().getValue(EnvironmentAttributes.CLOUD_HEIGHT, new Vec3(cam.x, cam.y, cam.z)) + ConfigManager.instance().yOffset;
@@ -99,7 +100,7 @@ public abstract class CloudRenderer implements AutoCloseable {
         if (cv == null || dv == null) return null;
         return RenderSystem.getDevice().createCommandEncoder().createRenderPass(
                 () -> BetterCloudsStatic.MODID + ":" + "renderClouds",
-                cv, Optional.empty(), dv, OptionalDouble.empty()
+                RenderPassLayouts.COLOR_DEPTH, cv, Optional.empty(), dv, OptionalDouble.empty()
         );
     }
 
@@ -124,9 +125,7 @@ public abstract class CloudRenderer implements AutoCloseable {
             BetterCloudsStatic.getLogger().warn("No level when getWorldSeed was called?");
             return 0;
         }
-        long seed = ((BiomeManagerDuck) level.getBiomeManager()).betterclouds$biomeSeed();
-        BetterCloudsStatic.getLogger().debug("Biome seed: " + seed);
-        return seed;
+        return worldSeed;
     }
 
     public float getCloudHeight() {
@@ -135,6 +134,9 @@ public abstract class CloudRenderer implements AutoCloseable {
 
     public void setLevel(ClientLevel level) {
         this.level = level;
+        // Biome seeds are no longer exposed on the client since 26.4. Use a random
+        // seed per level so cloud patterns stay deterministic for the session.
+        this.worldSeed = new java.util.Random().nextLong();
     }
 
     public void updateGenerator(Vector3d cam, long cloudTicks, long clientTicks, float tickDelta) {

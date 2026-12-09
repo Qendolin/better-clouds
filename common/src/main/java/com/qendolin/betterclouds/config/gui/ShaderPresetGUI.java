@@ -45,10 +45,7 @@ public class ShaderPresetGUI {
     public final Option<Integer> sunriseEndTime;
     public final Option<Integer> sunsetStartTime;
     public final Option<Integer> sunsetEndTime;
-    public final LabelOption irisDisclaimer;
-    public final Option<Boolean> irisSupport;
     public final Option<Boolean> cloudOverride;
-    public final Option<Boolean> useIrisFBO;
     public final ButtonOption copyPresetButton;
     public final ButtonOption removePresetButton;
     public final List<Tuple<OptionGroup.Builder, List<Option<?>>>> shadersCategory = new ArrayList<>();
@@ -233,24 +230,13 @@ public class ShaderPresetGUI {
                 })
                 .build();
 
-        this.irisDisclaimer = LabelOption.create(Component.translatable(LANG_KEY_PREFIX + ".text.shaders"));
-        this.irisSupport = createOption(boolean.class, "irisSupport")
-                .binding(defaults.irisSupport, () -> config.irisSupport, val -> config.irisSupport = val)
-                .customController(TickBoxController::new)
-                .build();
         this.cloudOverride = createOption(boolean.class, "cloudOverride")
                 .binding(defaults.cloudOverride, () -> config.cloudOverride, val -> config.cloudOverride = val)
-                .customController(TickBoxController::new)
-                .build();
-        this.useIrisFBO = createOption(boolean.class, "useIrisFBO")
-                .binding(defaults.useIrisFBO, () -> config.useIrisFBO, val -> config.useIrisFBO = val)
                 .customController(TickBoxController::new)
                 .build();
 
 
         commonShadersGroup.addAll(List.of(
-                irisDisclaimer,
-                irisSupport,
                 gamma,
                 dayBrightness,
                 nightBrightness,
@@ -259,11 +245,7 @@ public class ShaderPresetGUI {
 
         shadersCategory.add(new Tuple<>(OptionGroup.createBuilder()
                 .name(groupLabel("shaders.general")), shadersGeneralGroup));
-        shadersGeneralGroup.addAll(List.of(
-                irisDisclaimer,
-                irisSupport,
-                cloudOverride
-        ));
+        shadersGeneralGroup.add(cloudOverride);
 
         shadersCategory.add(new Tuple<>(OptionGroup.createBuilder()
                 .name(groupLabel("shaders.presets")), shadersPresetGroup));
@@ -298,8 +280,7 @@ public class ShaderPresetGUI {
                 sunriseEndTime,
                 sunsetStartTime,
                 sunsetEndTime,
-                upscaleResolutionFactor,
-                useIrisFBO
+                upscaleResolutionFactor
         ));
     }
 
@@ -340,6 +321,6 @@ public class ShaderPresetGUI {
         for (ShaderPresetConfig preset : presetsToBeDeleted) {
             config.presets.remove(preset);
         }
-        config.selectedPreset = Mth.clamp(config.presets.indexOf(currentPreset), 0, config.presets.size() - 1);
+        config.selectedPreset = java.lang.Math.clamp(config.presets.indexOf(currentPreset), 0, config.presets.size() - 1);
     }
 }

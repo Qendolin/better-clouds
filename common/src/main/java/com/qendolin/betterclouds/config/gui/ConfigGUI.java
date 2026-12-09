@@ -411,9 +411,9 @@ public class ConfigGUI {
         builder.save(() -> {
                     shaderPresetGUI.onSave();
                     noisePresetGUI.onSave();
-                    config.selectedPreset = Mth.clamp(config.selectedPreset, 0, config.presets.size());
+                    config.selectedPreset = java.lang.Math.clamp(config.selectedPreset, 0, config.presets.size());
                     config.sortShaderPresets();
-                    config.selectedNoisePreset = Mth.clamp(config.selectedNoisePreset, 0, config.noisePresets.size());
+                    config.selectedNoisePreset = java.lang.Math.clamp(config.selectedNoisePreset, 0, config.noisePresets.size());
                     config.sortNoisePresets();
                     ConfigManager.handler().save();
                 })

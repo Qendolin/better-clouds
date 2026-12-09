@@ -46,7 +46,7 @@ public interface MathUtil {
     }
 
     static float smoothstep(float x, float e0, float e1) {
-        x = Mth.clamp((x - e0) / (e1 - e0), 0, 1);
+        x = java.lang.Math.clamp((x - e0) / (e1 - e0), 0, 1);
         return x * x * (3 - 2 * x);
     }
 

@@ -136,7 +136,7 @@ public class Sampler {
             NoiseStack noise1 = detailNoises.get(noiseInd), noise2 = detailNoises.get((noiseInd + 1) % detailNoises.size());
 
             value = Mth.lerp(
-                    Math.pow(Mth.clamp(regionNoiseValue - noiseInd, 0, 1), 5),
+                    Math.pow(java.lang.Math.clamp(regionNoiseValue - noiseInd, 0, 1), 5),
                     noise1.get(x / scale / 128f, z / scale / 128f),
                     noise2.get(x / scale / 128f, z / scale / 128f)
             );
@@ -156,7 +156,7 @@ public class Sampler {
     // https://stackoverflow.com/a/50815919/7448536
     double smoothstep(double edge0, double edge1, double x) {
         // Scale, bias and saturate x to 0..1 range
-        x = Mth.clamp((x - edge0) / (edge1 - edge0), 0.0f, 1.0f);
+        x = java.lang.Math.clamp((x - edge0) / (edge1 - edge0), 0.0f, 1.0f);
         // Evaluate polynomial
         return x * x * (3 - 2 * x);
     }

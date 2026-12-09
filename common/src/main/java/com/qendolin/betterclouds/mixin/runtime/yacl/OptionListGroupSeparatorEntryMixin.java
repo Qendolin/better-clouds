@@ -55,24 +55,24 @@ public abstract class OptionListGroupSeparatorEntryMixin extends ContainerObject
     }
 
     @Inject(method = "extractContent", at = @At("HEAD"), remap = false)
-    private void onBeforeRender(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a, CallbackInfo ci) {
+    private void onBeforeRender(GuiGraphicsExtractor graphics, boolean hovered, CallbackInfo ci) {
         if (betterclouds$beforeRender != null) {
             int x = ((OptionListWidget.Entry) (Object) this).getX();
             int y = ((OptionListWidget.Entry) (Object) this).getY();
             int w = ((OptionListWidget.Entry) (Object) this).getWidth();
             int h = ((OptionListWidget.Entry) (Object) this).getHeight();
-            betterclouds$beforeRender.onBeforeRender(this, graphics, x, y, w, h, mouseX, mouseY, hovered, a);
+            betterclouds$beforeRender.onBeforeRender(this, graphics, x, y, w, h, graphics.mouseX(), graphics.mouseY(), hovered, 0.0f);
         }
     }
 
     @Inject(method = "extractContent", at = @At("RETURN"), remap = false)
-    private void onAfterRender(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a, CallbackInfo ci) {
+    private void onAfterRender(GuiGraphicsExtractor graphics, boolean hovered, CallbackInfo ci) {
         if (betterclouds$afterRender != null) {
             int x = ((OptionListWidget.Entry) (Object) this).getX();
             int y = ((OptionListWidget.Entry) (Object) this).getY();
             int w = ((OptionListWidget.Entry) (Object) this).getWidth();
             int h = ((OptionListWidget.Entry) (Object) this).getHeight();
-            betterclouds$afterRender.onAfterRender(this, graphics, x, y, w, h, mouseX, mouseY, hovered, a);
+            betterclouds$afterRender.onAfterRender(this, graphics, x, y, w, h, graphics.mouseX(), graphics.mouseY(), hovered, 0.0f);
         }
     }
 

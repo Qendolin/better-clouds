@@ -27,7 +27,7 @@ public abstract class EffectTintProvider {
         Vector3f cloudBaseChroma = cloudBaseLuma < 0.0001 ? new Vector3f(1.0f) : new Vector3f(cloudColor).div(cloudBaseLuma);
 
         float cloudLuma = cloudBaseLuma;
-        float moon = Mth.clamp(-Mth.cos(getSunAngleRadians(client.level, cameraPos)), -0.25f, 0.25f) * 2 + 0.5f;
+        float moon = java.lang.Math.clamp(-Mth.cos(getSunAngleRadians(client.level, cameraPos)), -0.25f, 0.25f) * 2 + 0.5f;
         cloudLuma += moon * 0.65f;
 
         // CrY - Chroma and Luma
@@ -39,7 +39,7 @@ public abstract class EffectTintProvider {
         }
 
         cry.w *= 1 / 0.9777f; // The new calculation produces slightly darker clouds, this is a 'fix'
-        cry.w = Mth.clamp(cry.w, 0, 2);
+        cry.w = java.lang.Math.clamp(cry.w, 0, 2);
 
         float saturation = (float) Math.pow(cry.w, 1 / 2.2);
         Vector3f gray = new Vector3f(cry.w);
@@ -81,7 +81,7 @@ public abstract class EffectTintProvider {
         float sky = getSunAngleDegrees(world, cameraPos) / 360.0f;
 
         float sun = Mth.cos(sky * (float) (Math.PI * 2)) * 2.0F + 0.5F;
-        sun = Mth.clamp(sun, 0.0F, 1.0F);
+        sun = java.lang.Math.clamp(sun, 0.0F, 1.0F);
         color.mul(sun * 0.9f + 0.1f, sun * 0.9f + 0.1f, sun * 0.85f + 0.15f);
 
         float thunder = world.getThunderLevel(tickDelta);

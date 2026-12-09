@@ -6,29 +6,16 @@
     "refmap": "betterclouds.refmap.json",
     "compatibilityLevel": "JAVA_22",
     "mixins": [
-      "FrontendRenderPassAccessor"
+        "FrontendRenderPassAccessor"
     ],
     "client": [
-        "AtmosphericFogEnvironmentMixin",
-        "BiomeManagerMixin",
-        "CloudSettingMixin",
-        "GameRendererAccessor",
-        "GameRendererMixin",
-        "MinecraftMixin",
-        "RenderSystemMixin",
-        "TabNavigationWidgetMixin",
-        "WorldMixin",
-        "LevelRendererMixin",
-        "yacl.AbstractWidgetMixin",
-        "yacl.CategoryTabMixin",
-        "yacl.ListOptionMixin",
-        "yacl.OptionListWidgetMixin",
-        "yacl.OptionMixin",
-        "yacl.PopupControllerScreenAccessor",
-        "yacl.ScrollableNavigationBarMixin",
-        "yacl.StringControllerMixin"
+        "AtmosphericFogEnvironmentMixin", "CloudRendererMixin", "CloudSettingMixin", "GameRendererAccessor",
+        "GameRendererMixin", "LevelRendererMixin", "MinecraftMixin", "RenderSystemMixin", "TabNavigationWidgetMixin",
+        "WorldMixin", "yacl.AbstractWidgetMixin", "yacl.CategoryTabMixin", "yacl.ListOptionMixin",
+        "yacl.OptionListWidgetMixin", "yacl.OptionMixin", "yacl.PopupControllerScreenAccessor",
+        "yacl.ScrollableNavigationBarMixin", "yacl.StringControllerMixin"
     ],
     "injectors": {
         "defaultRequire": 1
-  }
+    }
 }

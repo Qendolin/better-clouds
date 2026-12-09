@@ -5,8 +5,8 @@ import com.qendolin.betterclouds.compat.*;
 import com.qendolin.betterclouds.config.Config;
 import com.qendolin.betterclouds.config.ConfigManager;
 
-public record PipelineParams(boolean celestialBodyHalo, boolean nearCloudFade, boolean iris,
-                             boolean distantHorizons, boolean voxy, boolean reverseZ, boolean zNeg1To1,
+public record PipelineParams(boolean celestialBodyHalo, boolean nearCloudFade,
+                             boolean distantHorizons, boolean reverseZ, boolean zNeg1To1,
                              boolean worldCurvature, boolean cloudsOpaque) {
     private static PipelineParams prevParams;
 
@@ -22,11 +22,9 @@ public record PipelineParams(boolean celestialBodyHalo, boolean nearCloudFade, b
         Config options = ConfigManager.instance();
         return new PipelineParams(
                 options.celestialBodyHalo, options.nearCloudFade,
-                IrisCompat.instance.isShadersEnabled(),
                 DhCompat.instance.getDepthTexture() != null,
-                VoxyCompat.instance.getOpaqueDepthTexture() != null,
                 Blaze3DRenderer.isReverseZ(),
-                DhCompat.instance.getDepthTexture() != null ? DhCompat.instance.isZNeg1To1() : VoxyCompat.instance.isZNeg1To1(),
+                DhCompat.instance.getDepthTexture() != null && DhCompat.instance.isZNeg1To1(),
                 options.shaderPreset().worldCurvatureSize != 0,
                 Blaze3DRenderer.isCloudsOpaque()
         );

@@ -98,11 +98,7 @@ public class Config {
     @SerialEntry
     public boolean useSamplerCaching = true;
     @SerialEntry
-    public boolean irisSupport = true;
-    @SerialEntry
     public boolean cloudOverride = true;
-    @SerialEntry
-    public boolean useIrisFBO = true;
     @SerialEntry
     public int selectedPreset = 0;
     @SerialEntry
@@ -159,7 +155,7 @@ public class Config {
     public ShaderPresetConfig shaderPreset() {
         if (presets.isEmpty())
             return PresetLoader.SHADER.defaultPresets().getOrDefault(DEFAULT_PRESET_KEY, ShaderPresetConfig.EMPTY_PRESET);
-        selectedPreset = Mth.clamp(selectedPreset, 0, presets.size() - 1);
+        selectedPreset = java.lang.Math.clamp(selectedPreset, 0, presets.size() - 1);
         return presets.get(selectedPreset);
     }
 
@@ -182,7 +178,7 @@ public class Config {
     public NoisePresetConfig noisePreset() {
         if (noisePresets.isEmpty())
             return PresetLoader.NOISE.defaultPresets().getOrDefault(DEFAULT_PRESET_KEY, NoisePresetConfig.EMPTY_PRESET);
-        selectedNoisePreset = Mth.clamp(selectedNoisePreset, 0, noisePresets.size() - 1);
+        selectedNoisePreset = java.lang.Math.clamp(selectedNoisePreset, 0, noisePresets.size() - 1);
         return noisePresets.get(selectedNoisePreset);
     }
 

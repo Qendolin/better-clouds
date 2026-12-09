@@ -2,7 +2,6 @@ package com.qendolin.betterclouds.rendering;
 
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.qendolin.betterclouds.*;
-import com.qendolin.betterclouds.compat.IrisCompat;
 import com.qendolin.betterclouds.config.ConfigManager;
 import com.qendolin.betterclouds.rendering.blaze3d.Blaze3DRenderer;
 import net.minecraft.client.CloudStatus;
@@ -54,7 +53,7 @@ public class CloudRenderCoordinator {
 
     public void checkState(OptionsRenderState optionsRenderState) {
         if (sentCloudsDisabledMessage || !optionsRenderState.cloudStatus.equals(CloudStatus.OFF) ||
-                IrisCompat.instance.isShadersEnabled() || !ConfigManager.instance().cloudsDisabledMessageEnabled)
+                !ConfigManager.instance().cloudsDisabledMessageEnabled)
             return;
         Commands.sendCloudsDisabledMessage();
         sentCloudsDisabledMessage = true;
@@ -66,10 +65,10 @@ public class CloudRenderCoordinator {
         renderer.reload(manager);
     }
 
-    public boolean renderClouds(Consumer<Consumer<RenderPass>> scheduleRender, Vec3 cameraPos, float ticksInput) {
+    public boolean prepareRenderClouds(Consumer<Consumer<RenderPass>> scheduleRender, Vec3 cameraPos, float ticksInput) {
         if (renderer == null) return false;
         try {
-            return renderCloudsInternal(scheduleRender, cameraPos, ticksInput);
+            return prepareRenderCloudsInternal(scheduleRender, cameraPos, ticksInput);
         } catch (Exception e) {
             BetterCloudsStatic.getLogger().error("Failed to render clouds", e);
             Commands.sendCrashChatMessage();
@@ -79,7 +78,7 @@ public class CloudRenderCoordinator {
         return false;
     }
 
-    protected boolean renderCloudsInternal(Consumer<Consumer<RenderPass>> scheduleRender, Vec3 cameraPos, float ticksInput) {
+    protected boolean prepareRenderCloudsInternal(Consumer<Consumer<RenderPass>> scheduleRender, Vec3 cameraPos, float ticksInput) {
         double camX = cameraPos.x, camY = cameraPos.y, camZ = cameraPos.z;
         float tickDelta = Mth.frac(ticksInput);
         if (!shouldRenderClouds()) return false;

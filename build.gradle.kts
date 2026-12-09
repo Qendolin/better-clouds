@@ -5,7 +5,7 @@ import java.io.InputStreamReader
 import java.util.*
 
 plugins {
-    id("net.fabricmc.fabric-loom") version "1.17.11" apply false
+    id("net.fabricmc.fabric-loom") version "1.20.0-alpha.37" apply false
     id("dev.architectury.loom") version "1.13.469" apply false
     id("architectury-plugin") version "3.4.162" apply false
     id("me.modmuss50.mod-publish-plugin") version "1.1.0" apply false
@@ -34,28 +34,13 @@ val publishTargetDefinitions = linkedMapOf(
                 loaderName = "Fabric",
                 modrinth = PlatformDependencies(
                         requires = listOf("yacl", "fabric-api"),
-                        optional = listOf("modmenu", "sodium", "iris"),
+                        optional = listOf("modmenu", "sodium"),
                         incompatible = listOf(),
                 ),
                 curseforge = PlatformDependencies(
                         requires = listOf("yacl", "fabric-api"),
-                        optional = listOf("modmenu", "sodium", "irisshaders"),
+                        optional = listOf("modmenu", "sodium"),
                         incompatible = listOf(),
-                ),
-        ),
-        "neoforge" to PublishTargetDefinition(
-                projectPath = ":neoforge",
-                loader = "neoforge",
-                loaderName = "NeoForge",
-                modrinth = PlatformDependencies(
-                        requires = listOf("yacl"),
-                        optional = listOf("sodium", "iris"),
-                        incompatible = emptyList(),
-                ),
-                curseforge = PlatformDependencies(
-                        requires = listOf("yacl"),
-                        optional = listOf("sodium", "irisshaders"),
-                        incompatible = emptyList(),
                 ),
         )
 )
@@ -337,23 +322,21 @@ val requestedPublishModsTaskNames = requestedPublishTaskNames.filter { requested
 
 if (requestedPublishTaskNames.isNotEmpty()) {
     if (selectedPublishTargets().isEmpty()) {
-        throw GradleException("No publish targets are enabled. Set publish.fabric=true and/or publish.neoforge=true.")
+        throw GradleException("No publish targets are enabled. Set publish.fabric=true.")
     }
 
     if (requestedPublishModsTaskNames.isNotEmpty()) {
         requirePublishConfirmation(
                 listOf(
                         "Requested publish task(s): ${requestedPublishModsTaskNames.joinToString(", ")}",
-                        if (isPublishTargetEnabled("fabric")) buildVersionString("fabric") else "Not publishing Fabric",
-                        if (isPublishTargetEnabled("neoforge")) buildVersionString("neoforge") else "Not publishing Neoforge",
+                        buildVersionString("fabric"),
                 ),
         )
     } else if (selectedPublishTargets().size != publishTargetDefinitions.size) {
         requirePublishConfirmation(
                 listOf(
-                        "WARNING: publish.fabric=${isPublishTargetEnabled("fabric")}, publish.neoforge=${isPublishTargetEnabled("neoforge")}",
-                        if (isPublishTargetEnabled("fabric")) buildVersionString("fabric") else "Not publishing Fabric",
-                        if (isPublishTargetEnabled("neoforge")) buildVersionString("neoforge") else "Not publishing Neoforge",
+                        "WARNING: publish.fabric=${isPublishTargetEnabled("fabric")}",
+                        buildVersionString("fabric"),
                 ),
         )
     }

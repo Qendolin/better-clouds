@@ -41,7 +41,6 @@
   },
   "mixins" : [
     "betterclouds.required.mixins.json",
-    "betterclouds.optional.mixins.json",
     "betterclouds.runtime.mixins.json"
   ],
   "depends" : {
@@ -59,7 +58,6 @@
   },
   "breaks" : {
     "vulkanmod" : "*",
-    "iris" : "<1.6.0",
     "immersive_portals" : "*"
   }
 }

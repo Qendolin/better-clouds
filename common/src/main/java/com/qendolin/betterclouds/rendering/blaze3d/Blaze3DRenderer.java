@@ -1,6 +1,8 @@
 package com.qendolin.betterclouds.rendering.blaze3d;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
@@ -9,10 +11,8 @@ import com.mojang.renderpearl.api.device.GpuDevice;
 import com.mojang.renderpearl.api.pipeline.*;
 import com.mojang.renderpearl.api.textures.AddressMode;
 import com.mojang.renderpearl.api.textures.FilterMode;
-import com.mojang.renderpearl.api.vertex.VertexFormat;
 import com.qendolin.betterclouds.BetterCloudsStatic;
 import com.qendolin.betterclouds.compat.DhCompat;
-import com.qendolin.betterclouds.compat.VoxyCompat;
 import com.qendolin.betterclouds.config.Config;
 import com.qendolin.betterclouds.config.ConfigManager;
 import com.qendolin.betterclouds.generator.ChunkedGenerator;
@@ -143,20 +143,19 @@ public class Blaze3DRenderer extends CloudRenderer {
                 .withDepthStencilState(Optional.empty())
                 .withColorTargetState(new ColorTargetState(
                         Optional.of(BlendFunction.TRANSLUCENT_PREMULTIPLIED_ALPHA),
-                        destinationFormat, ColorTargetState.WRITE_ALL))
+                        ColorTargetState.WRITE_ALL))
                 .build();
     }
 
     /**
      * Dynamically detect whether the LODs are reverse Z or not, because
-     * reverse Z keeps changing whenever any of the mods update or iris is enabled
+     * reverse Z keeps changing whenever any of the mods update
      *
      * @apiNote is janky. may break
      */
     public static boolean isReverseZ() {
         NOOP_MATRIX.get(tempMatrixCopyArr);
         DhCompat.instance.putProjMat(tempMatrixCopyArr);
-        VoxyCompat.instance.putProjMat(tempMatrixCopyArr);
 
         // -z is forwards in MC, meaning z=-1 is closer than z=-2
         // also since -z is forwards, z=-1 is 1 block in front of camera, and z=-2 2 blocks front
@@ -283,7 +282,6 @@ public class Blaze3DRenderer extends CloudRenderer {
         });
 
         DhCompat.instance.putProjMat(tempMatrixCopyArr);
-        VoxyCompat.instance.putProjMat(tempMatrixCopyArr);
         uLodProjMat.write(b -> {
             for (float f : tempMatrixCopyArr) {
                 b.putFloat(f);
@@ -305,14 +303,12 @@ public class Blaze3DRenderer extends CloudRenderer {
                 new Vector4f(1, sp.topColorRed, sp.topColorGreen, sp.topColorBlue)
         );
         TextureWrapper dhDepthTexture = DhCompat.instance.getDepthTexture();
-        TextureWrapper voxyDepthTexture = VoxyCompat.instance.getOpaqueDepthTexture();
 
         RenderPass pass = existingPass != null ? existingPass : newRenderPass();
         if (pass == null) return;
 
-        IrisFramebuffer.begin();
         try {
-            pass.setPipeline(RenderSystem.getCompiledPipeline(CLOUD_RENDERER_PIPELINE));
+            pass.setPipeline(RenderSystem.getCompiledPipeline(CLOUD_RENDERER_PIPELINE, pass.activeSubpass()));
 
             RenderSystem.bindDefaultUniforms(pass);
             pass.setUniform("CloudVertexData", uCloudVertexData.gpuBuffer());
@@ -324,8 +320,6 @@ public class Blaze3DRenderer extends CloudRenderer {
             lightTexture.bindTo(pass);
             if (dhDepthTexture != null)
                 dhDepthTexture.bindTo(pass);
-            else if (voxyDepthTexture != null)
-                voxyDepthTexture.bindTo(pass);
 
             pass.setVertexBuffer(0, modelVertexBuffer.gpuBuffer().slice());
             pass.setVertexBuffer(1, worldCloudPosBuffer.gpuBuffer().slice());
@@ -338,7 +332,6 @@ public class Blaze3DRenderer extends CloudRenderer {
             else
                 drawWithFrustumCulling(pass, frustum);
         } finally {
-            IrisFramebuffer.end();
             if (existingPass == null) pass.close();
         }
     }
@@ -361,7 +354,7 @@ public class Blaze3DRenderer extends CloudRenderer {
                 .withShaderDefine("CELESTIAL_BODY_HALO", params.celestialBodyHalo() ? 1 : 0)
                 .withShaderDefine("NEAR_CLOUD_FADE", params.nearCloudFade() ? 1 : 0)
                 .withShaderDefine("NEAR_FADE_DIST", 40)
-                .withShaderDefine("LOD_ENABLED", params.distantHorizons() || params.voxy() ? 1 : 0)
+                .withShaderDefine("LOD_ENABLED", params.distantHorizons() ? 1 : 0)
                 .withShaderDefine("REVERSE_Z", params.reverseZ() ? 1 : 0)
                 .withShaderDefine("Z_NEG1_TO_1", params.zNeg1To1() ? 1 : 0)
                 .withShaderDefine("WORLD_CURVATURE", params.worldCurvature() ? 1 : 0)
@@ -372,7 +365,7 @@ public class Blaze3DRenderer extends CloudRenderer {
                 .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, params.cloudsOpaque()))
                 .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT));
 
-        if (params.distantHorizons() || params.voxy()) pipe.withBindGroupLayout(LOD_BIND_GROUP);
+        if (params.distantHorizons()) pipe.withBindGroupLayout(LOD_BIND_GROUP);
         CLOUD_RENDERER_PIPELINE = pipe.build();
     }
 

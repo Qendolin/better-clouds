@@ -130,10 +130,6 @@
   "betterclouds.config.entry.samplingScale.description" : "Впливає на частоту деталізації",
   "betterclouds.config.entry.writeDepth" : "Буфер глибини запису",
   "betterclouds.config.entry.writeDepth.description" : "Потрібні для певних шейдерних ефектів",
-  "betterclouds.config.entry.useIrisFBO" : "Використовувати Iris FBO",
-  "betterclouds.config.entry.useIrisFBO.description" : "Не вимикайте його, якщо у вас немає збоїв у роботі",
-  "betterclouds.config.entry.irisSupport" : "Підтримка Iris",
-  "betterclouds.config.entry.irisSupport.description" : "Відтворення хмар, коли активні шейдери",
   "betterclouds.config.entry.cloudOverride" : "Завжди відтворювати хмари",
   "betterclouds.config.entry.cloudOverride.description" : "Відтворення хмар незалежно від налаштувань пакета шейдерів",
   "betterclouds.config.entry.shaderPreset" : "Пресет шейдерів",
@@ -150,6 +146,4 @@
   "betterclouds.config.entry.worldCurvatureSize" : "Викривлення світу",
   "betterclouds.config.entry.worldCurvatureSize.description" : "Увімкнення викривлення світу та вимкнення відсіювання фрустумів.\n§e§nПримітка:\r\nЯкщо викривлення світу увімкнено у вашому шейдері, але не у Better Clouds, то вам слід вручну вимкнути «Відсіювання фрустумів» у налаштуваннях «Продуктивності».",
   "betterclouds.config.entry.upscaleResolutionFactor" : "Підвищена роздільна здатність",
-  "betterclouds.config.entry.upscaleResolutionFactor.description" : "Роздільна здатність, яка використовується для масштабування, для сумісності з шейдерами, що підтримують TAAU",
-  "betterclouds.config.text.shaders" : "§4Підтримка шейдерів є експериментальною!\nДеякі шейдери працюють, інші ні.\nКраще вимкнути хмари у налаштуваннях пакета шейдерів або встановити для них значення ваніль, якщо є така можливість.\nВи можете погратися з налаштуваннями кольорів нижче, якщо хмари виглядають не так, як треба."
-}
+  "betterclouds.config.entry.upscaleResolutionFactor.description" : "Роздільна здатність, яка використовується для масштабування, для сумісності з шейдерами, що підтримують TAAU"}

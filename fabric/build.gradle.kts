@@ -27,7 +27,7 @@ loom {
     runs {
         named("client") {
             ideConfigGenerated(true)
-            runDir("../run/fabric-client")
+            runDir(providers.gradleProperty("fabricClientRunDir").getOrElse("../run/fabric-client"))
             vmArgs("-XX:+AllowEnhancedClassRedefinition", "-Xmx2560M")
         }
 

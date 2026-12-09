@@ -82,7 +82,7 @@ public class SelectDropdownController<T> implements Controller<Integer> {
         if (count == 0)
             return;
 
-        int index = Mth.clamp(option.pendingValue(), 0, count - 1);
+        int index = java.lang.Math.clamp(option.pendingValue(), 0, count - 1);
         index = (index + direction + count) % count;
         option.requestSet(index);
     }
@@ -226,7 +226,7 @@ public class SelectDropdownController<T> implements Controller<Integer> {
         }
 
         private Dimension<Integer> calculateDimensions(Dimension<Integer> anchorDim) {
-            int visibleCount = Math.clamp(dropdownController.getValueCount(), 1, MAX_VISIBLE_ITEMS);
+            int visibleCount = java.lang.Math.clamp(dropdownController.getValueCount(), 1, MAX_VISIBLE_ITEMS);
             int popupHeight = visibleCount * itemHeight + 2;
             int popupY = anchorDim.yLimit() + 1;
             int screenHeight = client.getWindow().getGuiScaledHeight();
@@ -259,11 +259,13 @@ public class SelectDropdownController<T> implements Controller<Integer> {
         }
 
         @Override
-        public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+        public void extractRenderState(GuiGraphicsExtractor context) {
             if (dropdownController.getValueCount() == 0) {
                 return;
             }
 
+            int mouseX = context.mouseX();
+            int mouseY = context.mouseY();
             hovered = isMouseOver(mouseX, mouseY);
 
             int x = popupDimension.x();

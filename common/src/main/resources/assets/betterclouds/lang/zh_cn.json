@@ -117,10 +117,6 @@
   "betterclouds.config.entry.samplingScale.description" : "影响细节频率",
   "betterclouds.config.entry.writeDepth" : "写入深度缓冲区",
   "betterclouds.config.entry.writeDepth.description" : "某些着色器效果所需",
-  "betterclouds.config.entry.useIrisFBO" : "使用Iris FBO",
-  "betterclouds.config.entry.useIrisFBO.description" : "除非你遇到崩溃，否则不要关闭这个功能。",
-  "betterclouds.config.entry.irisSupport" : "Iris支持",
-  "betterclouds.config.entry.irisSupport.description" : "当光影激活时渲染云层",
   "betterclouds.config.entry.cloudOverride" : "始终渲染云层",
   "betterclouds.config.entry.cloudOverride.description" : "渲染云层，而不考虑光影包的设置",
   "betterclouds.config.entry.shaderPreset" : "光影预设",
@@ -135,6 +131,4 @@
   "betterclouds.config.entry.sunPathAngle" : "太阳/月亮的角度",
   "betterclouds.config.entry.sunPathAngle.description" : "太阳/月亮旋转轴的倾斜度，以兼容支持该选项的光影",
   "betterclouds.config.entry.upscaleResolutionFactor" : "向上缩放分辨率",
-  "betterclouds.config.entry.upscaleResolutionFactor.description" : "用于向上缩放的分辨率，以便与支持TAAU的着色器兼容",
-  "betterclouds.config.text.shaders" : "§4光影支持是实验性的！§r\n一部分光影会工作，而还有其他的不工作。\n如果有选项提供，最好在光影包设置中关闭云，或者将它们设置为「原版」。\n如果云层看起来不对，你可以调整下面的颜色设置。"
-}
+  "betterclouds.config.entry.upscaleResolutionFactor.description" : "用于向上缩放的分辨率，以便与支持TAAU的着色器兼容"}

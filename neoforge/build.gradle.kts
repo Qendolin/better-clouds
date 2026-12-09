@@ -85,7 +85,6 @@ dependencies {
 
     // Compile common GUI code against Yarn-named YACL classes, but run NeoForge with the NeoForge artifact.
     compileOnly("maven.modrinth:1eAoo2KR:${property("deps.yacl")}")
-    runtimeOnly("maven.modrinth:1eAoo2KR:${property("deps.yacl_neoforge")}")
 
     compileOnly(annotationProcessor("com.github.bawnorton.mixinsquared:mixinsquared-common:${property("deps.mixinsquared")}")!!)
     jarJar("com.github.bawnorton.mixinsquared:mixinsquared-neoforge:${property("deps.mixinsquared")}")!!
@@ -96,7 +95,6 @@ dependencies {
     runtimeOnly("org.quiltmc.parsers:json:0.3.0")
     runtimeOnly("org.quiltmc.parsers:gson:0.3.0")
 
-    compileOnly("maven.modrinth:YL57xq9U:${property("deps.iris")}-fabric")      // todo replace with neoforge when iris releases for it
     compileOnly("maven.modrinth:PtjYWJkn:${property("deps.sodium_extra")}+neoforge")
     compileOnly("maven.modrinth:Es5v4eyq:${property("deps.sodium_options_api_fabric")}")
 
@@ -109,7 +107,6 @@ dependencies {
     compileOnly("maven.modrinth:e0bNACJD:${property("deps.serene_seasons")}")
     compileOnly("maven.modrinth:2rL16t1O:${property("deps.enhanced_celestials")}-neoforge")
     compileOnly("maven.modrinth:z2XEADmE:${property("deps.data_anchor")}-neoforge")
-    compileOnly("maven.modrinth:fxxUqruK:${property("deps.voxy")}")     // voxy doesn't have a neoforge version, but it doesn't matter as it will never be loaded in nf anyway
 
     if (property("deps.sodium").toString().isNotBlank()) {
         compileOnly("maven.modrinth:AANobbMI:${property("deps.sodium")}-neoforge")

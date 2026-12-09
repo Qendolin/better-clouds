@@ -37,24 +37,24 @@ public abstract class OptionListOptionEntryMixin extends ContainerObjectSelectio
     }
 
     @Inject(method = "extractContent", at = @At("HEAD"), remap = false)
-    private void onBeforeRender(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a, CallbackInfo ci) {
+    private void onBeforeRender(GuiGraphicsExtractor graphics, boolean hovered, CallbackInfo ci) {
         if (betterclouds$beforeRender != null) {
             int x = widget.getDimension().x();
             int y = widget.getDimension().y();
             int w = widget.getDimension().width();
             int h = widget.getDimension().height();
-            betterclouds$beforeRender.onBeforeRender(this, graphics, x, y, w, h, mouseX, mouseY, hovered, a);
+            betterclouds$beforeRender.onBeforeRender(this, graphics, x, y, w, h, graphics.mouseX(), graphics.mouseY(), hovered, 0.0f);
         }
     }
 
     @Inject(method = "extractContent", at = @At("RETURN"), remap = false)
-    private void onAfterRender(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a, CallbackInfo ci) {
+    private void onAfterRender(GuiGraphicsExtractor graphics, boolean hovered, CallbackInfo ci) {
         if (betterclouds$afterRender != null) {
             int x = widget.getDimension().x();
             int y = widget.getDimension().y();
             int w = widget.getDimension().width();
             int h = widget.getDimension().height();
-            betterclouds$afterRender.onAfterRender(this, graphics, x, y, w, h, mouseX, mouseY, hovered, a);
+            betterclouds$afterRender.onAfterRender(this, graphics, x, y, w, h, graphics.mouseX(), graphics.mouseY(), hovered, 0.0f);
         }
     }
 

@@ -7,7 +7,6 @@ import com.qendolin.betterclouds.config.ConfigManager;
 import net.minecraft.client.*;
 import org.spongepowered.asm.mixin.*;
 
-// Run before Iris (priority 1010)
 @Mixin(value = Options.class, priority = 1010)
 public abstract class CloudSettingMixin {
     @Shadow
