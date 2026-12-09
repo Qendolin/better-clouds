@@ -33,5 +33,4 @@ buildscript {
 rootProject.name = "better-clouds"
 include("common")
 include("fabric")
-// NeoForge is not available for 26.4 yet: YACL has no NeoForge build for this version.
-// include("neoforge")
+include("neoforge")

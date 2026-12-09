@@ -26,7 +26,7 @@ Minecraft.
 - Cloud generation is customizable via resource packs.
 - Built-in compatibility with visual mods, such as Distant Horizons, Serene Seasons, and more!
 - Performs just as well or potentially even better than vanilla cloud rendering.
-- Available for Fabric.
+- Available for Fabric and NeoForge.
 
 ## Download
 

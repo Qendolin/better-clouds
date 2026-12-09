@@ -3,7 +3,6 @@ package com.qendolin.betterclouds.rendering;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.textures.*;
-import com.mojang.renderpearl.backend.opengl.BorrowedGlTexture;
 import com.qendolin.betterclouds.util.Producer;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import net.minecraft.client.Minecraft;
@@ -29,16 +28,6 @@ public class TextureWrapper {
         this.id = id;
         this.view = view;
         this.sampler = sampler;
-    }
-
-    public static TextureWrapper fromBorrowedTexture(String name, int texId, int width, int height) {
-        return fromBorrowedTexture(name, texId, width, height, TextureWrapper::defaultSampler).asBorrowed();
-    }
-
-    public static TextureWrapper fromBorrowedTexture(String name, int texId, int width, int height, Producer<GpuSampler> sampler) {
-        return from(name, texId, () -> RenderSystem.getDevice().createTextureView(
-                new BorrowedGlTexture(texId, width, height)
-        ), sampler).asBorrowed();
     }
 
     public static TextureWrapper fromMcTexture(String name, Identifier mcTextureId, Producer<GpuSampler> customSampler) {

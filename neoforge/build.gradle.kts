@@ -83,8 +83,7 @@ dependencies {
     annotationProcessor("com.google.guava:guava:33.5.0-jre")
     compileOnly("org.apache.maven:maven-artifact:3.9.9")
 
-    // Compile common GUI code against Yarn-named YACL classes, but run NeoForge with the NeoForge artifact.
-    compileOnly("maven.modrinth:1eAoo2KR:${property("deps.yacl")}")
+    compileOnly("maven.modrinth:1eAoo2KR:${property("deps.yacl_neoforge")}")
 
     compileOnly(annotationProcessor("com.github.bawnorton.mixinsquared:mixinsquared-common:${property("deps.mixinsquared")}")!!)
     jarJar("com.github.bawnorton.mixinsquared:mixinsquared-neoforge:${property("deps.mixinsquared")}")!!

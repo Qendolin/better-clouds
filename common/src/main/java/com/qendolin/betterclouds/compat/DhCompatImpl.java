@@ -96,12 +96,7 @@ public class DhCompatImpl extends DhCompat {
 
         // native renderer = whether dh is using opengl renderer
         if (DhApi.Delayed.renderProxy.isNativeRenderer()) {
-            if (depthTextureWidth + depthTextureHeight <= 0) return null;
-
-            return getDepthTextureId().map(id -> TextureWrapper.fromBorrowedTexture(
-                    "LodDepthTexture", id,
-                    depthTextureWidth, depthTextureHeight
-            )).orElse(null);
+            return null;
         }
         var wrap = BlazeDhMetaRenderer.INSTANCE.dhDepthTextureWrapper;
         if (wrap == null) return null;

@@ -42,6 +42,21 @@ val publishTargetDefinitions = linkedMapOf(
                         optional = listOf("modmenu", "sodium"),
                         incompatible = listOf(),
                 ),
+        ),
+        "neoforge" to PublishTargetDefinition(
+                projectPath = ":neoforge",
+                loader = "neoforge",
+                loaderName = "NeoForge",
+                modrinth = PlatformDependencies(
+                        requires = listOf("yacl"),
+                        optional = listOf("sodium"),
+                        incompatible = emptyList(),
+                ),
+                curseforge = PlatformDependencies(
+                        requires = listOf("yacl"),
+                        optional = listOf("sodium"),
+                        incompatible = emptyList(),
+                ),
         )
 )
 
@@ -322,21 +337,23 @@ val requestedPublishModsTaskNames = requestedPublishTaskNames.filter { requested
 
 if (requestedPublishTaskNames.isNotEmpty()) {
     if (selectedPublishTargets().isEmpty()) {
-        throw GradleException("No publish targets are enabled. Set publish.fabric=true.")
+        throw GradleException("No publish targets are enabled. Set publish.fabric=true and/or publish.neoforge=true.")
     }
 
     if (requestedPublishModsTaskNames.isNotEmpty()) {
         requirePublishConfirmation(
                 listOf(
                         "Requested publish task(s): ${requestedPublishModsTaskNames.joinToString(", ")}",
-                        buildVersionString("fabric"),
+                        if (isPublishTargetEnabled("fabric")) buildVersionString("fabric") else "Not publishing Fabric",
+                        if (isPublishTargetEnabled("neoforge")) buildVersionString("neoforge") else "Not publishing Neoforge",
                 ),
         )
     } else if (selectedPublishTargets().size != publishTargetDefinitions.size) {
         requirePublishConfirmation(
                 listOf(
-                        "WARNING: publish.fabric=${isPublishTargetEnabled("fabric")}",
-                        buildVersionString("fabric"),
+                        "WARNING: publish.fabric=${isPublishTargetEnabled("fabric")}, publish.neoforge=${isPublishTargetEnabled("neoforge")}",
+                        if (isPublishTargetEnabled("fabric")) buildVersionString("fabric") else "Not publishing Fabric",
+                        if (isPublishTargetEnabled("neoforge")) buildVersionString("neoforge") else "Not publishing Neoforge",
                 ),
         )
     }
