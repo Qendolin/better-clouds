@@ -424,7 +424,7 @@ public class Blaze3DRenderer extends CloudRenderer {
                 .withBindGroupLayout(SHADER_BIND_GROUP)
                 .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
                 .withBindGroupLayout(BindGroupLayouts.PROJECTION)
-                .withCull(true);
+                .withCull(false);
 
         if (params.distantHorizons()) pipe.withBindGroupLayout(LOD_BIND_GROUP);
         return pipe;

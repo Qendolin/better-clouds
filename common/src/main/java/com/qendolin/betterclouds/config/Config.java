@@ -56,7 +56,7 @@ public class Config {
     @SerialEntry
     public float sparsity = 0f;
     @SerialEntry
-    public float spacing = 5.25f;
+    public float spacing = 4.2f;
     @SerialEntry
     public float sizeXZ = 16f;
     @SerialEntry

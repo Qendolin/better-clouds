@@ -48,7 +48,7 @@ public class ShaderPresetConfig extends AbstractPresetConfig {
     @SerialEntry
     public float bottomColorBlue = 0.75f;
     @SerialEntry
-    public float colorTransitionEnd = 0.5f;
+    public float colorTransitionEnd = 0.1f;
     @SerialEntry
     public int worldCurvatureSize = 0;
 
