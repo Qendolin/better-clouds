@@ -2,6 +2,7 @@ package com.qendolin.betterclouds.rendering;
 
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.qendolin.betterclouds.*;
+import com.qendolin.betterclouds.compat.IrisCompat;
 import com.qendolin.betterclouds.config.ConfigManager;
 import com.qendolin.betterclouds.rendering.blaze3d.Blaze3DRenderer;
 import net.minecraft.client.CloudStatus;
@@ -53,7 +54,7 @@ public class CloudRenderCoordinator {
 
     public void checkState(OptionsRenderState optionsRenderState) {
         if (sentCloudsDisabledMessage || !optionsRenderState.cloudStatus.equals(CloudStatus.OFF) ||
-                !ConfigManager.instance().cloudsDisabledMessageEnabled)
+                IrisCompat.instance.isShadersEnabled() || !ConfigManager.instance().cloudsDisabledMessageEnabled)
             return;
         Commands.sendCloudsDisabledMessage();
         sentCloudsDisabledMessage = true;
@@ -96,8 +97,7 @@ public class CloudRenderCoordinator {
         // generator gets true cloud time
         renderer.updateGenerator(cam, trueCloudTicks, clientTicks, tickDelta);
         // renderer gets clamped cloud time
-        PrepareResult prepareResult = renderer.checkAndPrepare(capturedViewMat, capturedProjMat, clampedCloudTicks, clientTicks, tickDelta, cam, fogData);
-
+        PrepareResult prepareResult = renderer.checkAndPrepare(capturedViewMat, capturedProjMat, clampedCloudTicks, clientTicks, tickDelta, cam, frustum, fogData);
 
         if (prepareResult == PrepareResult.RENDER) {
             final long fticks = clampedCloudTicks;

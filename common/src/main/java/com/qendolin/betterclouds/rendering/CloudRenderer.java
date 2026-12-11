@@ -1,16 +1,12 @@
 package com.qendolin.betterclouds.rendering;
 
-import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.commands.RenderPass;
-import com.mojang.renderpearl.api.textures.GpuTextureView;
 import com.qendolin.betterclouds.BetterCloudsStatic;
 import com.qendolin.betterclouds.config.ConfigManager;
 import com.qendolin.betterclouds.generator.ChunkedGenerator;
 import com.qendolin.betterclouds.mixin.provider.CloudinessProvider;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.RenderPassLayouts;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.fog.FogData;
 import net.minecraft.core.registries.Registries;
@@ -67,7 +63,7 @@ public abstract class CloudRenderer implements AutoCloseable {
         generator = new ChunkedGenerator(getWorldSeed());
     }
 
-    public @NonNull PrepareResult checkAndPrepare(Matrix4f viewMat, Matrix4f projMat, long cloudTicks, long clientTicks, float tickDelta, Vector3d cam, FogData fogData) {
+    public @NonNull PrepareResult checkAndPrepare(Matrix4f viewMat, Matrix4f projMat, long cloudTicks, long clientTicks, float tickDelta, Vector3d cam, Frustum frustum, FogData fogData) {
         if (!Objects.equals(level, client.level))
             setLevel(client.level);
         if (closed || level == null)
@@ -78,7 +74,7 @@ public abstract class CloudRenderer implements AutoCloseable {
             return PrepareResult.NO_RENDER;
 
         cloudHeight = level.environmentAttributes().getValue(EnvironmentAttributes.CLOUD_HEIGHT, new Vec3(cam.x, cam.y, cam.z)) + ConfigManager.instance().yOffset;
-        return prepare(viewMat, projMat, cloudTicks, clientTicks, tickDelta, cam, fogData);
+        return prepare(viewMat, projMat, cloudTicks, clientTicks, tickDelta, cam, frustum, fogData);
     }
 
     public void checkAndRender(RenderPass pass, long ticks, float tickDelta, Vector3d cam, Vector3d frustumPos, Frustum frustum) {
@@ -88,21 +84,11 @@ public abstract class CloudRenderer implements AutoCloseable {
         render(pass, ticks, tickDelta, cam, frustumPos, frustum);
     }
 
-    public abstract @NonNull PrepareResult prepare(Matrix4f viewMat, Matrix4f projMat, long cloudTicks, long clientTicks, float tickDelta, Vector3d cam, FogData fogData);
+    public abstract @NonNull PrepareResult prepare(Matrix4f viewMat, Matrix4f projMat, long cloudTicks, long clientTicks, float tickDelta, Vector3d cam, Frustum frustum, FogData fogData);
 
     protected abstract void render(RenderPass pass, long cloudTicks, float tickDelta, Vector3d cam, Vector3d frustumPos, Frustum frustum);
 
     protected abstract void onClose();
-
-    public RenderPass newRenderPass() {
-        RenderTarget cloudsTarget = client.gameRenderer.mainRenderTarget();
-        GpuTextureView cv = cloudsTarget.getColorTextureView(), dv = cloudsTarget.getDepthTextureView();
-        if (cv == null || dv == null) return null;
-        return RenderSystem.getDevice().createCommandEncoder().createRenderPass(
-                () -> BetterCloudsStatic.MODID + ":" + "renderClouds",
-                RenderPassLayouts.COLOR_DEPTH, cv, Optional.empty(), dv, OptionalDouble.empty()
-        );
-    }
 
     @Override
     public void close() {

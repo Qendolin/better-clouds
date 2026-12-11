@@ -7,6 +7,7 @@ import com.mojang.blaze3d.resource.GraphicsResourceAllocator;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.frontend.FrontendRenderPass;
+import com.qendolin.betterclouds.compat.IrisCompat;
 import com.qendolin.betterclouds.rendering.CloudRenderCoordinator;
 import net.minecraft.client.CloudStatus;
 import net.minecraft.client.renderer.CloudRenderer;
@@ -70,6 +71,7 @@ public abstract class LevelRendererMixin {
     @Inject(method = "executeClassicTransparency", at = @At(value = "HEAD"))
     private void renderCloudsBeforeTransparent(ChunkSectionsToRender chunkSectionsToRender, ChunkSectionsToRender.ImprovedFogTextures improvedFogTextures, FeatureRenderDispatcher.PreparedFrame featureFrame, RenderPass renderPass, boolean unused, CallbackInfo ci) {
         var r = CloudRenderCoordinator.instance.renderer;
+        if (betterclouds$lastCameraPos == null || betterclouds$renderClouds == null || IrisCompat.instance.isShadersEnabled()) return;
         if (betterclouds$lastCameraPos.y > (r != null ? r.getCloudHeight() : Integer.MAX_VALUE)) return;
 
         Consumer<RenderPass> render = betterclouds$renderClouds;
@@ -106,13 +108,13 @@ public abstract class LevelRendererMixin {
 
     @WrapWithCondition(method = "executeClassicTransparency", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/renderer/CloudRenderer;render(Lnet/minecraft/client/CloudStatus;Lcom/mojang/renderpearl/api/commands/RenderPass;)V"))
-    private boolean renderVanillaClouds(CloudRenderer renderer, CloudStatus status, RenderPass pass) {
+    private boolean renderVanillaClouds(CloudRenderer renderer, CloudStatus cloudStatus, RenderPass renderPass) {
         return !betterclouds$replaceClouds;
     }
 
     @WrapWithCondition(method = "executeOit", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/renderer/LevelRenderer;blitClouds(Lnet/minecraft/client/renderer/oit/OitStage;Lcom/mojang/renderpearl/api/commands/RenderPass;)V"))
-    private boolean renderVanillaOitClouds(LevelRenderer levelRenderer, OitStage stage, RenderPass pass) {
+    private boolean renderVanillaOitClouds(LevelRenderer levelRenderer, OitStage stage, RenderPass renderPass) {
         return !betterclouds$replaceClouds;
     }
 

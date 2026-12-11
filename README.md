@@ -24,7 +24,7 @@ Minecraft.
 - Built-in shader presets to make the clouds look good. Supports Complementary, BSL, Chocapic, Kappa, Rethinking Voxels,
   and Solas.
 - Cloud generation is customizable via resource packs.
-- Built-in compatibility with visual mods, such as Distant Horizons, Serene Seasons, and more!
+- Built-in compatibility with visual mods, such as Distant Horizons, Iris, Serene Seasons, and more!
 - Performs just as well or potentially even better than vanilla cloud rendering.
 - Available for Fabric and NeoForge.
 

@@ -40,6 +40,7 @@ public class BetterClouds extends BetterCloudsStatic {
         initialized = true;
 
         DhCompat.initialize();
+        IrisCompat.initialize();
         SereneSeasonsCompat.initialize();
         RandomPath.initialize();
 
@@ -62,7 +63,8 @@ public class BetterClouds extends BetterCloudsStatic {
 
     public static boolean isEnabled() {
         if (!ConfigManager.isInitialized()) return false;
-        return ConfigManager.instance().enabled;
+        return ConfigManager.instance().enabled &&
+                (ConfigManager.instance().irisSupport || !IrisCompat.instance.isShadersEnabled());
     }
 
     @Deprecated
