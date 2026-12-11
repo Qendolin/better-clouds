@@ -1,11 +1,14 @@
 package com.qendolin.betterclouds.compat;
 
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 import net.irisshaders.iris.Iris;
-import net.irisshaders.iris.pipeline.*;
-import net.irisshaders.iris.pipeline.programs.*;
+import net.irisshaders.iris.pipeline.IrisRenderingPipeline;
+import net.irisshaders.iris.pipeline.WorldRenderingPipeline;
+import net.irisshaders.iris.targets.RenderFramebuffer;
+
+import java.util.List;
 
 public class IrisCompatImpl extends IrisCompat {
-    private static final String INCOMPATIBLE_ERROR = "Incompatible Iris version for Better Clouds, please report this issue to Better Clouds. Details: ";
 
     @Override
     public boolean isShadersEnabled() {
@@ -24,12 +27,14 @@ public class IrisCompatImpl extends IrisCompat {
         return Iris.getPipelineManager().getPipelineNullable();
     }
 
-    public void bindFramebuffer() {
+    @Override
+    public CloudRenderTarget getIrisRenderTarget() {
         WorldRenderingPipeline pipeline = getPipeline();
-        if (!(pipeline instanceof IrisRenderingPipeline corePipeline)) {
-            return;
-        }
+        if (!(pipeline instanceof IrisRenderingPipeline iris)) return null;
 
-
+        RenderFramebuffer fb = iris.getWorldTargets().getFramebuffer(iris.getWorldTargetPhase());
+        List<GpuTextureView> cv = fb.getColorViews();
+        if (cv.isEmpty()) return null;
+        return new CloudRenderTarget(cv.getFirst(), fb.getDepthView());
     }
 }

@@ -11,8 +11,7 @@ import com.mojang.renderpearl.api.pipeline.*;
 import com.mojang.renderpearl.api.textures.*;
 import com.mojang.renderpearl.api.vertex.VertexFormat;
 import com.qendolin.betterclouds.BetterCloudsStatic;
-import com.qendolin.betterclouds.compat.DhCompat;
-import com.qendolin.betterclouds.compat.VoxyCompat;
+import com.qendolin.betterclouds.compat.*;
 import com.qendolin.betterclouds.config.Config;
 import com.qendolin.betterclouds.config.ConfigManager;
 import com.qendolin.betterclouds.generator.ChunkedGenerator;
@@ -351,9 +350,8 @@ public class Blaze3DRenderer extends CloudRenderer {
     public void render(RenderPass existingPass, long cloudTicks, float tickDelta, Vector3d cam, Vector3d frustumPos, Frustum frustum) {
         getProfiler().popPush("render_clouds");
 
-        IrisFramebuffer.begin();
         RenderTarget composite = CompositeRenderTarget.instance();
-        RenderPass pass = existingPass != null ? existingPass : newRenderPass();
+        RenderPass pass = getRenderPass(existingPass);
         if (pass == null) return;
         try {
             pass.setPipeline(RenderSystem.getCompiledPipeline(CLOUD_COMPOSITE_PIPELINE));
@@ -361,10 +359,31 @@ public class Blaze3DRenderer extends CloudRenderer {
             pass.setUniform("CloudDepth", composite.getDepthTextureView(), TextureWrapper.defaultSampler());
             pass.draw(3, 1, 0, 0);
         } finally {
-            IrisFramebuffer.end();
             if (existingPass == null)
                 pass.close();
         }
+    }
+
+    public RenderPass getRenderPass(RenderPass existingPass) {
+        var rt = IrisCompat.instance.getIrisRenderTarget();
+        if (rt == null && existingPass != null)
+            return existingPass;
+
+        GpuTextureView colorView, depthView;
+        if (rt != null) {
+            colorView = rt.colorTexView();
+            depthView = rt.depthTexView();
+        } else {
+            RenderTarget mt = client.gameRenderer.mainRenderTarget();
+            colorView = mt.getColorTextureView();
+            depthView = mt.getDepthTextureView();
+        }
+        if (colorView == null || depthView == null) return null;
+
+        return RenderSystem.getDevice().createCommandEncoder().createRenderPass(
+                () -> BetterCloudsStatic.MODID + ":" + "renderClouds",
+                colorView, Optional.empty(), depthView, OptionalDouble.empty()
+        );
     }
 
     private Config getGeneratorConfig() {
@@ -383,9 +402,6 @@ public class Blaze3DRenderer extends CloudRenderer {
                 .withDepthStencilState(Optional.empty())
                 .withColorTargetState(new ColorTargetState(Optional.of(BlendFunction.TRANSLUCENT), GpuFormat.RGBA16_FLOAT, ColorTargetState.WRITE_ALL))
                 .build();
-
-        GpuTexture colorTexture = client.gameRenderer.mainRenderTarget().getColorTexture();
-        assert colorTexture != null;
         CLOUD_COMPOSITE_PIPELINE = RenderPipeline.builder()
                 .withLocation(Identifier.fromNamespaceAndPath(BetterCloudsStatic.MODID, "cloud_composite"))
                 .withVertexShader(Identifier.fromNamespaceAndPath(BetterCloudsStatic.MODID, "blaze3d/cloud_composite"))
@@ -395,7 +411,7 @@ public class Blaze3DRenderer extends CloudRenderer {
                 .withCull(false)
                 .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, true))
                 .withColorTargetState(new ColorTargetState(Optional.of(BlendFunction.TRANSLUCENT_PREMULTIPLIED_ALPHA),
-                        colorTexture.getFormat(),
+                        PipelineParams.get().colorFormat(),
                         ColorTargetState.WRITE_ALL))
                 .build();
     }

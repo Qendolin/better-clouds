@@ -60,6 +60,9 @@ public abstract class IrisCompat {
         return null;
     }
 
-    public void bindFramebuffer() {
+    public CloudRenderTarget getIrisRenderTarget() {
+        return null;
     }
+
+    public record CloudRenderTarget(com.mojang.renderpearl.api.textures.GpuTextureView colorTexView, com.mojang.renderpearl.api.textures.GpuTextureView depthTexView) {}
 }

@@ -1,9 +1,6 @@
 package com.qendolin.betterclouds.rendering;
 
-import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.commands.RenderPass;
-import com.mojang.renderpearl.api.textures.GpuTextureView;
 import com.qendolin.betterclouds.BetterCloudsStatic;
 import com.qendolin.betterclouds.config.ConfigManager;
 import com.qendolin.betterclouds.generator.ChunkedGenerator;
@@ -92,16 +89,6 @@ public abstract class CloudRenderer implements AutoCloseable {
     protected abstract void render(RenderPass pass, long cloudTicks, float tickDelta, Vector3d cam, Vector3d frustumPos, Frustum frustum);
 
     protected abstract void onClose();
-
-    public RenderPass newRenderPass() {
-        RenderTarget cloudsTarget = client.gameRenderer.mainRenderTarget();
-        GpuTextureView cv = cloudsTarget.getColorTextureView(), dv = cloudsTarget.getDepthTextureView();
-        if (cv == null || dv == null) return null;
-        return RenderSystem.getDevice().createCommandEncoder().createRenderPass(
-                () -> BetterCloudsStatic.MODID + ":" + "renderClouds",
-                cv, Optional.empty(), dv, OptionalDouble.empty()
-        );
-    }
 
     @Override
     public void close() {
