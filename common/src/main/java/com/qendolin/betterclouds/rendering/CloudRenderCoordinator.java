@@ -97,8 +97,7 @@ public class CloudRenderCoordinator {
         // generator gets true cloud time
         renderer.updateGenerator(cam, trueCloudTicks, clientTicks, tickDelta);
         // renderer gets clamped cloud time
-        PrepareResult prepareResult = renderer.checkAndPrepare(capturedViewMat, capturedProjMat, clampedCloudTicks, clientTicks, tickDelta, cam, fogData);
-
+        PrepareResult prepareResult = renderer.checkAndPrepare(capturedViewMat, capturedProjMat, clampedCloudTicks, clientTicks, tickDelta, cam, frustum, fogData);
 
         if (prepareResult == PrepareResult.RENDER) {
             final long fticks = clampedCloudTicks;

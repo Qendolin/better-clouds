@@ -1,5 +1,6 @@
 package com.qendolin.betterclouds.rendering.blaze3d;
 
+import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
@@ -7,8 +8,7 @@ import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.device.GpuDevice;
 import com.mojang.renderpearl.api.pipeline.*;
-import com.mojang.renderpearl.api.textures.AddressMode;
-import com.mojang.renderpearl.api.textures.FilterMode;
+import com.mojang.renderpearl.api.textures.*;
 import com.mojang.renderpearl.api.vertex.VertexFormat;
 import com.qendolin.betterclouds.BetterCloudsStatic;
 import com.qendolin.betterclouds.compat.DhCompat;
@@ -36,6 +36,7 @@ import org.jspecify.annotations.NonNull;
 
 import java.lang.Math;
 import java.util.Optional;
+import java.util.OptionalDouble;
 
 import static com.qendolin.betterclouds.compat.ProfilerWrapper.getProfiler;
 
@@ -103,6 +104,9 @@ public class Blaze3DRenderer extends CloudRenderer {
             .withUniform("LodDepthTexture", UniformType.COMBINED_IMAGE_SAMPLER)
             .withUniform("LodProjMat", UniformType.UNIFORM_BUFFER)
             .build();
+    static final BindGroupLayout COMPOSITE_BIND_GROUP = BindGroupLayout.builder()
+            .withUniform("CloudAccumulation", UniformType.COMBINED_IMAGE_SAMPLER)
+            .build();
     // models
     private final ReadOnlyBuffer modelVertexBuffer = new ReadOnlyBuffer("cloudModelVertices");
     // don't forget to close your buffers!
@@ -117,7 +121,7 @@ public class Blaze3DRenderer extends CloudRenderer {
     private static final float[] tempMatrixCopyArr = new float[16];
     private TextureWrapper noiseTexture, lightTexture;
     // things affected by resource reload
-    RenderPipeline CLOUD_RENDERER_PIPELINE;
+    RenderPipeline CLOUD_RENDERER_PIPELINE, CLOUD_COMPOSITE_PIPELINE;
 
     public Blaze3DRenderer() {
         createModelBuffers();
@@ -180,7 +184,7 @@ public class Blaze3DRenderer extends CloudRenderer {
     }
 
     @Override
-    public @NonNull PrepareResult prepare(Matrix4f viewMat, Matrix4f projMat, long cloudTicks, long clientTicks, float tickDelta, Vector3d cam, FogData fogData) {
+    public @NonNull PrepareResult prepare(Matrix4f viewMat, Matrix4f projMat, long cloudTicks, long clientTicks, float tickDelta, Vector3d cam, Frustum frustum, FogData fogData) {
         getProfiler().popPush("render_setup");
 
         if (PipelineParams.paramsChanged()) {
@@ -290,28 +294,22 @@ public class Blaze3DRenderer extends CloudRenderer {
             }
         });
 
-        return PrepareResult.RENDER;
-    }
+        RenderTarget target = CompositeRenderTarget.clearInstance();
 
-    @Override
-    public void render(RenderPass existingPass, long cloudTicks, float tickDelta, Vector3d cam, Vector3d frustumPos, Frustum frustum) {
-        getProfiler().popPush("render_clouds");
-
-        Config config = ConfigManager.instance();
-        var sp = config.shaderPreset();
+        TextureWrapper dhDepthTexture = DhCompat.instance.getDepthTexture();
+        TextureWrapper voxyDepthTexture = VoxyCompat.instance.getOpaqueDepthTexture();
 
         GpuBufferSlice dynamicTransform = RenderSystem.getDynamicUniforms().writeTransform(
                 createCloudModelViewMatrix(cam),
                 new Vector4f(1, sp.topColorRed, sp.topColorGreen, sp.topColorBlue)
         );
-        TextureWrapper dhDepthTexture = DhCompat.instance.getDepthTexture();
-        TextureWrapper voxyDepthTexture = VoxyCompat.instance.getOpaqueDepthTexture();
 
-        RenderPass pass = existingPass != null ? existingPass : newRenderPass();
-        if (pass == null) return;
-
-        IrisFramebuffer.begin();
-        try {
+        assert target.getColorTextureView() != null;
+        try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
+                () -> BetterCloudsStatic.MODID + ":cloud_composite",
+                target.getColorTextureView(), Optional.empty(), target.getDepthTextureView(),
+                OptionalDouble.empty())
+        ) {
             pass.setPipeline(RenderSystem.getCompiledPipeline(CLOUD_RENDERER_PIPELINE));
 
             RenderSystem.bindDefaultUniforms(pass);
@@ -331,15 +329,33 @@ public class Blaze3DRenderer extends CloudRenderer {
             pass.setVertexBuffer(1, worldCloudPosBuffer.gpuBuffer().slice());
             pass.setIndexBuffer(modelIndexBuffer.gpuBuffer(), IndexType.SHORT);
 
-            frustum.prepare(frustumPos.x - generator.originX(), frustumPos.y, frustumPos.z - generator.originZ());
+            frustum.prepare(cam.x - generator.originX(), cam.y, cam.z - generator.originZ());
 
             if (!config.useFrustumCulling || config.shaderPreset().worldCurvatureSize != 0 || !gpu().getDeviceInfo().features().nonZeroFirstInstance())
                 pass.drawIndexed(CUBE_INDICES.length, generator.points().size(), 0, 0, 0);
             else
                 drawWithFrustumCulling(pass, frustum);
+        }
+
+        return PrepareResult.RENDER;
+    }
+
+    @Override
+    public void render(RenderPass existingPass, long cloudTicks, float tickDelta, Vector3d cam, Vector3d frustumPos, Frustum frustum) {
+        getProfiler().popPush("render_clouds");
+
+        IrisFramebuffer.begin();
+        RenderTarget composite = CompositeRenderTarget.instance();
+        RenderPass pass = existingPass != null ? existingPass : newRenderPass();
+        if (pass == null) return;
+        try {
+            pass.setPipeline(RenderSystem.getCompiledPipeline(CLOUD_COMPOSITE_PIPELINE));
+            pass.setUniform("CloudAccumulation", composite.getColorTextureView(), TextureWrapper.defaultSampler());
+            pass.draw(3, 1, 0, 0);
         } finally {
             IrisFramebuffer.end();
-            if (existingPass == null) pass.close();
+            if (existingPass == null)
+                pass.close();
         }
     }
 
@@ -370,10 +386,25 @@ public class Blaze3DRenderer extends CloudRenderer {
                 .withBindGroupLayout(BindGroupLayouts.PROJECTION)
                 .withCull(false)
                 .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, params.cloudsOpaque()))
-                .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT));
+                .withColorTargetState(new ColorTargetState(Optional.of(BlendFunction.TRANSLUCENT), GpuFormat.RGBA16_FLOAT, ColorTargetState.WRITE_ALL));
 
         if (params.distantHorizons() || params.voxy()) pipe.withBindGroupLayout(LOD_BIND_GROUP);
         CLOUD_RENDERER_PIPELINE = pipe.build();
+
+        GpuTexture colorTexture = client.gameRenderer.mainRenderTarget().getColorTexture();
+        assert colorTexture != null;
+        CLOUD_COMPOSITE_PIPELINE = RenderPipeline.builder()
+                .withLocation(Identifier.fromNamespaceAndPath(BetterCloudsStatic.MODID, "cloud_compositor"))
+                .withVertexShader(Identifier.fromNamespaceAndPath(BetterCloudsStatic.MODID, "blaze3d/cloud_composite"))
+                .withFragmentShader(Identifier.fromNamespaceAndPath(BetterCloudsStatic.MODID, "blaze3d/cloud_composite"))
+                .withBindGroupLayout(COMPOSITE_BIND_GROUP)
+                .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
+                .withCull(false)
+                .withDepthStencilState(Optional.empty())
+                .withColorTargetState(new ColorTargetState(Optional.of(BlendFunction.TRANSLUCENT_PREMULTIPLIED_ALPHA),
+                        colorTexture.getFormat(),
+                        ColorTargetState.WRITE_ALL))
+                .build();
     }
 
     private void drawWithFrustumCulling(RenderPass pass, Frustum frustumAtOrigin) {
@@ -442,6 +473,7 @@ public class Blaze3DRenderer extends CloudRenderer {
         uCloudVertexData.close();
         uCloudFragData.close();
         uLodProjMat.close();
+        CompositeRenderTarget.close();
     }
 
     public void createModelBuffers() {

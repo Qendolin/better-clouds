@@ -41,7 +41,6 @@
   },
   "mixins" : [
     "betterclouds.required.mixins.json",
-    "betterclouds.optional.mixins.json",
     "betterclouds.runtime.mixins.json"
   ],
   "depends" : {

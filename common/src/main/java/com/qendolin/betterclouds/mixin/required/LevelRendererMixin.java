@@ -92,14 +92,14 @@ public abstract class LevelRendererMixin {
 
     @WrapWithCondition(method = "executeClassicTransparency", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/renderer/CloudRenderer;render(Lnet/minecraft/client/CloudStatus;Lcom/mojang/renderpearl/api/commands/RenderPass;)V"))
-    private boolean renderVanillaClouds(CloudRenderer renderer, CloudStatus status, RenderPass pass) {
+    private boolean renderVanillaClouds(CloudRenderer renderer, CloudStatus cloudStatus, RenderPass renderPass) {
         return !betterclouds$replaceClouds;
     }
 
     @WrapWithCondition(method = "executeOit", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/renderer/CloudRenderer;renderOit(Lnet/minecraft/client/CloudStatus;Lnet/minecraft/client/renderer/oit/OitStage;Lcom/mojang/renderpearl/api/textures/GpuTextureView;Lnet/minecraft/client/renderer/oit/OitRenderPassProvider$Parameters;)V"))
-    private boolean renderVanillaOitClouds(CloudRenderer renderer, CloudStatus status, OitStage stage,
-                                           GpuTextureView depth, OitRenderPassProvider.Parameters parameters) {
+    private boolean renderVanillaOitClouds(CloudRenderer renderer, CloudStatus cloudStatus, OitStage stage,
+                                           GpuTextureView mainDepthTextureView, OitRenderPassProvider.Parameters params) {
         return !betterclouds$replaceClouds;
     }
 

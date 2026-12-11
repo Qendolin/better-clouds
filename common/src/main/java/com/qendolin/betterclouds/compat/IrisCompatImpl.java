@@ -1,10 +1,6 @@
 package com.qendolin.betterclouds.compat;
 
-import com.mojang.renderpearl.backend.opengl.GlProgram;
-import com.qendolin.betterclouds.mixin.optional.ExtendedShaderAccessor;
-import com.qendolin.betterclouds.mixin.optional.FallbackShaderAccessor;
 import net.irisshaders.iris.Iris;
-import net.irisshaders.iris.gl.framebuffer.GlFramebuffer;
 import net.irisshaders.iris.pipeline.*;
 import net.irisshaders.iris.pipeline.programs.*;
 
@@ -34,35 +30,6 @@ public class IrisCompatImpl extends IrisCompat {
             return;
         }
 
-        GlProgram program = corePipeline.getShaderMap().getShader(ShaderKey.CLOUDS);
-        GlFramebuffer before, after;
-        if (program instanceof ExtendedShader extended) {
-            ExtendedShaderAccessor access = (ExtendedShaderAccessor) extended;
-            before = access.getWritingToBeforeTranslucent();
-            after = access.getWritingToAfterTranslucent();
-        } else if (program instanceof FallbackShader fallback) {
-            FallbackShaderAccessor access = (FallbackShaderAccessor) fallback;
-            before = access.getWritingToBeforeTranslucent();
-            after = access.getWritingToAfterTranslucent();
-        } else {
-            throw new RuntimeException(INCOMPATIBLE_ERROR + "Shader is of type " + program.getClass() + ", Iris Version: " + Iris.getVersion());
-        }
 
-        GlFramebuffer required;
-        if (corePipeline.isBeforeTranslucent) {
-            required = before;
-        } else {
-            required = after;
-        }
-
-        if (required == null) {
-            throw new RuntimeException(INCOMPATIBLE_ERROR + "Required framebuffer is null, Iris Version: " + Iris.getVersion());
-        }
-
-        if (corePipeline.isBeforeTranslucent) {
-            before.bind();
-        } else {
-            after.bind();
-        }
     }
 }
