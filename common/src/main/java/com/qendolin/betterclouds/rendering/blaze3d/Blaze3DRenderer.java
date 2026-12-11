@@ -384,11 +384,11 @@ public class Blaze3DRenderer extends CloudRenderer {
     public void buildRenderPipeline() {
         CLOUD_DEPTH_PIPELINE = buildCloudPipeline("cloud_depth")
                 .withFragmentShader(Identifier.fromNamespaceAndPath(BetterCloudsStatic.MODID, "blaze3d/cloud_depth"))
-                .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, true))
+                .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, PipelineParams.get().cloudsOpaque()))
                 .withColorTargetState(new ColorTargetState(Optional.of(BlendFunction.MAX), ColorTargetState.WRITE_NONE))
                 .build();
         CLOUD_COLOR_PIPELINE = buildCloudPipeline("cloud_color")
-                .withDepthStencilState(Optional.empty())
+                .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
                 .withColorTargetState(new ColorTargetState(Optional.of(BlendFunction.TRANSLUCENT), ColorTargetState.WRITE_ALL))
                 .build();
 
@@ -398,7 +398,6 @@ public class Blaze3DRenderer extends CloudRenderer {
                 .withFragmentShader(Identifier.fromNamespaceAndPath(BetterCloudsStatic.MODID, "blaze3d/cloud_composite"))
                 .withBindGroupLayout(COMPOSITE_BIND_GROUP)
                 .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
-                .withCull(false)
                 .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, true))
                 .withColorTargetState(new ColorTargetState(
                         Optional.of(BlendFunction.TRANSLUCENT_PREMULTIPLIED_ALPHA),
@@ -425,7 +424,7 @@ public class Blaze3DRenderer extends CloudRenderer {
                 .withBindGroupLayout(SHADER_BIND_GROUP)
                 .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
                 .withBindGroupLayout(BindGroupLayouts.PROJECTION)
-                .withCull(false);
+                .withCull(true);
 
         if (params.distantHorizons()) pipe.withBindGroupLayout(LOD_BIND_GROUP);
         return pipe;
