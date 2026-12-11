@@ -40,7 +40,4 @@ side = "CLIENT"
 config = "betterclouds.required.mixins.json"
 
 [[mixins]]
-config = "betterclouds.optional.mixins.json"
-
-[[mixins]]
 config = "betterclouds.runtime.mixins.json"
