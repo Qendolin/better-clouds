@@ -136,10 +136,6 @@ public class Blaze3DRenderer extends CloudRenderer {
         return RenderSystem.getDevice();
     }
 
-    public static boolean isCloudsOpaque() {
-        return ConfigManager.instance().shaderPreset().opacity > 0.975;
-    }
-
     /**
      * Dynamically detect whether the LODs are reverse Z or not, because
      * reverse Z keeps changing whenever any of the mods update
@@ -384,11 +380,11 @@ public class Blaze3DRenderer extends CloudRenderer {
     public void buildRenderPipeline() {
         CLOUD_DEPTH_PIPELINE = buildCloudPipeline("cloud_depth")
                 .withFragmentShader(Identifier.fromNamespaceAndPath(BetterCloudsStatic.MODID, "blaze3d/cloud_depth"))
-                .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, PipelineParams.get().cloudsOpaque()))
+                .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, PipelineParams.get().depthTest()))
                 .withColorTargetState(new ColorTargetState(Optional.of(BlendFunction.MAX), ColorTargetState.WRITE_NONE))
                 .build();
         CLOUD_COLOR_PIPELINE = buildCloudPipeline("cloud_color")
-                .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
+                .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false, 0f, 1f))
                 .withColorTargetState(new ColorTargetState(Optional.of(BlendFunction.TRANSLUCENT), ColorTargetState.WRITE_ALL))
                 .build();
 

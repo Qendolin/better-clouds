@@ -102,6 +102,8 @@ public class Config {
     @SerialEntry
     public boolean cloudOverride = true;
     @SerialEntry
+    public boolean depthTest = false;
+    @SerialEntry
     public int selectedPreset = 0;
     @SerialEntry
     public int selectedNoisePreset = 0;

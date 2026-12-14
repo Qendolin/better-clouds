@@ -53,6 +53,7 @@ public class ConfigGUI {
     public final Option<Boolean> nearCloudFade;
 
     public final Option<Boolean> enabled;
+    public final Option<Boolean> depthTest;
     public final Option<Float> fogRangeFactor;
     public final Option<Float> fogDensityFactor;
     public final Option<Float> fogEndFactor;
@@ -186,6 +187,10 @@ public class ConfigGUI {
                 .binding(defaults.enabled, () -> config.enabled, val -> config.enabled = val)
                 .customController(opt -> new BooleanController(opt, val -> Component.translatable(LANG_KEY_PREFIX + ".entry.enabled." + val), false))
                 .build();
+        this.depthTest = createOption(boolean.class, "depthTest")
+                .binding(defaults.depthTest, () -> config.depthTest, val -> config.depthTest = val)
+                .customController(TickBoxController::new)
+                .build();
         this.fogRangeFactor = createOption(float.class, "fogRangeFactor")
                 .binding(defaults.fogRangeFactor, () -> config.fogRangeFactor, val -> config.fogRangeFactor = val)
                 .customController(opt -> new FloatSliderController(opt, 0.1f, 8.0f, 0.1f, ConfigGUI::formatAsTimes))
@@ -280,6 +285,7 @@ public class ConfigGUI {
                 shaderPresetGUI.opacity,
                 shaderPresetGUI.opacityFactor,
                 shaderPresetGUI.opacityExponent,
+                depthTest,
                 fogRangeFactor,
                 fogDensityFactor,
                 fogEndFactor

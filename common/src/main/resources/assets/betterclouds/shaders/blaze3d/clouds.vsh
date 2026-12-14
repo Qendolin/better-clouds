@@ -21,6 +21,8 @@ layout (std140) uniform CloudVertexData {
     float worldCurvatureSize;
 };
 
+invariant gl_Position;
+
 layout(location = 0) out float fogFade;
 layout(location = 1) out float tintInterp;
 layout(location = 2) out vec3 lightSampleDir;
