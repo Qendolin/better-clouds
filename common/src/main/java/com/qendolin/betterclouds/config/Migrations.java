@@ -33,6 +33,9 @@ public class Migrations {
             // units are different from before
             config.shaderPreset().worldCurvatureSize = 0;
         });
+        MIGRATIONS.add(config -> {
+            config.depthTest = config.shaderPreset().opacity > 0.975;
+        });
     }
 
     public static void migrate(Config config) {
