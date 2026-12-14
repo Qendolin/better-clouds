@@ -34,6 +34,7 @@ public class ConfigGUI {
             Map.entry("samplingScale", optionImage("sampling_scale")),
             Map.entry("saturation", optionImage("saturation")),
             Map.entry("depthTest", optionImage("depth_test")),
+            Map.entry("celestialBodyHalo", optionImage("halo")),
             Map.entry("dayBrightness", optionImage("day_brightness")),
             Map.entry("nightBrightness", optionImage("night_brightness")),
             Map.entry("scaleFalloffMin", optionImage("scale_falloff")),
