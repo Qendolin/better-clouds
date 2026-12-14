@@ -16,6 +16,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 
 import java.util.*;
@@ -23,6 +24,24 @@ import java.util.function.Supplier;
 
 public class ConfigGUI {
     public static final String LANG_KEY_PREFIX = BetterCloudsStatic.MODID + ".config";
+    private static final Map<String, Identifier> OPTION_IMAGES = Map.ofEntries(
+            Map.entry("colorVariationFactor", optionImage("color_variation")),
+            Map.entry("fuzziness", optionImage("fuzziness")),
+            Map.entry("opacity", optionImage("opacity")),
+            Map.entry("opacityExponent", optionImage("opacity_exponent")),
+            Map.entry("opacityFactor", optionImage("opacity_factor")),
+            Map.entry("randomPlacement", optionImage("random_placement")),
+            Map.entry("samplingScale", optionImage("sampling_scale")),
+            Map.entry("saturation", optionImage("saturation")),
+            Map.entry("scaleFalloffMin", optionImage("scale_falloff")),
+            Map.entry("sizeXZ", optionImage("size_xz")),
+            Map.entry("sizeY", optionImage("size_y")),
+            Map.entry("spacing", optionImage("spacing")),
+            Map.entry("sparsity", optionImage("sparsity")),
+            Map.entry("windEffectFactor", optionImage("wind_effect")),
+            Map.entry("yOffset", optionImage("y_offset")),
+            Map.entry("yRange", optionImage("y_range"))
+    );
 
     public final ShaderPresetGUI shaderPresetGUI;
     public final NoisePresetGUI noisePresetGUI;
@@ -365,7 +384,13 @@ public class ConfigGUI {
                 .name(optionLabel(key))
                 .instant(false)
                 .listener((opt, _) -> opt.applyValue());
-        if (hasDescription) builder.description(OptionDescription.of(optionDescription(key)));
+        if (hasDescription) {
+            OptionDescription.Builder description = OptionDescription.createBuilder()
+                    .text(optionDescription(key));
+            Identifier image = OPTION_IMAGES.get(key);
+            if (image != null) description.webpImage(image);
+            builder.description(description.build());
+        }
         return builder;
     }
 
@@ -407,6 +432,10 @@ public class ConfigGUI {
 
     static Component optionDescription(String key) {
         return Component.translatable(LANG_KEY_PREFIX + ".entry." + key + ".description");
+    }
+
+    static Identifier optionImage(String name) {
+        return Identifier.fromNamespaceAndPath(BetterCloudsStatic.MODID, "textures/config/options/" + name + ".webp");
     }
 
     static Component groupDescription(String key) {

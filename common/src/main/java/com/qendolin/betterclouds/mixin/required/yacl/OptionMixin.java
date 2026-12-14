@@ -16,13 +16,19 @@ public class OptionMixin implements OptionDuck {
     @Override
     public void betterclouds$setDescription(OptionDescription description) {
         this.betterclouds$originalDescription = description;
-        this.description = description;
+        this.description = OptionDescription.createBuilder()
+                .text(this.betterclouds$originalDescription.text(), description.text())
+                .customImage(this.betterclouds$originalDescription.image())
+                .build();
     }
 
     @Override
     public void betterclouds$appendToDescription(OptionDescription description) {
         if (this.betterclouds$originalDescription == null)
             this.betterclouds$originalDescription = this.description;
-        this.description = OptionDescription.of(this.betterclouds$originalDescription.text(), description.text());
+        this.description = OptionDescription.createBuilder()
+                .text(this.betterclouds$originalDescription.text(), description.text())
+                .customImage(this.betterclouds$originalDescription.image())
+                .build();
     }
 }
