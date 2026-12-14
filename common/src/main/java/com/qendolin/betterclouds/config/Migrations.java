@@ -34,6 +34,7 @@ public class Migrations {
             config.shaderPreset().worldCurvatureSize = 0;
         });
         MIGRATIONS.add(config -> {
+            // old code depth tested when clouds were nearly opaque
             config.depthTest = config.shaderPreset().opacity > 0.975;
         });
     }

@@ -269,6 +269,14 @@ val configurePublishProject: (String, PublishTargetDefinition) -> Unit = { targe
             dependsOn(publishGithub)
         }
 
+        // publishGithubAll enforces unique tags, so we run that first in case i forgot to bump version
+        targetProject.tasks.named("publishCurseforge").configure {
+            mustRunAfter(publishGithubAll)
+        }
+        targetProject.tasks.named("publishModrinth").configure {
+            mustRunAfter(targetProject.tasks.named("publishCurseforge"))
+        }
+
         listOf("publishMods", "publishModrinth", "publishCurseforge", "publishGithub").forEach { taskName ->
             targetProject.tasks.named(taskName).configure {
                 onlyIf { isPublishTargetEnabled(target) }
