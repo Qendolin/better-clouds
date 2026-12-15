@@ -1,6 +1,6 @@
 package com.qendolin.betterclouds.config.gui;
 
-import com.qendolin.betterclouds.config.Config;
+import com.qendolin.betterclouds.config.ConfigOld;
 import com.qendolin.betterclouds.config.preset.NoisePresetConfig;
 import com.qendolin.betterclouds.gui.CustomButtonOption;
 import com.qendolin.betterclouds.gui.SelectDropdownController;
@@ -11,7 +11,6 @@ import dev.isxander.yacl3.api.controller.StringControllerBuilder;
 import dev.isxander.yacl3.gui.controllers.string.StringController;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 
 import java.util.*;
 
@@ -31,12 +30,12 @@ public class NoisePresetGUI {
     public final List<Option<?>> noisePresetGroup = new ArrayList<>();
     private final List<Option<?>> noisePresetOptions = new ArrayList<>();
     private final List<Option<?>> noiseErrorMessages = new ArrayList<>();
-    private final Config config;
+    private final ConfigOld config;
     private final List<NoisePresetConfig> presetsToBeDeleted = new ArrayList<>();
 
     public Component configLabelString = Component.translatable("betterclouds.config.noisePreset.presetValid", "");
 
-    public NoisePresetGUI(Config defaults, Config config) {
+    public NoisePresetGUI(ConfigOld defaults, ConfigOld config) {
         this.config = config;
         config.sortNoisePresets();
 

@@ -2,7 +2,7 @@ package com.qendolin.betterclouds.rendering.blaze3d;
 
 import com.qendolin.betterclouds.BetterCloudsStatic;
 import com.qendolin.betterclouds.compat.*;
-import com.qendolin.betterclouds.config.Config;
+import com.qendolin.betterclouds.config.ConfigOld;
 import com.qendolin.betterclouds.config.ConfigManager;
 
 public record PipelineParams(boolean celestialBodyHalo, boolean nearCloudFade, boolean iris,
@@ -19,7 +19,7 @@ public record PipelineParams(boolean celestialBodyHalo, boolean nearCloudFade, b
     }
 
     private static PipelineParams newParameters() {
-        Config options = ConfigManager.instance();
+        ConfigOld options = ConfigManager.instance();
         return new PipelineParams(
                 options.celestialBodyHalo, options.nearCloudFade,
                 IrisCompat.instance.isShadersEnabled(),

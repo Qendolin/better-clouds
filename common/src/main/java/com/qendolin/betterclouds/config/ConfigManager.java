@@ -1,7 +1,6 @@
 package com.qendolin.betterclouds.config;
 
-import com.google.gson.FieldNamingPolicy;
-import com.google.gson.Strictness;
+import com.google.gson.*;
 import com.google.gson.reflect.TypeToken;
 import com.qendolin.betterclouds.BetterCloudsStatic;
 import com.qendolin.betterclouds.config.compat.ShaderPresetConfig;
@@ -26,6 +25,7 @@ public class ConfigManager {
     public static final Identifier CONFIG_ID = Identifier.fromNamespaceAndPath(BetterCloudsStatic.MODID, "betterclouds-v1");
 
     private static ConfigClassHandler<Config> config;
+    private static ConfigClassHandler<ConfigOld> configOld;
 
     static {
         PreLaunchGuard.check();
@@ -52,7 +52,11 @@ public class ConfigManager {
     public static void initialize() {
         if (!BetterCloudsStatic.IS_CLIENT || isInitialized()) return;
 
-        config = ConfigClassHandler.createBuilder(Config.class)
+        config = buildConfig(Config.class, Config.INSTANCE_CREATOR, Config.REGISTRY_KEY_SERIALIZER);
+    }
+
+    public static <T> ConfigClassHandler<T> buildConfig(Class<T> configClass, InstanceCreator<T> instanceCreator, Config.RegistryKeySerializer registryKeySerializer) {
+        return ConfigClassHandler.createBuilder(configClass)
                 .id(CONFIG_ID)
                 .serializer(config -> GsonConfigSerializerBuilder.create(config)
                         .appendGsonBuilder(b -> b
@@ -60,10 +64,10 @@ public class ConfigManager {
                                 .serializeNulls()
                                 .setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
                                 .setPrettyPrinting()
-                                .registerTypeAdapter(Config.class, Config.INSTANCE_CREATOR)
+                                .registerTypeAdapter(configClass, instanceCreator)
                                 .registerTypeAdapter(ShaderPresetConfig.class, ShaderPresetConfig.INSTANCE_CREATOR)
                                 .registerTypeAdapter(NoisePresetConfig.class, NoisePresetConfig.INSTANCE_CREATOR)
-                                .registerTypeAdapter(ResourceKey.class, Config.REGISTRY_KEY_SERIALIZER)
+                                .registerTypeAdapter(ResourceKey.class, registryKeySerializer)
                                 .registerTypeAdapter(
                                         new TypeToken<List<ShaderPresetConfig>>() {
                                         }.getType(),
@@ -86,7 +90,7 @@ public class ConfigManager {
 
         try {
             config.load();
-            Migrations.migrate(config.instance());
+//            Migrations.migrate(config.instance());
             return;
         } catch (Exception e) {
             BetterCloudsStatic.getLogger().error("Failed to load config", e);

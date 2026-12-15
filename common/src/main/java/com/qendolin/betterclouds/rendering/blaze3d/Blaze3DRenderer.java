@@ -16,7 +16,7 @@ import com.mojang.renderpearl.api.textures.GpuTextureView;
 import com.qendolin.betterclouds.BetterCloudsStatic;
 import com.qendolin.betterclouds.compat.DhCompat;
 import com.qendolin.betterclouds.compat.IrisCompat;
-import com.qendolin.betterclouds.config.Config;
+import com.qendolin.betterclouds.config.ConfigOld;
 import com.qendolin.betterclouds.config.ConfigManager;
 import com.qendolin.betterclouds.generator.ChunkedGenerator;
 import com.qendolin.betterclouds.mixin.provider.EffectTintProvider;
@@ -179,8 +179,8 @@ public class Blaze3DRenderer extends CloudRenderer {
 
         if (worldCloudPosBuffer.size() <= 0) return PrepareResult.NO_RENDER;
 
-        Config config = ConfigManager.instance();
-        Config generatorConfig = getGeneratorConfig();
+        ConfigOld config = ConfigManager.instance();
+        ConfigOld generatorConfig = getGeneratorConfig();
         var sp = config.shaderPreset();
 
         long dayTime = calculateDayTime();
@@ -304,7 +304,7 @@ public class Blaze3DRenderer extends CloudRenderer {
         return PrepareResult.RENDER;
     }
 
-    public void renderClouds(Vector3d cam, Frustum frustum, RenderPass pass, GpuBufferSlice dynamicTransform, TextureWrapper dhDepthTexture, Config config) {
+    public void renderClouds(Vector3d cam, Frustum frustum, RenderPass pass, GpuBufferSlice dynamicTransform, TextureWrapper dhDepthTexture, ConfigOld config) {
         RenderSystem.bindDefaultUniforms(pass);
         pass.setUniform("CloudVertexData", uCloudVertexData.gpuBuffer());
         pass.setUniform("CloudFragData", uCloudFragData.gpuBuffer());
@@ -371,8 +371,8 @@ public class Blaze3DRenderer extends CloudRenderer {
         );
     }
 
-    private Config getGeneratorConfig() {
-        Config config = generator.config();
+    private ConfigOld getGeneratorConfig() {
+        ConfigOld config = generator.config();
         if (config != null) return config;
         return ConfigManager.instance();
     }
@@ -431,7 +431,7 @@ public class Blaze3DRenderer extends CloudRenderer {
         // When a visible chunk is found it's marked as a run start. The run continues until
         // the next non-visible chunk is found. At the end of a run the entire run is rendered as once.
         // This is possible due to the memory layout of the instance buffers.
-        Config config = ConfigManager.instance();
+        ConfigOld config = ConfigManager.instance();
 
         int runStart = -1;
         int runCount = 0;

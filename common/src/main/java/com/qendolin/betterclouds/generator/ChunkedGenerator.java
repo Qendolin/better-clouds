@@ -1,7 +1,7 @@
 package com.qendolin.betterclouds.generator;
 
 import com.qendolin.betterclouds.BetterCloudsStatic;
-import com.qendolin.betterclouds.config.Config;
+import com.qendolin.betterclouds.config.ConfigOld;
 import com.qendolin.betterclouds.config.ConfigManager;
 import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
@@ -39,7 +39,7 @@ public class ChunkedGenerator implements AutoCloseable {
         sampler = new Sampler(seed);
         this.seed = seed;
 
-        Config options = ConfigManager.instance();
+        ConfigOld options = ConfigManager.instance();
 
         // ChunkedGenerator#Task#run uses -floor(dist / spacing) for gridMin and ceil(dist / spacing) for gridMax
         // so the correct math is to ceil half of the grid width and multiply by two *after* the ceil call
@@ -91,7 +91,7 @@ public class ChunkedGenerator implements AutoCloseable {
         return swappedTask.chunkZ() * swappedTask.options().chunkSize - cameraZ + originZ;
     }
 
-    public synchronized Config config() {
+    public synchronized ConfigOld config() {
         if (swappedTask == null) return null;
         return swappedTask.options;
     }
@@ -118,7 +118,7 @@ public class ChunkedGenerator implements AutoCloseable {
         writePoints.clear();
     }
 
-    public synchronized void update(Vector3d camera, long cloudTicks, long clientTicks, float tickDelta, Config options, float cloudiness) {
+    public synchronized void update(Vector3d camera, long cloudTicks, long clientTicks, float tickDelta, ConfigOld options, float cloudiness) {
         originX = RandomPath.getPathX(cloudTicks, tickDelta * lastTickIncrement, options.travelSpeed);
         originZ = RandomPath.getPathZ(cloudTicks, tickDelta * lastTickIncrement, options.travelSpeed);
 
@@ -156,7 +156,7 @@ public class ChunkedGenerator implements AutoCloseable {
         }
 
         if (updateGeometry) {
-            queuedTask = new Task(chunkX, chunkZ, new Config(options), cloudiness, this);
+            queuedTask = new Task(chunkX, chunkZ, new ConfigOld(options), cloudiness, this);
         }
     }
 
@@ -232,7 +232,7 @@ public class ChunkedGenerator implements AutoCloseable {
         private final int id;
         private final int chunkX;
         private final int chunkZ;
-        private final Config options;
+        private final ConfigOld options;
         private final float cloudiness;
         private final ChunkedGenerator generator;
         private final AtomicBoolean ran = new AtomicBoolean();
@@ -243,7 +243,7 @@ public class ChunkedGenerator implements AutoCloseable {
 
         private long startTime;
 
-        public Task(int chunkX, int chunkZ, Config options, float cloudiness, ChunkedGenerator generator) {
+        public Task(int chunkX, int chunkZ, ConfigOld options, float cloudiness, ChunkedGenerator generator) {
             this.id = nextId.getAndIncrement();
             this.chunkX = chunkX;
             this.chunkZ = chunkZ;
@@ -284,7 +284,7 @@ public class ChunkedGenerator implements AutoCloseable {
             return chunkZ;
         }
 
-        public Config options() {
+        public ConfigOld options() {
             return options;
         }
 

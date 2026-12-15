@@ -1,8 +1,7 @@
 package com.qendolin.betterclouds.config.gui;
 
 import com.qendolin.betterclouds.BetterCloudsStatic;
-import com.qendolin.betterclouds.config.Config;
-import com.qendolin.betterclouds.config.ConfigManager;
+import com.qendolin.betterclouds.config.*;
 import com.qendolin.betterclouds.gui.*;
 import com.qendolin.betterclouds.mixin.runtime.SimpleOptionAccessor;
 import com.qendolin.betterclouds.util.Tuple;
@@ -17,7 +16,6 @@ import net.minecraft.client.Options;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 
 import java.util.*;
 import java.util.function.Supplier;
@@ -103,9 +101,9 @@ public class ConfigGUI {
     public final List<Option<?>> appearanceSkyGroup = new ArrayList<>();
     public final List<Option<?>> performanceGenerationGroup = new ArrayList<>();
     public final List<Option<?>> performanceTechnicalGroup = new ArrayList<>();
-    private final Config config;
+    private final ConfigOld config;
 
-    public ConfigGUI(Config defaults, Config config) {
+    public ConfigGUI(ConfigOld defaults, ConfigOld config) {
         this.config = config;
 
         shaderPresetGUI = new ShaderPresetGUI(defaults, config);

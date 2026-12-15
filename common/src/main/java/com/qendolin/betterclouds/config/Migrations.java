@@ -9,7 +9,7 @@ import java.util.function.Consumer;
 
 public class Migrations {
 
-    private static final List<Consumer<Config>> MIGRATIONS = new ArrayList<>();
+    private static final List<Consumer<ConfigOld>> MIGRATIONS = new ArrayList<>();
 
     static {
         MIGRATIONS.add(config -> {
@@ -39,7 +39,7 @@ public class Migrations {
         });
     }
 
-    public static void migrate(Config config) {
+    public static void migrate(ConfigOld config) {
         try {
             while (config.migrationVersion < MIGRATIONS.size()) {
                 MIGRATIONS.get(config.migrationVersion++).accept(config);

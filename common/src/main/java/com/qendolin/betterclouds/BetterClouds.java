@@ -1,7 +1,7 @@
 package com.qendolin.betterclouds;
 
 import com.qendolin.betterclouds.compat.*;
-import com.qendolin.betterclouds.config.Config;
+import com.qendolin.betterclouds.config.ConfigOld;
 import com.qendolin.betterclouds.config.ConfigManager;
 import com.qendolin.betterclouds.config.preset.PresetLoader;
 import com.qendolin.betterclouds.generator.RandomPath;
@@ -68,12 +68,12 @@ public class BetterClouds extends BetterCloudsStatic {
     }
 
     @Deprecated
-    public static Config getConfig() {
+    public static ConfigOld getConfig() {
         return ConfigManager.instance();
     }
 
     @Deprecated
-    public static ConfigClassHandler<Config> getConfigHandler() {
+    public static ConfigClassHandler<ConfigOld> getConfigHandler() {
         return ConfigManager.handler();
     }
 }

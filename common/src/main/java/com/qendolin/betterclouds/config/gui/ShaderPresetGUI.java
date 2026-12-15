@@ -1,6 +1,6 @@
 package com.qendolin.betterclouds.config.gui;
 
-import com.qendolin.betterclouds.config.Config;
+import com.qendolin.betterclouds.config.ConfigOld;
 import com.qendolin.betterclouds.config.compat.ShaderPresetConfig;
 import com.qendolin.betterclouds.gui.*;
 import com.qendolin.betterclouds.mixin.duck.OptionDuck;
@@ -14,7 +14,6 @@ import dev.isxander.yacl3.gui.controllers.slider.IntegerSliderController;
 import dev.isxander.yacl3.gui.controllers.string.StringController;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 
 import java.awt.*;
 import java.util.ArrayList;
@@ -57,12 +56,12 @@ public class ShaderPresetGUI {
     public final List<Option<?>> shadersColorGroup = new ArrayList<>();
     public final List<Option<?>> shadersMiscGroup = new ArrayList<>();
     public final List<Option<?>> shadersTechnicalGroup = new ArrayList<>();
-    private final Config config;
+    private final ConfigOld config;
     private final List<Option<?>> shaderConfigPresetOptions = new ArrayList<>();
 
     private final List<ShaderPresetConfig> presetsToBeDeleted = new ArrayList<>();
 
-    public ShaderPresetGUI(Config defaults, Config config) {
+    public ShaderPresetGUI(ConfigOld defaults, ConfigOld config) {
         this.config = config;
         config.sortShaderPresets();
 

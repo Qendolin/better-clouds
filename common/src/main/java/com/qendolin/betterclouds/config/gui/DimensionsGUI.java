@@ -1,6 +1,6 @@
 package com.qendolin.betterclouds.config.gui;
 
-import com.qendolin.betterclouds.config.Config;
+import com.qendolin.betterclouds.config.ConfigOld;
 import dev.isxander.yacl3.api.*;
 import dev.isxander.yacl3.api.controller.StringControllerBuilder;
 import net.minecraft.core.registries.Registries;
@@ -17,10 +17,10 @@ import static com.qendolin.betterclouds.config.gui.ConfigGUI.groupLabel;
 public class DimensionsGUI {
 
     public final ListOption.Builder<String> compatDimensionsListGroup;
-    private final Config config;
+    private final ConfigOld config;
     private List<String> values;
 
-    public DimensionsGUI(Config defaults, Config config) {
+    public DimensionsGUI(ConfigOld defaults, ConfigOld config) {
         this.config = config;
 
         values = config.enabledDimensions.stream().map(key -> key.identifier().toString()).toList();
