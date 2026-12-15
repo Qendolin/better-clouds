@@ -31,6 +31,7 @@ public class CloudRenderCoordinator {
     public Frustum frustum;
     public long clientTicks;
     public FogData fogData;
+    public boolean replaceClouds = false;
     private boolean sentCloudsDisabledMessage = false;
 
     public void initialize() {

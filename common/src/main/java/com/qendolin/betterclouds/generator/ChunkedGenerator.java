@@ -146,6 +146,7 @@ public class ChunkedGenerator implements AutoCloseable {
 
             if (optionsChanged || cloudinessChanged) {
                 BetterCloudsStatic.getLogger().debug((optionsChanged ? "Configuration" : "Cloudiness") + " changed, updating geometry");
+                BetterCloudsStatic.getLogger().debug("Old config: {}, New config: {}", prevTask.options, options);
                 queueCacheClear = true;
             }
             updateGeometry = chunkChanged || optionsChanged || cloudinessChanged;

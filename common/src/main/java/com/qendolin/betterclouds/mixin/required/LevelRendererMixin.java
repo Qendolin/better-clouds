@@ -33,16 +33,14 @@ public abstract class LevelRendererMixin {
     private OptionsRenderState optionsRenderState;
 
     @Unique
-    private boolean betterclouds$replaceClouds;
-    @Unique
     private Consumer<RenderPass> betterclouds$renderClouds;
     @Unique
     private Vec3 betterclouds$lastCameraPos;
 
     @Inject(at = @At("HEAD"), method = "render")
     private void captureFrustumAndCheckState(GraphicsResourceAllocator resourceAllocator, boolean renderOutline, CameraRenderState cameraState, GpuBufferSlice terrainFog, boolean hasPostEffects, CallbackInfo ci) {
-        betterclouds$replaceClouds = false;
         betterclouds$renderClouds = null;
+        CloudRenderCoordinator.instance.replaceClouds = false;
         CloudRenderCoordinator.instance.captureFrustum(cameraState);
         CloudRenderCoordinator.instance.checkState(optionsRenderState);
     }
@@ -54,10 +52,10 @@ public abstract class LevelRendererMixin {
                                boolean consistentDepthRequired, CallbackInfo ci) {
         if (optionsRenderState.cloudStatus != CloudStatus.OFF) {
             betterclouds$lastCameraPos = cameraState.pos;
-            betterclouds$replaceClouds = CloudRenderCoordinator.instance.prepareRenderClouds(
+            CloudRenderCoordinator.instance.replaceClouds = CloudRenderCoordinator.instance.prepareRenderClouds(
                     render -> betterclouds$renderClouds = render, cameraState.pos, cameraState.cameraEntityPartialTicks);
         } else {
-            betterclouds$replaceClouds = false;
+            CloudRenderCoordinator.instance.replaceClouds = false;
         }
     }
 
@@ -96,7 +94,7 @@ public abstract class LevelRendererMixin {
 
     @ModifyExpressionValue(method = "lambda$addCloudsPass$0", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/LevelRenderer;shouldRenderClouds()Z"))
     private boolean cancelImprovedTransparencyCloudsPass(boolean original) {
-        return false;
+        return !CloudRenderCoordinator.instance.replaceClouds && original;
     }
 
     @Unique
@@ -109,13 +107,13 @@ public abstract class LevelRendererMixin {
     @WrapWithCondition(method = "executeClassicTransparency", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/renderer/CloudRenderer;render(Lnet/minecraft/client/CloudStatus;Lcom/mojang/renderpearl/api/commands/RenderPass;)V"))
     private boolean renderVanillaClouds(CloudRenderer renderer, CloudStatus cloudStatus, RenderPass renderPass) {
-        return !betterclouds$replaceClouds;
+        return !CloudRenderCoordinator.instance.replaceClouds;
     }
 
     @WrapWithCondition(method = "executeOit", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/renderer/LevelRenderer;blitClouds(Lnet/minecraft/client/renderer/oit/OitStage;Lcom/mojang/renderpearl/api/commands/RenderPass;)V"))
     private boolean renderVanillaOitClouds(LevelRenderer levelRenderer, OitStage stage, RenderPass renderPass) {
-        return !betterclouds$replaceClouds;
+        return !CloudRenderCoordinator.instance.replaceClouds;
     }
 
 

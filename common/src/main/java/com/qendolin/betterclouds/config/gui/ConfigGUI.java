@@ -119,12 +119,11 @@ public class ConfigGUI {
                 .build();
         final Supplier<Options> options = () -> Minecraft.getInstance().options;
         int defaultDistance = ((SimpleOptionAccessor) (Object) options.get().cloudRange()).getInitialValue();
-        this.distance = YACLOptionBuilder.create(Option.<Integer>createBuilder())
-                .name(Component.translatable("options.renderCloudsDistance"))
+        this.distance = createOption(int.class, "cloudDistance")
                 .instant(true)
                 .binding(defaultDistance,
                         () -> options.get().cloudRange().get(), val -> options.get().cloudRange().set(val))
-                .customController(opt -> new IntegerSliderController(opt, 1, Math.max(defaultDistance, 128), 1))
+                .customController(opt -> new IntegerSliderController(opt, 1, Math.max(defaultDistance, 128), 1, ConfigGUI::formatAsChunks))
                 .build();
         this.fuzziness = createOption(float.class, "fuzziness")
                 .binding(defaults.fuzziness, () -> config.fuzziness, val -> config.fuzziness = val)
@@ -398,8 +397,12 @@ public class ConfigGUI {
         return builder;
     }
 
-    static Component formatAsBlocksPerSecond(Float value) {
+    static Component formatAsBlocksPerSecond(float value) {
         return Component.translatable(LANG_KEY_PREFIX + ".unit.blocks_per_second", String.format("%.1f", value * 20));
+    }
+
+    static Component formatAsChunks(int value) {
+        return Component.translatable(LANG_KEY_PREFIX + ".unit.chunks", String.format("%d", value));
     }
 
     static Component formatAsPercent(float value) {
