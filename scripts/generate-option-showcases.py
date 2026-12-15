@@ -22,6 +22,7 @@ WIKI = ROOT.parent / "better-clouds.wiki/assets/config_screenshots"
 OUT = ROOT / "common/src/main/resources/assets/betterclouds/textures/config/options"
 
 FONTS = [
+    # mc font from https://www.fontspace.com/minecraft-font-f28180
     Path.home() / "Library/Fonts/MinecraftRegular-Bmg3.otf",
     Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"),
     Path("/System/Library/Fonts/Helvetica.ttc"),
