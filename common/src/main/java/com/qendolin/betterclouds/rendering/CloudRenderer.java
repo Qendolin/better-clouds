@@ -111,6 +111,7 @@ public abstract class CloudRenderer implements AutoCloseable {
             BetterCloudsStatic.getLogger().warn("No level when getWorldSeed was called?");
             return 0;
         }
+        BetterCloudsStatic.getLogger().debug("Hashed world seed: {}", worldSeed);
         return worldSeed;
     }
 

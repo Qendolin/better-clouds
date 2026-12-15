@@ -54,7 +54,7 @@ public class Sampler {
      * For testing only
      */
     public Sampler() {
-        this.seed = 1337;
+        this.seed = -2606972703567508597L;
         WorldgenRandom random = new WorldgenRandom(new LegacyRandomSource(seed));
         WorldgenRandom regionRandom = new WorldgenRandom(new LegacyRandomSource(random.nextInt()));
 

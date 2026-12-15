@@ -1,5 +1,6 @@
 package com.qendolin.betterclouds.rendering;
 
+import com.qendolin.betterclouds.config.ConfigManager;
 import com.qendolin.betterclouds.generator.Sampler;
 import org.junit.jupiter.api.Test;
 
@@ -35,13 +36,13 @@ public class SamplerTest {
 
     @Test
     void generatesSamplerImage() throws IOException {
-        float scale = 0.5f;
+        float scale = 1f;
 
         Sampler s = new Sampler();
         BufferedImage image = new BufferedImage(2400, 1600, BufferedImage.TYPE_INT_RGB);
         for (int x = 0; x < image.getWidth(); x++) {
             for (int y = 0; y < image.getHeight(); y++) {
-                int value = (int) Math.max(0, 0xFF * s.sample(x, y, 0.8f, 0f, scale));
+                int value = (int) Math.max(0, 0xFF * s.sample(x, y, 0.8f, 1f, scale));
                 image.setRGB(x, y, value << 16 | value << 8 | value);
             }
         }
