@@ -1,6 +1,6 @@
 package com.qendolin.betterclouds.config.gui;
 
-import com.qendolin.betterclouds.config.ConfigOld;
+import com.qendolin.betterclouds.config.Config;
 import dev.isxander.yacl3.api.*;
 import dev.isxander.yacl3.api.controller.StringControllerBuilder;
 import net.minecraft.core.registries.Registries;
@@ -17,20 +17,20 @@ import static com.qendolin.betterclouds.config.gui.ConfigGUI.groupLabel;
 public class DimensionsGUI {
 
     public final ListOption.Builder<String> compatDimensionsListGroup;
-    private final ConfigOld config;
+    private final Config config;
     private List<String> values;
 
-    public DimensionsGUI(ConfigOld defaults, ConfigOld config) {
+    public DimensionsGUI(Config defaults, Config config) {
         this.config = config;
 
-        values = config.enabledDimensions.stream().map(key -> key.identifier().toString()).toList();
+        values = config.preset().enabledDimensions.stream().map(key -> key.identifier().toString()).toList();
 
         compatDimensionsListGroup = ListOption.<String>createBuilder()
                 .name(groupLabel("compat.dimensions"))
                 .description(OptionDescription.of(groupDescription("compat.dimensions")))
                 // Instant doesn't really work, probably a YACL bug
                 .state(StateManager.createInstant(
-                        defaults.enabledDimensions.stream().map(key -> key.identifier().toString()).toList(),
+                        defaults.preset().enabledDimensions.stream().map(key -> key.identifier().toString()).toList(),
                         () -> values,
                         this::setValues
                 ))
@@ -41,7 +41,7 @@ public class DimensionsGUI {
 
     private void setValues(List<String> values) {
         this.values = values;
-        this.config.enabledDimensions = values.stream()
+        this.config.preset().enabledDimensions = values.stream()
                 .map(value -> {
                     if (!value.contains(":")) return null;
                     return Identifier.tryParse(value);

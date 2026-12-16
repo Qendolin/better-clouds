@@ -3,8 +3,11 @@ package com.qendolin.betterclouds.config;
 import com.google.gson.*;
 import com.google.gson.reflect.TypeToken;
 import com.qendolin.betterclouds.BetterCloudsStatic;
-import com.qendolin.betterclouds.config.compat.ShaderPresetConfig;
-import com.qendolin.betterclouds.config.preset.NoisePresetConfig;
+import com.qendolin.betterclouds.config.condition.PresetCondition;
+import com.qendolin.betterclouds.config.condition.PresetConditions;
+import com.qendolin.betterclouds.config.preset.CloudPreset;
+import com.qendolin.betterclouds.config.preset.old.ShaderPresetConfig;
+import com.qendolin.betterclouds.config.preset.old.NoisePresetConfig;
 import com.qendolin.betterclouds.config.preset.PresetListSerializer;
 import com.qendolin.betterclouds.platform.ModLoader;
 import com.qendolin.betterclouds.util.PreLaunchGuard;
@@ -44,6 +47,9 @@ public class ConfigManager {
         }
         return config.instance();
     }
+    public static CloudPreset preset() {
+        return config.instance().preset();
+    }
 
     public static boolean isInitialized() {
         return config != null;
@@ -68,6 +74,7 @@ public class ConfigManager {
                                 .registerTypeAdapter(ShaderPresetConfig.class, ShaderPresetConfig.INSTANCE_CREATOR)
                                 .registerTypeAdapter(NoisePresetConfig.class, NoisePresetConfig.INSTANCE_CREATOR)
                                 .registerTypeAdapter(ResourceKey.class, registryKeySerializer)
+                                .registerTypeAdapter(PresetCondition.class, PresetConditions.ADAPTER)
                                 .registerTypeAdapter(
                                         new TypeToken<List<ShaderPresetConfig>>() {
                                         }.getType(),

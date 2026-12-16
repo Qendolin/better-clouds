@@ -56,7 +56,7 @@ public class Commands {
                         .then(literal("cloudSpeed")
                                 .then(argument("speed", FloatArgumentType.floatArg(0, 1024))
                                         .executes(context -> {
-                                            ConfigManager.instance().travelSpeed = FloatArgumentType.getFloat(context, "speed") / 20;
+                                            ConfigManager.preset().travelSpeed = FloatArgumentType.getFloat(context, "speed") / 20;
                                             return 1;
                                         })
                                 )
@@ -65,9 +65,9 @@ public class Commands {
                                 .then(argument("enable", BoolArgumentType.bool())
                                         .executes(context -> {
                                             boolean enable = BoolArgumentType.getBool(context, "enable");
-                                            if (ConfigManager.instance().cloudsDisabledMessageEnabled == enable)
+                                            if (ConfigManager.preset().cloudsDisabledMessageEnabled == enable)
                                                 return 1;
-                                            ConfigManager.instance().cloudsDisabledMessageEnabled = enable;
+                                            ConfigManager.preset().cloudsDisabledMessageEnabled = enable;
                                             ConfigManager.handler().save();
                                             ChatUtil.debugChatMessage("updatedPreferences");
                                             return 1;
@@ -83,8 +83,8 @@ public class Commands {
                             var key = entry.unwrapKey().orElse(null);
                             if (key == null)
                                 return 0;
-                            if (!ConfigManager.instance().enabledDimensions.contains(key)) {
-                                ConfigManager.instance().enabledDimensions.add(key);
+                            if (!ConfigManager.preset().enabledDimensions.contains(key)) {
+                                ConfigManager.preset().enabledDimensions.add(key);
                             }
                             ConfigManager.handler().save();
                             ChatUtil.debugChatMessage("dimensionAdded", key.identifier().toString());
@@ -98,7 +98,7 @@ public class Commands {
                             var key = entry.unwrapKey().orElse(null);
                             if (key == null)
                                 return 0;
-                            ConfigManager.instance().enabledDimensions.remove(key);
+                            ConfigManager.preset().enabledDimensions.remove(key);
                             ConfigManager.handler().save();
                             ChatUtil.debugChatMessage("dimensionRemoved", key.identifier().toString());
                             return 1;

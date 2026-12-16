@@ -1,7 +1,7 @@
 package com.qendolin.betterclouds.config.gui;
 
 import com.qendolin.betterclouds.compat.SereneSeasonsCompat;
-import com.qendolin.betterclouds.config.compat.SereneSeasonsConfig;
+import com.qendolin.betterclouds.config.preset.SereneSeasonsConfig;
 import dev.isxander.yacl3.api.LabelOption;
 import dev.isxander.yacl3.api.Option;
 import dev.isxander.yacl3.gui.controllers.slider.FloatSliderController;

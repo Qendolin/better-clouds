@@ -2,25 +2,17 @@ package com.qendolin.betterclouds.config;
 
 import com.google.gson.*;
 import com.qendolin.betterclouds.BetterCloudsStatic;
-import com.qendolin.betterclouds.compat.BigGlobeCompat;
-import com.qendolin.betterclouds.compat.MiddleEarthCompat;
-import com.qendolin.betterclouds.config.compat.SereneSeasonsConfig;
-import com.qendolin.betterclouds.config.compat.ShaderPresetConfig;
+import com.qendolin.betterclouds.config.preset.SereneSeasonsConfig;
+import com.qendolin.betterclouds.config.preset.old.NoisePresetConfig;
+import com.qendolin.betterclouds.config.preset.old.ShaderPresetConfig;
 import com.qendolin.betterclouds.config.preset.*;
 import com.qendolin.betterclouds.util.PreLaunchGuard;
-import dev.isxander.yacl3.api.NameableEnum;
 import dev.isxander.yacl3.config.v2.api.SerialEntry;
-import net.minecraft.IdentifierException;
 import net.minecraft.client.Minecraft;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
 import net.minecraft.world.level.dimension.DimensionType;
 import org.jetbrains.annotations.NotNull;
 
-import java.lang.reflect.Type;
 import java.util.*;
 
 public class ConfigOld {

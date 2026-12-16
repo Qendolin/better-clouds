@@ -2,6 +2,7 @@ package com.qendolin.betterclouds.generator;
 
 import com.qendolin.betterclouds.config.ConfigOld;
 import com.qendolin.betterclouds.config.ConfigManager;
+import com.qendolin.betterclouds.config.preset.CloudPreset;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
@@ -42,11 +43,11 @@ public class Sampler {
         WorldgenRandom regionRandom = new WorldgenRandom(new LegacyRandomSource(random.nextInt()));
         this.seed = seed;
 
-        ConfigOld options = ConfigManager.instance();
+        CloudPreset options = ConfigManager.preset();
 
         regionNoise = new SimplexNoise(regionRandom);
         coverageNoise = new SimplexNoise(random);
-        detailNoises = options.noisePreset().octaves
+        detailNoises = options.octaves
                 .stream().map(octave -> createDetailNoise(random, octave)).toList();
     }
 

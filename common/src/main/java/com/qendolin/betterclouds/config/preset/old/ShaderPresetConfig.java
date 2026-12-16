@@ -1,4 +1,4 @@
-package com.qendolin.betterclouds.config.compat;
+package com.qendolin.betterclouds.config.preset.old;
 
 import com.google.gson.InstanceCreator;
 import com.qendolin.betterclouds.config.Configs;

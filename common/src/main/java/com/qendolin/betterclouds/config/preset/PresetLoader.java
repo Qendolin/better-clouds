@@ -4,7 +4,8 @@ import com.google.common.reflect.TypeToken;
 import com.google.gson.*;
 import com.qendolin.betterclouds.BetterCloudsStatic;
 import com.qendolin.betterclouds.config.ConfigManager;
-import com.qendolin.betterclouds.config.compat.ShaderPresetConfig;
+import com.qendolin.betterclouds.config.preset.old.NoisePresetConfig;
+import com.qendolin.betterclouds.config.preset.old.ShaderPresetConfig;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.resources.*;
@@ -103,7 +104,7 @@ public class PresetLoader<T extends AbstractPresetConfig> implements PreparableR
     public CompletableFuture<Void> apply(Map<String, T> data) {
         presets = data;
         if (ConfigManager.instance() != null) {
-            ConfigManager.instance().loadDefaultPresets();
+//            ConfigManager.instance().loadDefaultPresets();
         }
         return CompletableFuture.completedFuture(null);
     }

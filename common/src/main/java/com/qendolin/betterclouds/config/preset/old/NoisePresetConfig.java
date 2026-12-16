@@ -1,8 +1,9 @@
-package com.qendolin.betterclouds.config.preset;
+package com.qendolin.betterclouds.config.preset.old;
 
 import com.google.gson.InstanceCreator;
 import com.qendolin.betterclouds.BetterCloudsStatic;
 import com.qendolin.betterclouds.config.Configs;
+import com.qendolin.betterclouds.config.preset.AbstractPresetConfig;
 import com.qendolin.betterclouds.generator.Sampler;
 import dev.isxander.yacl3.config.v2.api.SerialEntry;
 

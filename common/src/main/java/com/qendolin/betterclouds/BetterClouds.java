@@ -1,8 +1,7 @@
 package com.qendolin.betterclouds;
 
 import com.qendolin.betterclouds.compat.*;
-import com.qendolin.betterclouds.config.ConfigOld;
-import com.qendolin.betterclouds.config.ConfigManager;
+import com.qendolin.betterclouds.config.*;
 import com.qendolin.betterclouds.config.preset.PresetLoader;
 import com.qendolin.betterclouds.generator.RandomPath;
 import com.qendolin.betterclouds.platform.EventHooks;
@@ -63,17 +62,7 @@ public class BetterClouds extends BetterCloudsStatic {
 
     public static boolean isEnabled() {
         if (!ConfigManager.isInitialized()) return false;
-        return ConfigManager.instance().enabled &&
-                (ConfigManager.instance().irisSupport || !IrisCompat.instance.isShadersEnabled());
-    }
-
-    @Deprecated
-    public static ConfigOld getConfig() {
-        return ConfigManager.instance();
-    }
-
-    @Deprecated
-    public static ConfigClassHandler<ConfigOld> getConfigHandler() {
-        return ConfigManager.handler();
+        return ConfigManager.preset().enabled &&
+                (ConfigManager.preset().irisSupport || !IrisCompat.instance.isShadersEnabled());
     }
 }

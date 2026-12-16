@@ -3,8 +3,7 @@ package com.qendolin.betterclouds.config;
 import com.google.gson.*;
 import com.qendolin.betterclouds.compat.BigGlobeCompat;
 import com.qendolin.betterclouds.compat.MiddleEarthCompat;
-import com.qendolin.betterclouds.config.compat.SereneSeasonsConfig;
-import com.qendolin.betterclouds.generator.Sampler;
+import com.qendolin.betterclouds.config.preset.CloudPreset;
 import dev.isxander.yacl3.api.NameableEnum;
 import dev.isxander.yacl3.config.v2.api.SerialEntry;
 import net.minecraft.IdentifierException;
@@ -16,137 +15,41 @@ import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
 import net.minecraft.world.level.dimension.DimensionType;
 
 import java.lang.reflect.Type;
-import java.util.ArrayList;
 import java.util.List;
 
 public class Config {
     public static final InstanceCreator<Config> INSTANCE_CREATOR = _ -> new Config();
     public static final RegistryKeySerializer REGISTRY_KEY_SERIALIZER = new RegistryKeySerializer();
 
+    @SerialEntry
+    public boolean editable = true;
+    @SerialEntry
     public List<CloudPreset> cloudPresets = List.of(new CloudPreset());
+    @SerialEntry
+    public int transitionTime = 100;
 
-    public static class CloudPreset {
-        @SerialEntry
-        public final SereneSeasonsConfig sereneSeasonsConfig = new SereneSeasonsConfig();
-        @SerialEntry
-        public int migrationVersion = 0;
-        @SerialEntry
-        public boolean enabled = true;
-        @SerialEntry
-        public float randomPlacement = 1.0f;
-        @SerialEntry
-        public float fuzziness = 1.0f;
-        @SerialEntry
-        public float yRange = 64f;
-        @SerialEntry
-        public float yOffset = 0f;
-        @SerialEntry
-        public float bottomSparsity = 0f;
-        @SerialEntry
-        public float sparsity = 0f;
-        @SerialEntry
-        public float spacing = 4.2f;
-        @SerialEntry
-        public float sizeXZ = 16f;
-        @SerialEntry
-        public float sizeY = 8f;
-        @SerialEntry
-        public float travelSpeed = 0.03f;
-        @SerialEntry
-        public float windEffectFactor = 1.0f;
-        @SerialEntry
-        public float windSpeedFactor = 0.8f;
-        @SerialEntry
-        public float colorVariationFactor = 0.8f;
-        @SerialEntry
-        public boolean celestialBodyHalo = true;
-        @SerialEntry
-        public float sunHaloSizeMultiplier = 1f;
-        @SerialEntry
-        public float moonHaloSizeMultiplier = 1f;
-        @SerialEntry
-        public boolean nearCloudFade = false;
-        @SerialEntry
-        public int chunkSize = 64;
-        @SerialEntry
-        public float samplingScale = 1;
-        @SerialEntry
-        public float scaleFalloffMin = 0.25f;
-        @SerialEntry
-        public float fogRangeFactor = 1f;
-        @SerialEntry
-        public float fogDensityFactor = 1f;
-        @SerialEntry
-        public float fogEndFactor = 1f;
-        @SerialEntry
-        public Config.TimeSource timeSource = Config.TimeSource.WORLD;
-        @SerialEntry
-        public boolean usePersistentBuffers = true;
-        @SerialEntry
-        public boolean useFrustumCulling = true;
-        @SerialEntry
-        public boolean useSamplerCaching = true;
-        @SerialEntry
-        public boolean irisSupport = true;
-        @SerialEntry
-        public boolean cloudOverride = true;
-        @SerialEntry
-        public boolean depthTest = false;
-        @SerialEntry
-        public int selectedPreset = 0;
-        @SerialEntry
-        public int selectedNoisePreset = 0;
-        @SerialEntry
-        public List<ResourceKey<DimensionType>> enabledDimensions = new ArrayList<>(getDefaultDimensions());
-        @SerialEntry
-        public boolean cloudsDisabledMessageEnabled = true;
+    private int activePresetInd, prevPresetInd;
+    private int activeTransitionTime = 0;
 
-        // shader preset
-        @SerialEntry
-        public float upscaleResolutionFactor = 1f;
-        @SerialEntry
-        public float gamma = 1f;
-        @SerialEntry
-        public float sunPathAngle = 0f;
-        @SerialEntry
-        public int sunriseStartTime = -785;
-        @SerialEntry
-        public int sunriseEndTime = 1163;
-        @SerialEntry
-        public int sunsetStartTime = 10837;
-        @SerialEntry
-        public int sunsetEndTime = 12785;
-        @SerialEntry
-        public float dayBrightness = 1f;
-        @SerialEntry
-        public float nightBrightness = 1f;
-        @SerialEntry
-        public float saturation = 1f;
-        @SerialEntry
-        public float opacity = 0.2f;
-        @SerialEntry
-        public float opacityFactor = 1f;
-        @SerialEntry
-        public float opacityExponent = 1.5f;
-        @SerialEntry
-        public float topColorRed = 1f;
-        @SerialEntry
-        public float topColorGreen = 1f;
-        @SerialEntry
-        public float topColorBlue = 1f;
-        @SerialEntry
-        public float bottomColorRed = 0.75f;
-        @SerialEntry
-        public float bottomColorGreen = 0.75f;
-        @SerialEntry
-        public float bottomColorBlue = 0.75f;
-        @SerialEntry
-        public float colorTransitionEnd = 0.1f;
-        @SerialEntry
-        public int worldCurvatureSize = 0;
-
-        @SerialEntry
-        public List<List<Integer>> octaves = List.of(Sampler.OCTAVE_OPTIONS[0]);
+    private CloudPreset interpolatedPreset = null;
+    public CloudPreset preset() {
+        if (interpolatedPreset == null) {
+            interpolatedPreset = cloudPresets.getFirst();
+            activeTransitionTime = 0;
+        }
+        if (activeTransitionTime++ >= transitionTime) {
+            activeTransitionTime = 0;
+            prevPresetInd = activePresetInd;
+        }
+        if (activePresetInd != prevPresetInd) {
+            ConfigInterpolator.interpolate(
+                    cloudPresets.get(prevPresetInd),
+                    cloudPresets.get(activePresetInd),
+                    (float) activeTransitionTime / transitionTime,
+                    interpolatedPreset
+            );
+        }
+        return interpolatedPreset;
     }
 
     public static List<ResourceKey<DimensionType>> getDefaultDimensions() {

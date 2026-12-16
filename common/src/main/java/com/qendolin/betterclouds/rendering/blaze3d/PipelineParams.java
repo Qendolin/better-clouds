@@ -4,6 +4,7 @@ import com.qendolin.betterclouds.BetterCloudsStatic;
 import com.qendolin.betterclouds.compat.*;
 import com.qendolin.betterclouds.config.ConfigOld;
 import com.qendolin.betterclouds.config.ConfigManager;
+import com.qendolin.betterclouds.config.preset.CloudPreset;
 
 public record PipelineParams(boolean celestialBodyHalo, boolean nearCloudFade, boolean iris,
                              boolean distantHorizons, boolean reverseZ, boolean zNeg1To1,
@@ -19,14 +20,14 @@ public record PipelineParams(boolean celestialBodyHalo, boolean nearCloudFade, b
     }
 
     private static PipelineParams newParameters() {
-        ConfigOld options = ConfigManager.instance();
+        CloudPreset options = ConfigManager.preset();
         return new PipelineParams(
                 options.celestialBodyHalo, options.nearCloudFade,
                 IrisCompat.instance.isShadersEnabled(),
                 DhCompat.instance.getDepthTexture() != null,
                 Blaze3DRenderer.isReverseZ(),
                 DhCompat.instance.getDepthTexture() != null && DhCompat.instance.isZNeg1To1(),
-                options.shaderPreset().worldCurvatureSize != 0,
+                options.worldCurvatureSize != 0,
                 options.depthTest
         );
     }

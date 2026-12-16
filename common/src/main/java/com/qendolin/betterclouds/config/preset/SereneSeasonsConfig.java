@@ -1,4 +1,4 @@
-package com.qendolin.betterclouds.config.compat;
+package com.qendolin.betterclouds.config.preset;
 
 import dev.isxander.yacl3.config.v2.api.SerialEntry;
 
@@ -32,21 +32,5 @@ public class SereneSeasonsConfig {
     public float lateWinterCloudiness = 1.3f;
 
     public SereneSeasonsConfig() {
-    }
-
-    public SereneSeasonsConfig(SereneSeasonsConfig other) {
-        this.transitionDays = other.transitionDays;
-        this.earlySpringCloudiness = other.earlySpringCloudiness;
-        this.midSpringCloudiness = other.midSpringCloudiness;
-        this.lateSpringCloudiness = other.lateSpringCloudiness;
-        this.earlySummerCloudiness = other.earlySummerCloudiness;
-        this.midSummerCloudiness = other.midSummerCloudiness;
-        this.lateSummerCloudiness = other.lateSummerCloudiness;
-        this.earlyAutumnCloudiness = other.earlyAutumnCloudiness;
-        this.midAutumnCloudiness = other.midAutumnCloudiness;
-        this.lateAutumnCloudiness = other.lateAutumnCloudiness;
-        this.earlyWinterCloudiness = other.earlyWinterCloudiness;
-        this.midWinterCloudiness = other.midWinterCloudiness;
-        this.lateWinterCloudiness = other.lateWinterCloudiness;
     }
 }

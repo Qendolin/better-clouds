@@ -18,6 +18,7 @@ import com.qendolin.betterclouds.compat.DhCompat;
 import com.qendolin.betterclouds.compat.IrisCompat;
 import com.qendolin.betterclouds.config.ConfigOld;
 import com.qendolin.betterclouds.config.ConfigManager;
+import com.qendolin.betterclouds.config.preset.CloudPreset;
 import com.qendolin.betterclouds.generator.ChunkedGenerator;
 import com.qendolin.betterclouds.mixin.provider.EffectTintProvider;
 import com.qendolin.betterclouds.rendering.*;
@@ -179,22 +180,21 @@ public class Blaze3DRenderer extends CloudRenderer {
 
         if (worldCloudPosBuffer.size() <= 0) return PrepareResult.NO_RENDER;
 
-        ConfigOld config = ConfigManager.instance();
-        ConfigOld generatorConfig = getGeneratorConfig();
-        var sp = config.shaderPreset();
+        CloudPreset config = ConfigManager.preset();
+        CloudPreset generatorConfig = getGeneratorConfig();
 
         long dayTime = calculateDayTime();
         float cloudTimeSeconds = cloudTicks / 20f + tickDelta / 20f;
-        float dayNightFactor = MathUtil.interpolateDayNightFactor(dayTime, config.shaderPreset().sunriseStartTime, config.shaderPreset().sunriseEndTime, config.shaderPreset().sunsetStartTime, config.shaderPreset().sunsetEndTime);
-        float brightness = (1 - dayNightFactor) * config.shaderPreset().nightBrightness + dayNightFactor * config.shaderPreset().dayBrightness;
+        float dayNightFactor = MathUtil.interpolateDayNightFactor(dayTime, config.sunriseStartTime, config.sunriseEndTime, config.sunsetStartTime, config.sunsetEndTime);
+        float brightness = (1 - dayNightFactor) * config.nightBrightness + dayNightFactor * config.dayBrightness;
         Vector3f effectTint = EffectTintProvider.getEffectTint(client, fogData, tickDelta, cam);
 
         float skyAngleRad = EffectTintProvider.getSunAngleRadians(level, cam);
-        float sunPathAngleRad = config.shaderPreset().sunPathAngle * Mth.DEG_TO_RAD;
+        float sunPathAngleRad = config.sunPathAngle * Mth.DEG_TO_RAD;
         float sunAxisY = Mth.sin(sunPathAngleRad);
         float sunAxisZ = Mth.cos(sunPathAngleRad);
         Vector3f sunDir = new Vector3f(1, 0, 0).rotateAxis(skyAngleRad + Mth.HALF_PI, 0, sunAxisY, sunAxisZ);
-        float mappedTime = MathUtil.mapTimeOfDay(dayTime, config.shaderPreset().sunriseStartTime, config.shaderPreset().sunriseEndTime, config.shaderPreset().sunsetStartTime, config.shaderPreset().sunsetEndTime);
+        float mappedTime = MathUtil.mapTimeOfDay(dayTime, config.sunriseStartTime, config.sunriseEndTime, config.sunsetStartTime, config.sunsetEndTime);
 
         MoonPhase moonPhase = level.environmentAttributes().getValue(EnvironmentAttributes.MOON_PHASE, new Vec3(cam.x, cam.y, cam.z));
 
@@ -207,7 +207,7 @@ public class Blaze3DRenderer extends CloudRenderer {
                 () -> TextureWrapper.customSampler(AddressMode.CLAMP_TO_EDGE, AddressMode.REPEAT, FilterMode.LINEAR));
 
         // larger value = smaller halo size
-        float haloSize = dayTime < config.shaderPreset().sunsetEndTime ?
+        float haloSize = dayTime < config.sunsetEndTime ?
                 2.05f - config.sunHaloSizeMultiplier :
                 (float) (5 * Math.pow(0.06217, config.moonHaloSizeMultiplier * DimensionType.MOON_BRIGHTNESS_PER_PHASE[moonPhase.index()]));    // curve fit for ideal moon halo size based on phase
 
@@ -217,7 +217,7 @@ public class Blaze3DRenderer extends CloudRenderer {
             b.putFloat(config.sizeY);
 
             b.putFloat(cloudTimeSeconds);
-            b.putFloat(sp.colorTransitionEnd);
+            b.putFloat(config.colorTransitionEnd);
 
             // cloud matrix origin position
             b.putFloat((float) -generator.renderOriginX(cam.x));
@@ -240,24 +240,24 @@ public class Blaze3DRenderer extends CloudRenderer {
             b.putFloat(0);
             b.putFloat(config.blockDistance() * config.fogEndFactor);
 
-            b.putFloat((float) Math.pow(2, Math.abs(sp.worldCurvatureSize)) * Math.signum(sp.worldCurvatureSize));
+            b.putFloat((float) Math.pow(2, Math.abs(config.worldCurvatureSize)) * Math.signum(config.worldCurvatureSize));
         });
         uCloudFragData.write(b -> {
-            b.putFloat(sp.opacity);
-            b.putFloat(sp.opacityFactor);
-            b.putFloat(sp.opacityExponent);
+            b.putFloat(config.opacity);
+            b.putFloat(config.opacityFactor);
+            b.putFloat(config.opacityExponent);
 
             b.putFloat(brightness);
-            b.putFloat(sp.gamma());
-            b.putFloat(sp.saturation);
+            b.putFloat(config.gamma);
+            b.putFloat(config.saturation);
 
-            b.putFloat(sp.topColorRed * effectTint.x);
-            b.putFloat(sp.topColorGreen * effectTint.y);
-            b.putFloat(sp.topColorBlue * effectTint.z);
+            b.putFloat(config.topColorRed * effectTint.x);
+            b.putFloat(config.topColorGreen * effectTint.y);
+            b.putFloat(config.topColorBlue * effectTint.z);
 
-            b.putFloat(sp.bottomColorRed * effectTint.x);
-            b.putFloat(sp.bottomColorGreen * effectTint.y);
-            b.putFloat(sp.bottomColorBlue * effectTint.z);
+            b.putFloat(config.bottomColorRed * effectTint.x);
+            b.putFloat(config.bottomColorGreen * effectTint.y);
+            b.putFloat(config.bottomColorBlue * effectTint.z);
 
             b.putFloat(haloSize);
             b.putFloat(mappedTime / 24000);
@@ -285,7 +285,7 @@ public class Blaze3DRenderer extends CloudRenderer {
 
         GpuBufferSlice dynamicTransform = RenderSystem.getDynamicUniforms().writeTransform(
                 createCloudModelViewMatrix(cam),
-                new Vector4f(1, sp.topColorRed, sp.topColorGreen, sp.topColorBlue)
+                new Vector4f(1, config.topColorRed, config.topColorGreen, config.topColorBlue)
         );
         TextureWrapper dhDepthTexture = DhCompat.instance.getDepthTexture();
 
@@ -304,7 +304,7 @@ public class Blaze3DRenderer extends CloudRenderer {
         return PrepareResult.RENDER;
     }
 
-    public void renderClouds(Vector3d cam, Frustum frustum, RenderPass pass, GpuBufferSlice dynamicTransform, TextureWrapper dhDepthTexture, ConfigOld config) {
+    public void renderClouds(Vector3d cam, Frustum frustum, RenderPass pass, GpuBufferSlice dynamicTransform, TextureWrapper dhDepthTexture, CloudPreset config) {
         RenderSystem.bindDefaultUniforms(pass);
         pass.setUniform("CloudVertexData", uCloudVertexData.gpuBuffer());
         pass.setUniform("CloudFragData", uCloudFragData.gpuBuffer());
@@ -322,7 +322,7 @@ public class Blaze3DRenderer extends CloudRenderer {
 
         frustum.prepare(cam.x - generator.originX(), cam.y, cam.z - generator.originZ());
 
-        if (!config.useFrustumCulling || config.shaderPreset().worldCurvatureSize != 0 || !gpu().getDeviceInfo().features().nonZeroFirstInstance())
+        if (!config.useFrustumCulling || config.worldCurvatureSize != 0 || !gpu().getDeviceInfo().features().nonZeroFirstInstance())
             pass.drawIndexed(CUBE_INDICES.length, generator.points().size(), 0, 0, 0);
         else
             drawWithFrustumCulling(pass, frustum);
@@ -371,10 +371,10 @@ public class Blaze3DRenderer extends CloudRenderer {
         );
     }
 
-    private ConfigOld getGeneratorConfig() {
-        ConfigOld config = generator.config();
+    private CloudPreset getGeneratorConfig() {
+        CloudPreset config = generator.config();
         if (config != null) return config;
-        return ConfigManager.instance();
+        return ConfigManager.preset();
     }
 
     public void buildRenderPipeline() {
@@ -431,7 +431,7 @@ public class Blaze3DRenderer extends CloudRenderer {
         // When a visible chunk is found it's marked as a run start. The run continues until
         // the next non-visible chunk is found. At the end of a run the entire run is rendered as once.
         // This is possible due to the memory layout of the instance buffers.
-        ConfigOld config = ConfigManager.instance();
+        CloudPreset config = ConfigManager.preset();
 
         int runStart = -1;
         int runCount = 0;

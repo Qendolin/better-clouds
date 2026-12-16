@@ -47,7 +47,6 @@ public class ConfigGUI {
 
     public final ShaderPresetGUI shaderPresetGUI;
     public final NoisePresetGUI noisePresetGUI;
-    public final SereneSeasonsGUI sereneSeasonsCompatGUI;
     public final DimensionsGUI dimensionsGUI;
 
     public final Option<Integer> chunkSize;
@@ -101,18 +100,14 @@ public class ConfigGUI {
     public final List<Option<?>> appearanceSkyGroup = new ArrayList<>();
     public final List<Option<?>> performanceGenerationGroup = new ArrayList<>();
     public final List<Option<?>> performanceTechnicalGroup = new ArrayList<>();
-    private final ConfigOld config;
 
-    public ConfigGUI(ConfigOld defaults, ConfigOld config) {
-        this.config = config;
-
+    public ConfigGUI(Config defaults, Config config) {
         shaderPresetGUI = new ShaderPresetGUI(defaults, config);
         noisePresetGUI = new NoisePresetGUI(defaults, config);
-        sereneSeasonsCompatGUI = new SereneSeasonsGUI(defaults.sereneSeasonsConfig, config.sereneSeasonsConfig);
         dimensionsGUI = new DimensionsGUI(defaults, config);
 
         this.chunkSize = createOption(int.class, "chunkSize")
-                .binding(defaults.chunkSize, () -> config.chunkSize, val -> config.chunkSize = val)
+                .binding(defaults.preset().chunkSize, () -> config.preset().chunkSize, val -> config.preset().chunkSize = val)
                 .customController(opt -> new IntegerSliderController(opt, 16, 128, 8))
                 .build();
         final Supplier<Options> options = () -> Minecraft.getInstance().options;
@@ -124,115 +119,115 @@ public class ConfigGUI {
                 .customController(opt -> new IntegerSliderController(opt, 1, Math.max(defaultDistance, 128), 1, ConfigGUI::formatAsChunks))
                 .build();
         this.fuzziness = createOption(float.class, "fuzziness")
-                .binding(defaults.fuzziness, () -> config.fuzziness, val -> config.fuzziness = val)
+                .binding(defaults.preset().fuzziness, () -> config.preset().fuzziness, val -> config.preset().fuzziness = val)
                 .customController(opt -> new FloatSliderController(opt, 0, 1, 0.01f, ConfigGUI::formatAsPercent))
                 .build();
         this.spacing = createOption(float.class, "spacing")
-                .binding(defaults.spacing, () -> config.spacing, val -> config.spacing = val)
+                .binding(defaults.preset().spacing, () -> config.preset().spacing, val -> config.preset().spacing = val)
                 .customController(opt -> new FloatSliderController(opt, 2, 64, 0.25f))
                 .build();
         this.sparsity = createOption(float.class, "sparsity")
-                .binding(defaults.sparsity, () -> config.sparsity, val -> config.sparsity = val)
+                .binding(defaults.preset().sparsity, () -> config.preset().sparsity, val -> config.preset().sparsity = val)
                 .customController(opt -> new FloatSliderController(opt, 0, 1, 0.01f, ConfigGUI::formatAsPercent))
                 .build();
         this.randomPlacement = createOption(float.class, "randomPlacement")
-                .binding(defaults.randomPlacement, () -> config.randomPlacement, val -> config.randomPlacement = val)
+                .binding(defaults.preset().randomPlacement, () -> config.preset().randomPlacement, val -> config.preset().randomPlacement = val)
                 .customController(opt -> new FloatSliderController(opt, 0, 1, 0.01f, ConfigGUI::formatAsPercent))
                 .build();
         this.yRange = createOption(float.class, "yRange")
-                .binding(defaults.yRange, () -> config.yRange, val -> config.yRange = val)
+                .binding(defaults.preset().yRange, () -> config.preset().yRange, val -> config.preset().yRange = val)
                 .customController(opt -> new FloatSliderController(opt, 0, 265, 1))
                 .build();
         this.yOffset = createOption(float.class, "yOffset")
-                .binding(defaults.yOffset, () -> config.yOffset, val -> config.yOffset = val)
+                .binding(defaults.preset().yOffset, () -> config.preset().yOffset, val -> config.preset().yOffset = val)
                 .customController(opt -> new FloatSliderController(opt, -384, 256, 8))
                 .build();
         this.timeSource = createOption(Config.TimeSource.class, "timeSource")
-                .binding(defaults.timeSource, () -> config.timeSource, val -> config.timeSource = val)
+                .binding(defaults.preset().timeSource, () -> config.preset().timeSource, val -> config.preset().timeSource = val)
                 .customController(opt -> new EnumController<>(opt, Config.TimeSource.class))
                 .build();
         this.bottomSparsity = createOption(float.class, "bottomSparsity")
-                .binding(defaults.bottomSparsity, () -> config.bottomSparsity, val -> config.bottomSparsity = val)
+                .binding(defaults.preset().bottomSparsity, () -> config.preset().bottomSparsity, val -> config.preset().bottomSparsity = val)
                 .customController(opt -> new FloatSliderController(opt, 0f, 1f, 0.01f, ConfigGUI::formatAsPercent))
                 .build();
         this.samplingScale = createOption(float.class, "samplingScale")
-                .binding(defaults.samplingScale, () -> config.samplingScale, val -> config.samplingScale = val)
+                .binding(defaults.preset().samplingScale, () -> config.preset().samplingScale, val -> config.preset().samplingScale = val)
                 .customController(opt -> new FloatSliderController(opt, 0.25f, 4, 0.01f, ConfigGUI::formatAsTimes))
                 .build();
         this.sizeXZ = createOption(float.class, "sizeXZ")
-                .binding(defaults.sizeXZ, () -> config.sizeXZ, val -> config.sizeXZ = val)
+                .binding(defaults.preset().sizeXZ, () -> config.preset().sizeXZ, val -> config.preset().sizeXZ = val)
                 .customController(opt -> new FloatSliderController(opt, 2, 64, 1))
                 .build();
         this.sizeY = createOption(float.class, "sizeY")
-                .binding(defaults.sizeY, () -> config.sizeY, val -> config.sizeY = val)
+                .binding(defaults.preset().sizeY, () -> config.preset().sizeY, val -> config.preset().sizeY = val)
                 .customController(opt -> new FloatSliderController(opt, 0, 32, 1))
                 .build();
         this.scaleFalloffMin = createOption(float.class, "scaleFalloffMin")
-                .binding(defaults.scaleFalloffMin, () -> config.scaleFalloffMin, val -> config.scaleFalloffMin = val)
+                .binding(defaults.preset().scaleFalloffMin, () -> config.preset().scaleFalloffMin, val -> config.preset().scaleFalloffMin = val)
                 .customController(opt -> new FloatSliderController(opt, 0, 1, 0.05f, ConfigGUI::formatAsPercent))
                 .build();
         this.travelSpeed = createOption(float.class, "travelSpeed")
-                .binding(defaults.travelSpeed, () -> config.travelSpeed, val -> config.travelSpeed = val)
+                .binding(defaults.preset().travelSpeed, () -> config.preset().travelSpeed, val -> config.preset().travelSpeed = val)
                 .customController(opt -> new FloatSliderController(opt, 0, 0.4f, 0.005f, ConfigGUI::formatAsBlocksPerSecond))
                 .build();
         this.windEffectFactor = createOption(float.class, "windEffectFactor")
-                .binding(defaults.windEffectFactor, () -> config.windEffectFactor, val -> config.windEffectFactor = val)
+                .binding(defaults.preset().windEffectFactor, () -> config.preset().windEffectFactor, val -> config.preset().windEffectFactor = val)
                 .customController(opt -> new FloatSliderController(opt, 0, 1, 0.05f, ConfigGUI::formatAsPercent))
                 .build();
         this.windSpeedFactor = createOption(float.class, "windSpeedFactor")
-                .binding(defaults.windSpeedFactor, () -> config.windSpeedFactor, val -> config.windSpeedFactor = val)
+                .binding(defaults.preset().windSpeedFactor, () -> config.preset().windSpeedFactor, val -> config.preset().windSpeedFactor = val)
                 .customController(opt -> new FloatSliderController(opt, 0, 1, 0.05f, ConfigGUI::formatAsPercent))
                 .build();
         this.colorVariationFactor = createOption(float.class, "colorVariationFactor")
-                .binding(defaults.colorVariationFactor, () -> config.colorVariationFactor, val -> config.colorVariationFactor = val)
+                .binding(defaults.preset().colorVariationFactor, () -> config.preset().colorVariationFactor, val -> config.preset().colorVariationFactor = val)
                 .customController(opt -> new FloatSliderController(opt, 0, 1, 0.05f, ConfigGUI::formatAsPercent))
                 .build();
         this.celestialBodyHalo = createOption(boolean.class, "celestialBodyHalo")
-                .binding(defaults.celestialBodyHalo, () -> config.celestialBodyHalo, val -> config.celestialBodyHalo = val)
+                .binding(defaults.preset().celestialBodyHalo, () -> config.preset().celestialBodyHalo, val -> config.preset().celestialBodyHalo = val)
                 .customController(TickBoxController::new)
                 .build();
         this.sunHaloSizeMultiplier = createOption(float.class, "sunHaloSizeMultiplier")
-                .binding(defaults.sunHaloSizeMultiplier, () -> config.sunHaloSizeMultiplier, val -> config.sunHaloSizeMultiplier = val)
+                .binding(defaults.preset().sunHaloSizeMultiplier, () -> config.preset().sunHaloSizeMultiplier, val -> config.preset().sunHaloSizeMultiplier = val)
                 .customController(opt -> new FloatSliderController(opt, 0.05f, 2, 0.01f, ConfigGUI::formatAsPercent))
                 .build();
         this.moonHaloSizeMultiplier = createOption(float.class, "moonHaloSizeMultiplier")
-                .binding(defaults.moonHaloSizeMultiplier, () -> config.moonHaloSizeMultiplier, val -> config.moonHaloSizeMultiplier = val)
+                .binding(defaults.preset().moonHaloSizeMultiplier, () -> config.preset().moonHaloSizeMultiplier, val -> config.preset().moonHaloSizeMultiplier = val)
                 .customController(opt -> new FloatSliderController(opt, 0.05f, 2, 0.01f, ConfigGUI::formatAsPercent))
                 .build();
         this.nearCloudFade = createOption(boolean.class, "nearCloudFade")
-                .binding(defaults.nearCloudFade, () -> config.nearCloudFade, val -> config.nearCloudFade = val)
+                .binding(defaults.preset().nearCloudFade, () -> config.preset().nearCloudFade, val -> config.preset().nearCloudFade = val)
                 .customController(TickBoxController::new)
                 .build();
         this.enabled = createOption(boolean.class, "enabled")
-                .binding(defaults.enabled, () -> config.enabled, val -> config.enabled = val)
+                .binding(defaults.preset().enabled, () -> config.preset().enabled, val -> config.preset().enabled = val)
                 .customController(opt -> new BooleanController(opt, val -> Component.translatable(LANG_KEY_PREFIX + ".entry.enabled." + val), false))
                 .build();
         this.depthTest = createOption(boolean.class, "depthTest")
-                .binding(defaults.depthTest, () -> config.depthTest, val -> config.depthTest = val)
+                .binding(defaults.preset().depthTest, () -> config.preset().depthTest, val -> config.preset().depthTest = val)
                 .customController(TickBoxController::new)
                 .build();
         this.fogRangeFactor = createOption(float.class, "fogRangeFactor")
-                .binding(defaults.fogRangeFactor, () -> config.fogRangeFactor, val -> config.fogRangeFactor = val)
+                .binding(defaults.preset().fogRangeFactor, () -> config.preset().fogRangeFactor, val -> config.preset().fogRangeFactor = val)
                 .customController(opt -> new FloatSliderController(opt, 0.1f, 8.0f, 0.1f, ConfigGUI::formatAsTimes))
                 .build();
         this.fogDensityFactor = createOption(float.class, "fogDensityFactor")
-                .binding(defaults.fogDensityFactor, () -> config.fogDensityFactor, val -> config.fogDensityFactor = val)
+                .binding(defaults.preset().fogDensityFactor, () -> config.preset().fogDensityFactor, val -> config.preset().fogDensityFactor = val)
                 .customController(opt -> new FloatSliderController(opt, 0.1f, 8.0f, 0.1f, ConfigGUI::formatAsTimes))
                 .build();
         this.fogEndFactor = createOption(float.class, "fogEndFactor")
-                .binding(defaults.fogEndFactor, () -> config.fogEndFactor, val -> config.fogEndFactor = val)
+                .binding(defaults.preset().fogEndFactor, () -> config.preset().fogEndFactor, val -> config.preset().fogEndFactor = val)
                 .customController(opt -> new FloatSliderController(opt, 0.1f, 8.0f, 0.1f, ConfigGUI::formatAsTimes))
                 .build();
         this.usePersistentBuffers = createOption(boolean.class, "usePersistentBuffers")
-                .binding(defaults.usePersistentBuffers, () -> config.usePersistentBuffers, val -> config.usePersistentBuffers = val)
+                .binding(defaults.preset().usePersistentBuffers, () -> config.preset().usePersistentBuffers, val -> config.preset().usePersistentBuffers = val)
                 .customController(TickBoxController::new)
                 .build();
         this.useFrustumCulling = createOption(boolean.class, "useFrustumCulling")
-                .binding(defaults.useFrustumCulling, () -> config.useFrustumCulling, val -> config.useFrustumCulling = val)
+                .binding(defaults.preset().useFrustumCulling, () -> config.preset().useFrustumCulling, val -> config.preset().useFrustumCulling = val)
                 .customController(TickBoxController::new)
                 .build();
         this.useSamplerCaching = createOption(boolean.class, "useSamplerCaching")
-                .binding(defaults.useSamplerCaching, () -> config.useSamplerCaching, val -> config.useSamplerCaching = val)
+                .binding(defaults.preset().useSamplerCaching, () -> config.preset().useSamplerCaching, val -> config.preset().useSamplerCaching = val)
                 .customController(TickBoxController::new)
                 .build();
 
@@ -363,11 +358,6 @@ public class ConfigGUI {
 
         compatCategory.add(new Tuple<>(new OptionGroupBuilderWrapper(dimensionsGUI.compatDimensionsListGroup),
                 List.of()));
-
-        compatCategory.add(new Tuple<>(OptionGroup.createBuilder()
-                .name(groupLabel("compat.sereneSeasons"))
-                .description(OptionDescription.of(groupDescription("compat.sereneSeasons")))
-                .collapsed(true), sereneSeasonsCompatGUI.compatSereneSeasonsGroup));
     }
 
     public static ConfigScreen create(Screen parent) {
@@ -448,15 +438,7 @@ public class ConfigGUI {
     }
 
     public YetAnotherConfigLib.Builder assemble(YetAnotherConfigLib.Builder builder) {
-        builder.save(() -> {
-                    shaderPresetGUI.onSave();
-                    noisePresetGUI.onSave();
-                    config.selectedPreset = java.lang.Math.clamp(config.selectedPreset, 0, config.presets.size());
-                    config.sortShaderPresets();
-                    config.selectedNoisePreset = java.lang.Math.clamp(config.selectedNoisePreset, 0, config.noisePresets.size());
-                    config.sortNoisePresets();
-                    ConfigManager.handler().save();
-                })
+        builder.save(() -> ConfigManager.handler().save())
                 .title(Component.translatable(LANG_KEY_PREFIX + ".title"));
 
         for (Tuple<ConfigCategory.Builder, List<Tuple<OptionGroup.Builder, List<Option<?>>>>> categoryPair : categories) {

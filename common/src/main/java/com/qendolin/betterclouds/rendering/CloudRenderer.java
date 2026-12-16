@@ -73,7 +73,7 @@ public abstract class CloudRenderer implements AutoCloseable {
         if (!client.gameRenderer.mainCamera().getFogType().equals(FogType.NONE))
             return PrepareResult.NO_RENDER;
 
-        cloudHeight = level.environmentAttributes().getValue(EnvironmentAttributes.CLOUD_HEIGHT, new Vec3(cam.x, cam.y, cam.z)) + ConfigManager.instance().yOffset;
+        cloudHeight = level.environmentAttributes().getValue(EnvironmentAttributes.CLOUD_HEIGHT, new Vec3(cam.x, cam.y, cam.z)) + ConfigManager.preset().yOffset;
         return prepare(viewMat, projMat, cloudTicks, clientTicks, tickDelta, cam, frustum, fogData);
     }
 
@@ -129,7 +129,7 @@ public abstract class CloudRenderer implements AutoCloseable {
     public void updateGenerator(Vector3d cam, long cloudTicks, long clientTicks, float tickDelta) {
         float cloudiness = CloudinessProvider.getCloudiness(level, tickDelta);
 
-        generator.update(cam, cloudTicks, clientTicks, tickDelta, ConfigManager.instance(), cloudiness);
+        generator.update(cam, cloudTicks, clientTicks, tickDelta, ConfigManager.preset(), cloudiness);
         if (generator.canSwap()) {
             getProfiler().popPush("swap");
             generator.swap();
