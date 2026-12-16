@@ -156,7 +156,7 @@ public class ChunkedGenerator implements AutoCloseable {
         }
 
         if (updateGeometry) {
-            queuedTask = new Task(chunkX, chunkZ, new CloudPreset(options), cloudiness, this);
+            queuedTask = new Task(chunkX, chunkZ, options.copy(), cloudiness, this);
         }
     }
 

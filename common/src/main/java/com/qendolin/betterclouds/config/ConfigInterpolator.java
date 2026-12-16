@@ -1,8 +1,8 @@
 package com.qendolin.betterclouds.config;
-
+    
 import com.qendolin.betterclouds.config.preset.CloudPreset;
 import net.minecraft.util.Mth;
-
+    
 class ConfigInterpolator {
     public static void interpolate(CloudPreset from, CloudPreset to, float progress, CloudPreset out) {
         out.sereneSeasonsConfig = to.sereneSeasonsConfig;

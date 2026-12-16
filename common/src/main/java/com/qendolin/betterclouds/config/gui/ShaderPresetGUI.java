@@ -1,7 +1,6 @@
 package com.qendolin.betterclouds.config.gui;
 
 import com.qendolin.betterclouds.config.Config;
-import com.qendolin.betterclouds.config.preset.old.ShaderPresetConfig;
 import com.qendolin.betterclouds.gui.*;
 import com.qendolin.betterclouds.util.Tuple;
 import dev.isxander.yacl3.api.*;
@@ -43,13 +42,9 @@ public class ShaderPresetGUI {
     public final List<Tuple<OptionGroup.Builder, List<Option<?>>>> shadersCategory = new ArrayList<>();
     public final List<Option<?>> commonShadersGroup = new ArrayList<>();
     public final List<Option<?>> shadersGeneralGroup = new ArrayList<>();
-    public final List<Option<?>> shadersPresetGroup = new ArrayList<>();
     public final List<Option<?>> shadersColorGroup = new ArrayList<>();
     public final List<Option<?>> shadersMiscGroup = new ArrayList<>();
     public final List<Option<?>> shadersTechnicalGroup = new ArrayList<>();
-    private final List<Option<?>> shaderConfigPresetOptions = new ArrayList<>();
-
-    private final List<ShaderPresetConfig> presetsToBeDeleted = new ArrayList<>();
 
     public ShaderPresetGUI(Config defaults, Config config) {
         this.saturation = createOption(float.class, "saturation")
@@ -132,24 +127,6 @@ public class ShaderPresetGUI {
                 .customController(opt -> new IntegerSliderController(opt, 0, worldCurvatureValues.size() - 1, 1,
                         i -> worldCurvatureValues.get(i) == 0 ? Component.translatable("options.off") : Component.literal(worldCurvatureValues.get(i).toString())))
                 .build();
-        shaderConfigPresetOptions.addAll(List.of(
-                saturation,
-                topColor,
-                bottomColor,
-                colorTransitionEnd,
-                gamma,
-                dayBrightness,
-                nightBrightness,
-                sunriseStartTime,
-                sunriseEndTime,
-                sunsetStartTime,
-                sunsetEndTime,
-                upscaleResolutionFactor,
-                sunPathAngle,
-                opacityFactor,
-                opacityExponent,
-                opacity,
-                worldCurvatureSize));
 
         this.irisDisclaimer = LabelOption.create(Component.translatable(LANG_KEY_PREFIX + ".text.shaders"));
         this.irisSupport = createOption(boolean.class, "irisSupport")
@@ -178,9 +155,6 @@ public class ShaderPresetGUI {
                 irisSupport,
                 cloudOverride
         ));
-
-        shadersCategory.add(new Tuple<>(OptionGroup.createBuilder()
-                .name(groupLabel("shaders.presets")), shadersPresetGroup));
 
         shadersCategory.add(new Tuple<>(OptionGroup.createBuilder()
                 .name(groupLabel("shaders.color")), shadersColorGroup));

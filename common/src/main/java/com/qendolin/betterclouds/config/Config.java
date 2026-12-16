@@ -6,6 +6,7 @@ import com.qendolin.betterclouds.compat.MiddleEarthCompat;
 import com.qendolin.betterclouds.config.preset.CloudPreset;
 import dev.isxander.yacl3.api.NameableEnum;
 import dev.isxander.yacl3.config.v2.api.SerialEntry;
+import lombok.EqualsAndHashCode;
 import net.minecraft.IdentifierException;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -17,6 +18,7 @@ import net.minecraft.world.level.dimension.DimensionType;
 import java.lang.reflect.Type;
 import java.util.List;
 
+@EqualsAndHashCode
 public class Config {
     public static final InstanceCreator<Config> INSTANCE_CREATOR = _ -> new Config();
     public static final RegistryKeySerializer REGISTRY_KEY_SERIALIZER = new RegistryKeySerializer();
@@ -24,13 +26,16 @@ public class Config {
     @SerialEntry
     public boolean editable = true;
     @SerialEntry
-    public List<CloudPreset> cloudPresets = List.of(new CloudPreset());
+    public List<CloudPreset> cloudPresets = List.of(CloudPreset.builder().build());
     @SerialEntry
     public int transitionTime = 100;
 
+    @EqualsAndHashCode.Exclude
     private int activePresetInd, prevPresetInd;
+    @EqualsAndHashCode.Exclude
     private int activeTransitionTime = 0;
 
+    @EqualsAndHashCode.Exclude
     private CloudPreset interpolatedPreset = null;
     public CloudPreset preset() {
         if (interpolatedPreset == null) {

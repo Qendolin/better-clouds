@@ -73,6 +73,8 @@ dependencies {
 
     annotationProcessor("io.github.llamalad7:mixinextras-common:${property("deps.mixin_extras")}")
     compileOnly("org.ow2.asm:asm-tree:9.8")
+    compileOnly("org.projectlombok:lombok:${property("deps.lombok")}")
+    annotationProcessor("org.projectlombok:lombok:${property("deps.lombok")}")
     runtimeOnly("org.ow2.asm:asm:9.8")
     runtimeOnly("org.ow2.asm:asm-tree:9.8")
     runtimeOnly("org.ow2.asm:asm-commons:9.8")
@@ -152,7 +154,6 @@ tasks.named<ProcessResources>("processResources") {
 
 tasks.withType<JavaCompile>().configureEach {
     options.release.set(25)
-    options.compilerArgs.add("-proc:none")
 }
 
 java {

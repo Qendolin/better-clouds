@@ -15,6 +15,8 @@ dependencies {
     "minecraft"("com.mojang:minecraft:$mcVersion")
 
     compileOnly("org.jetbrains:annotations:26.0.2")
+    compileOnly("org.projectlombok:lombok:${property("deps.lombok")}")
+    annotationProcessor("org.projectlombok:lombok:${property("deps.lombok")}")
     compileOnly("net.fabricmc:sponge-mixin:0.17.2+mixin.0.8.7")
     compileOnly("com.github.bawnorton.mixinsquared:mixinsquared-common:${property("deps.mixinsquared")}")
     compileOnly("io.github.llamalad7:mixinextras-common:${property("deps.mixin_extras")}")

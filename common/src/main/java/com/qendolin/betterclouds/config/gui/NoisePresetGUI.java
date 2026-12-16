@@ -52,10 +52,9 @@ public class NoisePresetGUI {
                 .build();
         ((ListOptionDuck) noiseBuilder).betterclouds$setForceExpanded(true);
 
-        noiseCategory.add(new Tuple<>(OptionGroup.createBuilder().name(groupLabel("noise.preset")), noisePresetGroup));
-        noiseCategory.add(new Tuple<>(OptionGroup.createBuilder().name(groupLabel("noise.issues")), noiseErrorMessages));
-
         noiseErrorMessages.add(configInvalidLabel);
+
+        noiseCategory.add(new Tuple<>(OptionGroup.createBuilder().name(groupLabel("noise.issues")), noiseErrorMessages));
     }
 
     private static String formatLastException() {

@@ -8,6 +8,7 @@ import com.qendolin.betterclouds.config.preset.old.ShaderPresetConfig;
 import com.qendolin.betterclouds.config.preset.*;
 import com.qendolin.betterclouds.util.PreLaunchGuard;
 import dev.isxander.yacl3.config.v2.api.SerialEntry;
+import lombok.EqualsAndHashCode;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.dimension.DimensionType;
@@ -15,6 +16,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 
+@EqualsAndHashCode
 public class ConfigOld {
     public static final String DEFAULT_PRESET_KEY = "default";
     public static final InstanceCreator<ConfigOld> INSTANCE_CREATOR = _ -> new ConfigOld();
@@ -109,7 +111,57 @@ public class ConfigOld {
 
     @SuppressWarnings("CopyConstructorMissesField")
     public ConfigOld(ConfigOld other) {
-        Configs.copy(this, other);
+        this.presets.addAll(other.presets.stream().map(ShaderPresetConfig::new).toList());
+        this.noisePresets.addAll(other.noisePresets.stream().map(NoisePresetConfig::new).toList());
+        this.sereneSeasonsConfig.transitionDays = other.sereneSeasonsConfig.transitionDays;
+        this.sereneSeasonsConfig.earlySpringCloudiness = other.sereneSeasonsConfig.earlySpringCloudiness;
+        this.sereneSeasonsConfig.midSpringCloudiness = other.sereneSeasonsConfig.midSpringCloudiness;
+        this.sereneSeasonsConfig.lateSpringCloudiness = other.sereneSeasonsConfig.lateSpringCloudiness;
+        this.sereneSeasonsConfig.earlySummerCloudiness = other.sereneSeasonsConfig.earlySummerCloudiness;
+        this.sereneSeasonsConfig.midSummerCloudiness = other.sereneSeasonsConfig.midSummerCloudiness;
+        this.sereneSeasonsConfig.lateSummerCloudiness = other.sereneSeasonsConfig.lateSummerCloudiness;
+        this.sereneSeasonsConfig.earlyAutumnCloudiness = other.sereneSeasonsConfig.earlyAutumnCloudiness;
+        this.sereneSeasonsConfig.midAutumnCloudiness = other.sereneSeasonsConfig.midAutumnCloudiness;
+        this.sereneSeasonsConfig.lateAutumnCloudiness = other.sereneSeasonsConfig.lateAutumnCloudiness;
+        this.sereneSeasonsConfig.earlyWinterCloudiness = other.sereneSeasonsConfig.earlyWinterCloudiness;
+        this.sereneSeasonsConfig.midWinterCloudiness = other.sereneSeasonsConfig.midWinterCloudiness;
+        this.sereneSeasonsConfig.lateWinterCloudiness = other.sereneSeasonsConfig.lateWinterCloudiness;
+        this.migrationVersion = other.migrationVersion;
+        this.enabled = other.enabled;
+        this.randomPlacement = other.randomPlacement;
+        this.fuzziness = other.fuzziness;
+        this.yRange = other.yRange;
+        this.yOffset = other.yOffset;
+        this.bottomSparsity = other.bottomSparsity;
+        this.sparsity = other.sparsity;
+        this.spacing = other.spacing;
+        this.sizeXZ = other.sizeXZ;
+        this.sizeY = other.sizeY;
+        this.travelSpeed = other.travelSpeed;
+        this.windEffectFactor = other.windEffectFactor;
+        this.windSpeedFactor = other.windSpeedFactor;
+        this.colorVariationFactor = other.colorVariationFactor;
+        this.celestialBodyHalo = other.celestialBodyHalo;
+        this.sunHaloSizeMultiplier = other.sunHaloSizeMultiplier;
+        this.moonHaloSizeMultiplier = other.moonHaloSizeMultiplier;
+        this.nearCloudFade = other.nearCloudFade;
+        this.chunkSize = other.chunkSize;
+        this.samplingScale = other.samplingScale;
+        this.scaleFalloffMin = other.scaleFalloffMin;
+        this.fogRangeFactor = other.fogRangeFactor;
+        this.fogDensityFactor = other.fogDensityFactor;
+        this.fogEndFactor = other.fogEndFactor;
+        this.timeSource = other.timeSource;
+        this.usePersistentBuffers = other.usePersistentBuffers;
+        this.useFrustumCulling = other.useFrustumCulling;
+        this.useSamplerCaching = other.useSamplerCaching;
+        this.irisSupport = other.irisSupport;
+        this.cloudOverride = other.cloudOverride;
+        this.depthTest = other.depthTest;
+        this.selectedPreset = other.selectedPreset;
+        this.selectedNoisePreset = other.selectedNoisePreset;
+        this.enabledDimensions = new ArrayList<>(other.enabledDimensions);
+        this.cloudsDisabledMessageEnabled = other.cloudsDisabledMessageEnabled;
     }
 
     public void loadDefaultPresets() {
@@ -197,17 +249,5 @@ public class ConfigOld {
 
     public int blockDistance() {
         return Minecraft.getInstance().options.cloudRange().get() * 16;
-    }
-
-    @Override
-    public boolean equals(Object obj) {
-        if (!(obj instanceof ConfigOld))
-            return false;
-        return Configs.equal(this, obj);
-    }
-
-    @Override
-    public int hashCode() {
-        return Configs.hashCode(this);
     }
 }

@@ -2,17 +2,19 @@ package com.qendolin.betterclouds.config.preset.old;
 
 import com.google.gson.InstanceCreator;
 import com.qendolin.betterclouds.BetterCloudsStatic;
-import com.qendolin.betterclouds.config.Configs;
 import com.qendolin.betterclouds.config.preset.AbstractPresetConfig;
 import com.qendolin.betterclouds.generator.Sampler;
 import dev.isxander.yacl3.config.v2.api.SerialEntry;
+import lombok.EqualsAndHashCode;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
+@EqualsAndHashCode(callSuper = true)
 public class NoisePresetConfig extends AbstractPresetConfig {
     public static final InstanceCreator<NoisePresetConfig> INSTANCE_CREATOR = _ -> new NoisePresetConfig();
     public static final String OCTAVE_DELIMITER = ", ";
@@ -38,9 +40,11 @@ public class NoisePresetConfig extends AbstractPresetConfig {
         this.title = title;
     }
 
-    @SuppressWarnings("CopyConstructorMissesField")
     public NoisePresetConfig(NoisePresetConfig other) {
-        Configs.copy(this, other);
+        super(other);
+        this.octaves = other.octaves.stream()
+                .map(octave -> new ArrayList<>(octave))
+                .collect(Collectors.toList());
     }
 
     public List<String> octavesToStringList() {
