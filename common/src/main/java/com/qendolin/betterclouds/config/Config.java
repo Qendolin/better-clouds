@@ -27,6 +27,8 @@ public class Config {
     @SerialEntry
     public boolean editable = true;
     @SerialEntry
+    public int migrationVersion = 0;
+    @SerialEntry
     public List<CloudPreset> cloudPresets = List.of(
             CloudPreset.builder().build(),
             CloudPreset.builder()

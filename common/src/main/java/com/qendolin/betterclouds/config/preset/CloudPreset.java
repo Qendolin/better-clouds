@@ -35,8 +35,6 @@ public class CloudPreset {
     @SerialEntry @Builder.Default
     public SereneSeasonsConfig sereneSeasonsConfig = new SereneSeasonsConfig();
     @SerialEntry @Builder.Default
-    public int migrationVersion = 0;
-    @SerialEntry @Builder.Default
     public boolean enabled = true;
     @SerialEntry @Builder.Default
     public float randomPlacement = 1.0f;
@@ -196,5 +194,25 @@ public class CloudPreset {
             case PLAYTIME -> client.level.getGameTime();
             case RENDERER -> clientTicks;
         };
+    }
+
+    public static int approachInt(int from, int to, int transitionSteps) {
+        int delta = to - from;
+        if (Math.abs(delta) <= 1)
+            return to;
+        int floored = (int) Math.floor(approachDouble(from, to, transitionSteps));
+        if (floored == 0) floored = (int) Math.signum(delta);
+        return floored;
+    }
+
+    public static float approachFloat(float from, float to, int transitionSteps) {
+        return (float) approachDouble(from, to, transitionSteps);
+    }
+
+    public static double approachDouble(double from, double to, int transitionSteps) {
+        double delta = to - from;
+        if (Math.abs(delta) < 0.01)
+            return to;
+        return Math.pow(delta, 1. / transitionSteps) * delta;
     }
 }

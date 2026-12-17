@@ -22,10 +22,8 @@ for line in open(config_path):
         continue
 
     type, name = match.groups()
-    if type == "int":
-        lines += f"        to.{name} += (int) (Math.floor(1 - Math.pow(to.{name} - from.{name}, 1 / transitionTime) * (to.{name} - from.{name})) + Math.signum(to.{name} - from.{name}));"
-    elif type == "float" or type == "double":
-        lines += f"        to.{name} += (float) (1 - Math.pow(to.{name} - from.{name}, 1 / transitionTime) * (to.{name} - from.{name}));"
+    if type in ("int", "float", "double"):
+        lines += f"        to.{name} = CloudPreset.approach{type.capitalize()}(from.{name}, to.{name}, transitionTime);"
     else:
         lines += f"        to.{name} = from.{name};"
     lines += "\n"
@@ -38,7 +36,7 @@ import net.minecraft.util.Mth;
     
 // generated from scripts/generate-config-code.py    
 public class ConfigTransition {
-    public static void approach(CloudPreset from, CloudPreset to, float transitionTime) {
+    public static void approach(CloudPreset from, CloudPreset to, int transitionTime) {
 [lerpers]
     }
 }
