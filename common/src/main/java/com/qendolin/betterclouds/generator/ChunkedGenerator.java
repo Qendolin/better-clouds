@@ -140,14 +140,8 @@ public class ChunkedGenerator implements AutoCloseable {
             int prevChunkX = prevTask.chunkX();
             int prevChunkZ = prevTask.chunkZ();
             boolean chunkChanged = Math.abs(prevChunkX - chunkX) + Math.abs(prevChunkZ - chunkZ) > 2;
-            boolean optionsChanged = !preset.equals(prevTask.preset);
-
-            if (optionsChanged) {
-                BetterCloudsStatic.getLogger().debug("Configuration changed, updating geometry");
-                BetterCloudsStatic.getLogger().debug("Old config: {}", prevTask.preset);
-                BetterCloudsStatic.getLogger().debug("New config: {}", preset);
-                queueCacheClear = true;
-            }
+            boolean optionsChanged = GeneratorParams.paramsChanged();
+            if (optionsChanged) queueCacheClear = true;
             updateGeometry = chunkChanged || optionsChanged;
         } else {
             BetterCloudsStatic.getLogger().info("No tasks, updating geometry");

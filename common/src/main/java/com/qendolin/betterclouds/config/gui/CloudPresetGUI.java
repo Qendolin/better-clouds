@@ -19,6 +19,7 @@ import dev.isxander.yacl3.gui.utils.GuiUtils;
 import dev.isxander.yacl3.gui.YACLScreen;
 import dev.isxander.yacl3.gui.controllers.ControllerWidget;
 import dev.isxander.yacl3.gui.controllers.string.StringController;
+import lombok.Setter;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.KeyEvent;
@@ -51,6 +52,7 @@ public class CloudPresetGUI {
     private final List<Option<?>> presetOptions = new ArrayList<>();
     private final Map<Option<?>, String> conditionDataTypeIds = new IdentityHashMap<>();
     private final Set<Option<?>> globalOptions = Collections.newSetFromMap(new IdentityHashMap<>());
+    @Setter
     private Runnable conditionVisibilityListener = () -> {};
 
     public CloudPresetGUI(Config defaults, Config config) {
@@ -187,10 +189,6 @@ public class CloudPresetGUI {
         updateNonResponsiveOptions();
     }
 
-    public void setConditionVisibilityListener(Runnable listener) {
-        this.conditionVisibilityListener = listener;
-    }
-
     public void addGlobalOptions(Option<?>... options) {
         Collections.addAll(globalOptions, options);
     }
@@ -302,7 +300,7 @@ public class CloudPresetGUI {
     }
 
     private void setPresetDescription() {
-        if (description == null || description.controller() == null) return;
+        if (description == null) return;
         String text = config.selectedCloudPreset().description;
         if (text.isBlank()) {
             text = "Description is empty";
@@ -375,7 +373,7 @@ public class CloudPresetGUI {
         presetsToBeDeleted.clear();
         if (currentPreset != null && !config.cloudPresets.isEmpty()) {
             int index = indexOfPreset(currentPreset);
-            config.selectedPreset = Math.clamp(index >= 0 ? index : 0, 0, config.cloudPresets.size() - 1);
+            config.selectedPreset = Math.clamp(Math.max(index, 0), 0, config.cloudPresets.size() - 1);
         } else {
             config.selectedPreset = 0;
         }
