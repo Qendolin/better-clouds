@@ -46,6 +46,8 @@
   "betterclouds.config.entry.fogDensityFactor.description" : "Controls fog density",
   "betterclouds.config.entry.fuzziness" : "Fuzziness",
   "betterclouds.config.entry.fuzziness.description" : "How well defined the outline of clouds are",
+  "betterclouds.config.entry.cloudiness" : "Cloudiness",
+  "betterclouds.config.entry.cloudiness.description" : "How much of the sky is filled with clouds",
   "betterclouds.config.entry.gamma" : "Gamma",
   "betterclouds.config.entry.gamma.description" : "Affects the brightness and contrast\nNegative values represent 1/γ",
   "betterclouds.config.entry.irisSupport" : "Iris Support",

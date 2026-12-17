@@ -51,6 +51,7 @@ public class ConfigGUI {
 
     public final Option<Integer> chunkSize;
     public final Option<Integer> distance;
+    public final Option<Float> cloudiness;
     public final Option<Float> fuzziness;
     public final Option<Float> spacing;
     public final Option<Float> sparsity;
@@ -117,6 +118,10 @@ public class ConfigGUI {
                 .binding(defaultDistance,
                         () -> options.get().cloudRange().get(), val -> options.get().cloudRange().set(val))
                 .customController(opt -> new IntegerSliderController(opt, 1, Math.max(defaultDistance, 128), 1, ConfigGUI::formatAsChunks))
+                .build();
+        this.cloudiness = createOption(float.class, "cloudiness")
+                .binding(defaults.preset().cloudiness, () -> config.preset().cloudiness, val -> config.preset().cloudiness = val)
+                .customController(opt -> new FloatSliderController(opt, 0, 1, 0.01f, ConfigGUI::formatAsPercent))
                 .build();
         this.fuzziness = createOption(float.class, "fuzziness")
                 .binding(defaults.preset().fuzziness, () -> config.preset().fuzziness, val -> config.preset().fuzziness = val)
@@ -264,6 +269,7 @@ public class ConfigGUI {
                 randomPlacement,
                 fuzziness,
                 sparsity,
+                cloudiness,
                 yRange,
                 yOffset,
                 timeSource,

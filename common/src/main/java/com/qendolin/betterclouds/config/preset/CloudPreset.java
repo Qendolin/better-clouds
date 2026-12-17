@@ -2,6 +2,7 @@ package com.qendolin.betterclouds.config.preset;
 
 import com.qendolin.betterclouds.BetterCloudsStatic;
 import com.qendolin.betterclouds.config.Config;
+import com.qendolin.betterclouds.config.condition.PresetCondition;
 import com.qendolin.betterclouds.generator.Sampler;
 import dev.isxander.yacl3.config.v2.api.SerialEntry;
 import lombok.Builder;
@@ -29,6 +30,9 @@ public class CloudPreset {
     public static Exception lastException = null;
 
     @SerialEntry @Builder.Default
+    public PresetCondition applyCondition = PresetCondition.ALWAYS;
+
+    @SerialEntry @Builder.Default
     public SereneSeasonsConfig sereneSeasonsConfig = new SereneSeasonsConfig();
     @SerialEntry @Builder.Default
     public int migrationVersion = 0;
@@ -36,6 +40,8 @@ public class CloudPreset {
     public boolean enabled = true;
     @SerialEntry @Builder.Default
     public float randomPlacement = 1.0f;
+    @SerialEntry @Builder.Default
+    public float cloudiness = 0.5f;
     @SerialEntry @Builder.Default
     public float fuzziness = 1.0f;
     @SerialEntry @Builder.Default

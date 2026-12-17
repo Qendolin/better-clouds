@@ -12,7 +12,7 @@ config_dir = (
 )
 
 config_path = config_dir / "preset" / "CloudPreset.java"
-config_gen_path = config_dir / "ConfigInterpolator.java"
+config_gen_path = config_dir / "ConfigTransition.java"
 reg = re.compile(r".*public (\w+) (\w+) = .*")
 
 lines = ""
@@ -23,11 +23,11 @@ for line in open(config_path):
 
     type, name = match.groups()
     if type == "int":
-        lines += f"        out.{name} = Mth.lerpInt(progress, from.{name}, to.{name});"
-    elif type == "float":
-        lines += f"        out.{name} = Mth.lerp(progress, from.{name}, to.{name});"
+        lines += f"        to.{name} += (int) (Math.floor(1 - Math.pow(to.{name} - from.{name}, 1 / transitionTime) * (to.{name} - from.{name})) + Math.signum(to.{name} - from.{name}));"
+    elif type == "float" or type == "double":
+        lines += f"        to.{name} += (float) (1 - Math.pow(to.{name} - from.{name}, 1 / transitionTime) * (to.{name} - from.{name}));"
     else:
-        lines += f"        out.{name} = to.{name};"
+        lines += f"        to.{name} = from.{name};"
     lines += "\n"
 
 with open(config_gen_path, "w") as out:
@@ -36,8 +36,9 @@ with open(config_gen_path, "w") as out:
 import com.qendolin.betterclouds.config.preset.CloudPreset;
 import net.minecraft.util.Mth;
     
-class ConfigInterpolator {
-    public static void interpolate(CloudPreset from, CloudPreset to, float progress, CloudPreset out) {
+// generated from scripts/generate-config-code.py    
+public class ConfigTransition {
+    public static void approach(CloudPreset from, CloudPreset to, float transitionTime) {
 [lerpers]
     }
 }

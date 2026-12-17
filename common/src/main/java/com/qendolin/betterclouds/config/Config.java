@@ -3,6 +3,7 @@ package com.qendolin.betterclouds.config;
 import com.google.gson.*;
 import com.qendolin.betterclouds.compat.BigGlobeCompat;
 import com.qendolin.betterclouds.compat.MiddleEarthCompat;
+import com.qendolin.betterclouds.config.condition.WeatherCondition;
 import com.qendolin.betterclouds.config.preset.CloudPreset;
 import dev.isxander.yacl3.api.NameableEnum;
 import dev.isxander.yacl3.config.v2.api.SerialEntry;
@@ -26,34 +27,49 @@ public class Config {
     @SerialEntry
     public boolean editable = true;
     @SerialEntry
-    public List<CloudPreset> cloudPresets = List.of(CloudPreset.builder().build());
+    public List<CloudPreset> cloudPresets = List.of(
+            CloudPreset.builder().build(),
+            CloudPreset.builder()
+                    .applyCondition(new WeatherCondition(WeatherCondition.WeatherType.RAIN))
+                    .topColorRed(0.75f)
+                    .topColorGreen(0.75f)
+                    .topColorBlue(0.75f)
+                    .bottomColorRed(0.75f)
+                    .bottomColorGreen(0.75f)
+                    .bottomColorBlue(0.75f)
+                    .build(),
+            CloudPreset.builder()
+                    .applyCondition(new WeatherCondition(WeatherCondition.WeatherType.THUNDER))
+                    .topColorRed(0.25f)
+                    .topColorGreen(0.25f)
+                    .topColorBlue(0.25f)
+                    .bottomColorRed(0.25f)
+                    .bottomColorGreen(0.25f)
+                    .bottomColorBlue(0.25f)
+                    .build()
+    );
+
     @SerialEntry
     public int transitionTime = 100;
 
     @EqualsAndHashCode.Exclude
-    private int activePresetInd, prevPresetInd;
-    @EqualsAndHashCode.Exclude
-    private int activeTransitionTime = 0;
-
-    @EqualsAndHashCode.Exclude
     private CloudPreset interpolatedPreset = null;
+
     public CloudPreset preset() {
         if (interpolatedPreset == null) {
-            interpolatedPreset = cloudPresets.getFirst();
-            activeTransitionTime = 0;
+            interpolatedPreset = cloudPresets.getFirst().copy();
         }
-        if (activeTransitionTime++ >= transitionTime) {
-            activeTransitionTime = 0;
-            prevPresetInd = activePresetInd;
+        int activePreset;
+        for (activePreset = cloudPresets.size() - 1; activePreset >= 0; activePreset--) {
+            if (cloudPresets.get(activePreset).applyCondition.shouldApply()) {
+                break;
+            }
         }
-        if (activePresetInd != prevPresetInd) {
-            ConfigInterpolator.interpolate(
-                    cloudPresets.get(prevPresetInd),
-                    cloudPresets.get(activePresetInd),
-                    (float) activeTransitionTime / transitionTime,
-                    interpolatedPreset
-            );
-        }
+        ConfigTransition.approach(
+                interpolatedPreset,
+                cloudPresets.get(activePreset),
+                ConfigManager.instance().transitionTime
+        );
         return interpolatedPreset;
     }
 

@@ -4,7 +4,7 @@ import com.mojang.renderpearl.api.commands.RenderPass;
 import com.qendolin.betterclouds.BetterCloudsStatic;
 import com.qendolin.betterclouds.config.ConfigManager;
 import com.qendolin.betterclouds.generator.ChunkedGenerator;
-import com.qendolin.betterclouds.mixin.provider.CloudinessProvider;
+import lombok.Getter;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.culling.Frustum;
@@ -36,6 +36,7 @@ public abstract class CloudRenderer implements AutoCloseable {
     protected ClientLevel level;
     protected long worldSeed = 0;
 
+    @Getter
     protected float cloudHeight;
 
     protected boolean closed = false;
@@ -115,10 +116,6 @@ public abstract class CloudRenderer implements AutoCloseable {
         return worldSeed;
     }
 
-    public float getCloudHeight() {
-        return cloudHeight;
-    }
-
     public void setLevel(ClientLevel level) {
         this.level = level;
         // Biome seeds are no longer exposed on the client since 26.4. Use a random
@@ -127,9 +124,7 @@ public abstract class CloudRenderer implements AutoCloseable {
     }
 
     public void updateGenerator(Vector3d cam, long cloudTicks, long clientTicks, float tickDelta) {
-        float cloudiness = CloudinessProvider.getCloudiness(level, tickDelta);
-
-        generator.update(cam, cloudTicks, clientTicks, tickDelta, ConfigManager.preset(), cloudiness);
+        generator.update(cam, cloudTicks, clientTicks, tickDelta, ConfigManager.preset());
         if (generator.canSwap()) {
             getProfiler().popPush("swap");
             generator.swap();
