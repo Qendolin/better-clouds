@@ -118,9 +118,9 @@ public class ChunkedGenerator implements AutoCloseable {
         writePoints.clear();
     }
 
-    public synchronized void update(Vector3d camera, long cloudTicks, long clientTicks, float tickDelta, CloudPreset options) {
-        originX = RandomPath.getPathX(cloudTicks, tickDelta * lastTickIncrement, options.travelSpeed);
-        originZ = RandomPath.getPathZ(cloudTicks, tickDelta * lastTickIncrement, options.travelSpeed);
+    public synchronized void update(Vector3d camera, long cloudTicks, long clientTicks, float tickDelta, CloudPreset preset) {
+        originX = RandomPath.getPathX(cloudTicks, tickDelta * lastTickIncrement, preset.travelSpeed);
+        originZ = RandomPath.getPathZ(cloudTicks, tickDelta * lastTickIncrement, preset.travelSpeed);
 
         if (clientTicks != lastClientTicks) {
             lastTickIncrement = cloudTicks - lastCloudTicks;
@@ -131,8 +131,8 @@ public class ChunkedGenerator implements AutoCloseable {
         double worldOriginX = camera.x - this.originX;
         double worldOriginZ = camera.z - this.originZ;
 
-        int chunkX = floorCloudChunk(worldOriginX, options.chunkSize);
-        int chunkZ = floorCloudChunk(worldOriginZ, options.chunkSize);
+        int chunkX = floorCloudChunk(worldOriginX, preset.chunkSize);
+        int chunkZ = floorCloudChunk(worldOriginZ, preset.chunkSize);
 
         boolean updateGeometry;
         if (queuedTask != null || runningTask != null || completedTask != null) {
@@ -140,24 +140,22 @@ public class ChunkedGenerator implements AutoCloseable {
             int prevChunkX = prevTask.chunkX();
             int prevChunkZ = prevTask.chunkZ();
             boolean chunkChanged = Math.abs(prevChunkX - chunkX) + Math.abs(prevChunkZ - chunkZ) > 2;
-            boolean optionsChanged = !options.equals(prevTask.preset);
-            float prevCloudiness = prevTask.options().cloudiness;
-            boolean cloudinessChanged = Math.ceil(options.cloudiness * 100) != Math.ceil(prevCloudiness * 100);
+            boolean optionsChanged = !preset.equals(prevTask.preset);
 
-            if (optionsChanged || cloudinessChanged) {
-                BetterCloudsStatic.getLogger().debug((optionsChanged ? "Configuration" : "Cloudiness") + " changed, updating geometry");
+            if (optionsChanged) {
+                BetterCloudsStatic.getLogger().debug("Configuration changed, updating geometry");
                 BetterCloudsStatic.getLogger().debug("Old config: {}", prevTask.preset);
-                BetterCloudsStatic.getLogger().debug("New config: {}", options);
+                BetterCloudsStatic.getLogger().debug("New config: {}", preset);
                 queueCacheClear = true;
             }
-            updateGeometry = chunkChanged || optionsChanged || cloudinessChanged;
+            updateGeometry = chunkChanged || optionsChanged;
         } else {
             BetterCloudsStatic.getLogger().info("No tasks, updating geometry");
             updateGeometry = true;
         }
 
         if (updateGeometry) {
-            queuedTask = new Task(chunkX, chunkZ, options.copy(), this);
+            queuedTask = new Task(chunkX, chunkZ, preset.copy(), this);
         }
     }
 

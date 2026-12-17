@@ -198,23 +198,27 @@ public class CloudPreset extends AbstractPresetConfig {
         };
     }
 
-    public static int approachInt(int from, int to, int transitionSteps) {
-        int delta = to - from;
+    public static int approachInt(int current, int target, int transitionSteps) {
+        int delta = target - current;
         if (Math.abs(delta) <= 1)
-            return to;
-        int floored = (int) Math.floor(approachDouble(from, to, transitionSteps));
-        if (floored == 0) floored = (int) Math.signum(delta);
+            return target;
+        int floored = (int) Math.floor(approachDouble(current, target, transitionSteps));
+        if (floored == current) floored += (int) Math.signum(delta);
         return floored;
     }
 
-    public static float approachFloat(float from, float to, int transitionSteps) {
-        return (float) approachDouble(from, to, transitionSteps);
+    public static float approachFloat(float current, float target, int transitionSteps) {
+        return (float) approachDouble(current, target, transitionSteps);
     }
 
-    public static double approachDouble(double from, double to, int transitionSteps) {
-        double delta = to - from;
-        if (Math.abs(delta) < 0.01)
-            return to;
-        return Math.pow(delta, 1. / transitionSteps) * delta;
+    public static double approachDouble(double current, double target, int transitionSteps) {
+        double delta = target - current;
+        if (Math.abs(delta) < 0.01 || transitionSteps == 0)
+            return target;
+
+        // formula: time-blind ease equation
+        // x' = x + (1 - k^(1/n)) * (x_f - x)
+        // n = number of steps, k = tunable constant determining animation speed
+        return current + (1 - Math.pow(0.001, 1. / transitionSteps)) * delta;
     }
 }

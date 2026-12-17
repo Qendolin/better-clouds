@@ -126,14 +126,15 @@ public class Config {
             }
             return interpolatedPreset;
         }
-        CloudPreset target = activePreset();
         if (interpolatedPreset == null) {
-            interpolatedPreset = target.copy();
+            interpolatedPreset = activePreset().copy();
             return interpolatedPreset;
         }
-
-        ConfigTransition.approach(interpolatedPreset, target, transitionTime);
         return interpolatedPreset;
+    }
+
+    public void tickPreset() {
+        ConfigTransition.approach(interpolatedPreset, activePreset(), transitionTime);
     }
 
     public static List<ResourceKey<DimensionType>> getDefaultDimensions() {

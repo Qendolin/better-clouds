@@ -25,9 +25,9 @@ for line in open(config_path):
     if name == "applyCondition":
         continue
     if type in ("int", "float", "double"):
-        lines += f"        to.{name} = CloudPreset.approach{type.capitalize()}(from.{name}, to.{name}, transitionTime);"
+        lines += f"        current.{name} = CloudPreset.approach{type.capitalize()}(current.{name}, target.{name}, transitionTime);"
     else:
-        lines += f"        to.{name} = from.{name};"
+        lines += f"        current.{name} = target.{name};"
     lines += "\n"
 
 with open(config_gen_path, "w") as out:
@@ -38,7 +38,7 @@ import net.minecraft.util.Mth;
     
 // generated from scripts/generate-config-code.py    
 public class ConfigTransition {
-    public static void approach(CloudPreset from, CloudPreset to, int transitionTime) {
+    public static void approach(CloudPreset current, CloudPreset target, int transitionTime) {
 [lerpers]
     }
 }
