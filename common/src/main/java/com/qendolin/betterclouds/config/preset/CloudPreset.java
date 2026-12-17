@@ -150,7 +150,7 @@ public class CloudPreset {
     public int worldCurvatureSize = 0;
 
     @SerialEntry @Builder.Default
-    public List<List<Integer>> octaves = List.of(Sampler.OCTAVE_OPTIONS[0]);
+    public List<List<Integer>> octaves = List.of(Sampler.OCTAVE_OPTIONS);
 
     public CloudPreset copy() {
         return toBuilder().build();

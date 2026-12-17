@@ -18,9 +18,6 @@ public class NoisePresetGUI {
 
     public final List<Tuple<OptionGroup.Builder, List<Option<?>>>> noiseCategory = new ArrayList<>();
 
-    public final List<Option<?>> noisePresetGroup = new ArrayList<>();
-    private final List<Option<?>> noiseErrorMessages = new ArrayList<>();
-
     public Component configLabelString = Component.translatable("betterclouds.config.noisePreset.presetValid", "");
 
     public NoisePresetGUI(Config defaults, Config config) {
@@ -52,9 +49,7 @@ public class NoisePresetGUI {
                 .build();
         ((ListOptionDuck) noiseBuilder).betterclouds$setForceExpanded(true);
 
-        noiseErrorMessages.add(configInvalidLabel);
-
-        noiseCategory.add(new Tuple<>(OptionGroup.createBuilder().name(groupLabel("noise.issues")), noiseErrorMessages));
+        noiseCategory.add(new Tuple<>(OptionGroup.createBuilder().name(groupLabel("noise.issues")), List.of(configInvalidLabel)));
     }
 
     private static String formatLastException() {

@@ -357,7 +357,7 @@ public class ConfigGUI {
         ConfigCategory.Builder builder = ConfigCategory.createBuilder().name(categoryLabel("noise"));
         categories.add(new Tuple<>(builder, noisePresetGUI.noiseCategory));
 
-        listOptions.put(builder, new Tuple<>(1, noisePresetGUI.noiseBuilder));
+        listOptions.put(builder, new Tuple<>(0, noisePresetGUI.noiseBuilder));
 
         categories.add(new Tuple<>(ConfigCategory.createBuilder()
                 .name(categoryLabel("compat")), compatCategory));
