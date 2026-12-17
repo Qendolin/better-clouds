@@ -1,13 +1,13 @@
 package com.qendolin.betterclouds.config.preset;
 
+import com.google.gson.InstanceCreator;
 import com.qendolin.betterclouds.BetterCloudsStatic;
 import com.qendolin.betterclouds.config.Config;
 import com.qendolin.betterclouds.config.condition.AlwaysCondition;
 import com.qendolin.betterclouds.config.condition.PresetCondition;
 import com.qendolin.betterclouds.generator.Sampler;
 import dev.isxander.yacl3.config.v2.api.SerialEntry;
-import lombok.Builder;
-import lombok.EqualsAndHashCode;
+import lombok.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.dimension.DimensionType;
@@ -17,9 +17,11 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
-@EqualsAndHashCode
+@EqualsAndHashCode(callSuper = true)
 @Builder(toBuilder = true)
-public class CloudPreset {
+@ToString
+public class CloudPreset extends AbstractPresetConfig {
+    public static final InstanceCreator<CloudPreset> INSTANCE_CREATOR = _ -> CloudPreset.builder().build();
     public static final String OCTAVE_DELIMITER = ", ";
     public static final Pattern COMMA_REGEX = Pattern.compile("\\s*,\\s*");
     /**
@@ -35,8 +37,6 @@ public class CloudPreset {
 
     @Builder.Default
     public SereneSeasonsConfig sereneSeasonsConfig = new SereneSeasonsConfig();
-    @Builder.Default
-    public boolean enabled = true;
     @Builder.Default
     public float randomPlacement = 1.0f;
     @Builder.Default
@@ -144,7 +144,16 @@ public class CloudPreset {
     public List<List<Integer>> octaves = List.of(Sampler.OCTAVE_OPTIONS);
 
     public CloudPreset copy() {
-        return toBuilder().build();
+        CloudPreset copy = toBuilder().build();
+        copy.title = title;
+        copy.key = key;
+        copy.description = description;
+        copy.editable = editable;
+        copy.sereneSeasonsConfig = new SereneSeasonsConfig(sereneSeasonsConfig);
+        copy.applyCondition = applyCondition == null ? new AlwaysCondition() : applyCondition.copy();
+        copy.enabledDimensions = new ArrayList<>(enabledDimensions);
+        copy.octaves = octaves.stream().map(ArrayList::new).collect(Collectors.toList());
+        return copy;
     }
 
     public List<String> octavesToStringList() {

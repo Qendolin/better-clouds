@@ -71,10 +71,16 @@ public class ConfigManager {
                                 .setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
                                 .setPrettyPrinting()
                                 .registerTypeAdapter(configClass, instanceCreator)
+                                .registerTypeAdapter(CloudPreset.class, CloudPreset.INSTANCE_CREATOR)
                                 .registerTypeAdapter(ShaderPresetConfig.class, ShaderPresetConfig.INSTANCE_CREATOR)
                                 .registerTypeAdapter(NoisePresetConfig.class, NoisePresetConfig.INSTANCE_CREATOR)
                                 .registerTypeAdapter(ResourceKey.class, registryKeySerializer)
                                 .registerTypeAdapter(PresetCondition.class, PresetConditions.ADAPTER)
+                                .registerTypeAdapter(
+                                        new TypeToken<List<CloudPreset>>() {
+                                        }.getType(),
+                                        new PresetListSerializer<CloudPreset>()
+                                )
                                 .registerTypeAdapter(
                                         new TypeToken<List<ShaderPresetConfig>>() {
                                         }.getType(),

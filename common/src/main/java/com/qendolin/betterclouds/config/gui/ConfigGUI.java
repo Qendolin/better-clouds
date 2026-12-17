@@ -5,13 +5,21 @@ import com.qendolin.betterclouds.config.Config;
 import com.qendolin.betterclouds.config.ConfigManager;
 import com.qendolin.betterclouds.gui.ConfigScreen;
 import com.qendolin.betterclouds.gui.YACLOptionBuilder;
+import dev.isxander.yacl3.api.ButtonOption;
+import dev.isxander.yacl3.api.ConfigCategory;
+import dev.isxander.yacl3.api.LabelOption;
+import dev.isxander.yacl3.api.ListOption;
 import dev.isxander.yacl3.api.Option;
+import dev.isxander.yacl3.api.OptionGroup;
 import dev.isxander.yacl3.api.OptionDescription;
 import dev.isxander.yacl3.api.YetAnotherConfigLib;
+import dev.isxander.yacl3.gui.controllers.slider.IntegerSliderController;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 public class ConfigGUI {
@@ -40,14 +48,61 @@ public class ConfigGUI {
     );
 
     public static ConfigScreen create(Screen parent) {
-        YetAnotherConfigLib yacl = YetAnotherConfigLib.create(ConfigManager.handler(), (defaults, config, builder) -> builder
-                .save(() -> ConfigManager.handler().save())
-                .title(Component.translatable(LANG_KEY_PREFIX + ".title"))
-                .category(new CommonGUI(defaults, config).category)
-                .category(new AppearanceGUI(defaults, config).category)
-                .category(new GenerationGUI(defaults, config).category)
-                .category(new TechnicalGUI(defaults, config).category));
+        YetAnotherConfigLib yacl = YetAnotherConfigLib.create(ConfigManager.handler(), (defaults, config, builder) -> {
+            CommonGUI commonGUI = new CommonGUI(defaults, config);
+            AppearanceGUI appearanceGUI = new AppearanceGUI(defaults, config);
+            GenerationGUI generationGUI = new GenerationGUI(defaults, config);
+            TechnicalGUI technicalGUI = new TechnicalGUI(defaults, config);
+
+            List<Option<?>> presetOptions = new ArrayList<>();
+            collectPresetOptions(presetOptions, commonGUI.category, commonGUI.cloudPresetGUI);
+            collectPresetOptions(presetOptions, appearanceGUI.category, commonGUI.cloudPresetGUI);
+            collectPresetOptions(presetOptions, generationGUI.category, commonGUI.cloudPresetGUI);
+            collectPresetOptions(presetOptions, technicalGUI.category, commonGUI.cloudPresetGUI);
+            commonGUI.cloudPresetGUI.setPresetOptions(presetOptions);
+
+            return builder
+                    .save(() -> {
+                        commonGUI.cloudPresetGUI.onSave();
+                        config.sortCloudPresets();
+                        ConfigManager.handler().save();
+                    })
+                    .screenInit(screen -> commonGUI.cloudPresetGUI.setConditionVisibilityListener(
+                            () -> ((ConfigScreen) screen).repositionOptions()))
+                    .title(Component.translatable(LANG_KEY_PREFIX + ".title"))
+                    .category(commonGUI.category)
+                    .category(appearanceGUI.category)
+                    .category(generationGUI.category)
+                    .category(technicalGUI.category);
+        });
         return new ConfigScreen(yacl, parent);
+    }
+
+    private static void collectPresetOptions(List<Option<?>> options, ConfigCategory category, CloudPresetGUI presetGUI) {
+        for (OptionGroup group : category.groups()) {
+            if (group == presetGUI.conditionalPresets) {
+                continue;
+            }
+            if (group instanceof ListOption<?> listOption) {
+                options.add(listOption);
+                continue;
+            }
+            for (Option<?> option : group.options()) {
+                if (option instanceof LabelOption || option instanceof ButtonOption) {
+                    continue;
+                }
+                if (option == presetGUI.selectedPreset) {
+                    continue;
+                }
+                if (presetGUI.isGlobalOption(option)) {
+                    continue;
+                }
+                if (option.name().equals(optionLabel("cloudDistance"))) {
+                    continue;
+                }
+                options.add(option);
+            }
+        }
     }
 
     static <T> YACLOptionBuilder<T> createOption(Class<T> typeClass, String key) {
@@ -67,6 +122,10 @@ public class ConfigGUI {
             builder.description(description.build());
         }
         return builder;
+    }
+
+    static Component formatAsSeconds(int ticks) {
+        return Component.translatable(LANG_KEY_PREFIX + ".unit.seconds", String.format("%.1f", ticks / 20f));
     }
 
     static Component formatAsBlocksPerSecond(float value) {

@@ -1,0 +1,506 @@
+package com.qendolin.betterclouds.config.gui;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import com.qendolin.betterclouds.config.Config;
+import com.qendolin.betterclouds.config.condition.AlwaysCondition;
+import com.qendolin.betterclouds.config.condition.PresetCondition;
+import com.qendolin.betterclouds.config.condition.PresetConditions;
+import com.qendolin.betterclouds.config.condition.WeatherCondition;
+import com.qendolin.betterclouds.config.preset.CloudPreset;
+import com.qendolin.betterclouds.gui.CustomButtonOption;
+import com.qendolin.betterclouds.gui.SelectDropdownController;
+import com.qendolin.betterclouds.mixin.duck.ListOptionDuck;
+import com.qendolin.betterclouds.mixin.duck.OptionDuck;
+import com.qendolin.betterclouds.mixin.duck.StringControllerDuck;
+import dev.isxander.yacl3.api.*;
+import dev.isxander.yacl3.api.utils.Dimension;
+import dev.isxander.yacl3.gui.AbstractWidget;
+import dev.isxander.yacl3.gui.utils.GuiUtils;
+import dev.isxander.yacl3.gui.YACLScreen;
+import dev.isxander.yacl3.gui.controllers.ControllerWidget;
+import dev.isxander.yacl3.gui.controllers.string.StringController;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.network.chat.Component;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import static com.qendolin.betterclouds.config.gui.ConfigGUI.*;
+
+public class CloudPresetGUI {
+    public final Option<Integer> selectedPreset;
+    public final Option<String> presetTitle;
+    public final Option<String> description;
+    public final ButtonOption copyPresetButton;
+    public final ButtonOption removePresetButton;
+    public final Option<Integer> conditionType;
+    public final List<Option<?>> conditionDataOptions = new ArrayList<>();
+    public final List<Option<?>> conditionOptions = new ArrayList<>();
+    public final ListOption<CloudPreset> conditionalPresets;
+
+    private final Config config;
+    private final List<CloudPreset> presetsToBeDeleted = new ArrayList<>();
+    private final List<Option<?>> presetOptions = new ArrayList<>();
+    private final Map<Option<?>, String> conditionDataTypeIds = new IdentityHashMap<>();
+    private final Set<Option<?>> globalOptions = Collections.newSetFromMap(new IdentityHashMap<>());
+    private Runnable conditionVisibilityListener = () -> {};
+
+    public CloudPresetGUI(Config defaults, Config config) {
+        this.config = config;
+        config.sortCloudPresets();
+
+        this.description = createOption(String.class, "presetDescription", false)
+                .binding("", () -> config.selectedCloudPreset().description, val -> {
+                    if (config.selectedCloudPreset().editable) {
+                        config.selectedCloudPreset().description = val;
+                        setPresetDescription();
+                    }
+                })
+                .customController(StringController::new)
+                .build();
+
+        this.selectedPreset = createOption(int.class, "cloudPreset")
+                .binding(defaults.selectedPreset, () -> config.selectedPreset, val -> config.selectedPreset = val)
+                .customController(opt -> new SelectDropdownController<>(opt, config.cloudPresets, (_, preset) -> {
+                    boolean deleted = containsPreset(presetsToBeDeleted, preset);
+                    if (preset.title.isBlank()) {
+                        return Component.translatable(LANG_KEY_PREFIX + ".entry.cloudPreset.untitled")
+                                .withStyle(style -> style.withColor(ChatFormatting.GRAY).withItalic(true).withStrikethrough(deleted));
+                    } else if (!preset.editable) {
+                        return Component.literal(preset.title + " §7(§obuilt-in§r§7)§r");
+                    } else {
+                        return Component.literal(preset.title).withStyle(style -> style.withStrikethrough(deleted));
+                    }
+                }))
+                .listener((opt, _) -> {
+                    opt.applyValue();
+                    //noinspection rawtypes
+                    if (opt.controller() instanceof SelectDropdownController select) {
+                        select.updateValues();
+                    }
+                    syncPresetOptions();
+                })
+                .build();
+
+        this.presetTitle = createOption(String.class, "presetTitle", false)
+                .binding("", () -> config.selectedCloudPreset().title, val -> {
+                    CloudPreset current = config.selectedCloudPreset();
+                    if (current.editable && !isDefaultPreset(current)) {
+                        current.title = val;
+                    }
+                })
+                .customController(StringController::new)
+                .build();
+
+        final Component removeButtonRemoveText = Component.translatable(LANG_KEY_PREFIX + ".entry.cloudPreset.remove");
+        final Component removeButtonRestoreText = Component.translatable(LANG_KEY_PREFIX + ".entry.cloudPreset.restore");
+
+        this.removePresetButton = CustomButtonOption.createBuilder()
+                .name(() -> containsPreset(presetsToBeDeleted, config.selectedCloudPreset()) ? removeButtonRestoreText : removeButtonRemoveText)
+                .available(config.cloudPresets.size() > 1)
+                .action((_, option) -> {
+                    CloudPreset current = config.selectedCloudPreset();
+                    if (config.cloudPresets.size() <= 1 || !current.editable || isDefaultPreset(current)) {
+                        option.setAvailable(false);
+                        return;
+                    }
+                    if (containsPreset(presetsToBeDeleted, current)) {
+                        presetsToBeDeleted.removeIf(candidate -> candidate == current);
+                    } else {
+                        presetsToBeDeleted.add(current);
+                    }
+                    updateSelectedPresetDropdown();
+                })
+                .build();
+
+        this.copyPresetButton = CustomButtonOption.createBuilder()
+                .name(() -> Component.translatable(LANG_KEY_PREFIX + ".entry.cloudPreset.copy"))
+                .action((_, _) -> {
+                    CloudPreset source = config.selectedCloudPreset();
+                    CloudPreset preset = source.copy();
+                    preset.title = Component.translatable(LANG_KEY_PREFIX + ".entry.cloudPreset.copyOf", source.title).getString();
+                    preset.markAsCopy();
+                    config.cloudPresets.addFirst(preset);
+                    selectPreset(preset);
+                    refreshConditionalPresets();
+                })
+                .build();
+
+        this.conditionType = createOption(int.class, "conditionType")
+                .binding(PresetConditions.indexOf(defaults.preset().applyCondition),
+                        () -> PresetConditions.indexOf(config.selectedCloudPreset().applyCondition),
+                        index -> {
+                            CloudPreset current = config.selectedCloudPreset();
+                            if (!current.editable) return;
+                            List<String> typeIds = PresetConditions.typeIds();
+                            if (index < 0 || index >= typeIds.size()) return;
+                            String typeId = typeIds.get(index);
+                            if (!typeId.equals(PresetConditions.typeId(current.applyCondition))) {
+                                current.applyCondition = PresetConditions.create(typeId);
+                            }
+                        })
+                .customController(opt -> new SelectDropdownController<>(opt, PresetConditions.typeIds(),
+                        (_, id) -> Component.translatable(LANG_KEY_PREFIX + ".entry.conditionType.option." + id)))
+                .listener((opt, _) -> {
+                    opt.applyValue();
+                    syncPresetOptions();
+                    refreshConditionalPresets();
+                })
+                .build();
+        conditionOptions.add(conditionType);
+
+        for (String typeId : PresetConditions.typeIds()) {
+            PresetCondition prototype = PresetConditions.create(typeId);
+            Option<?> dataOption = prototype.getOptionGUI(config);
+            if (dataOption == null) continue;
+            conditionDataTypeIds.put(dataOption, typeId);
+            conditionDataOptions.add(dataOption);
+            conditionOptions.add(dataOption);
+        }
+
+        this.conditionalPresets = ListOption.<CloudPreset>createBuilder()
+                .name(groupLabel("conditionalPresets"))
+                .description(OptionDescription.of(groupDescription("conditionalPresets")))
+                .state(StateManager.createInstant(
+                        getConditionalPresets(),
+                        this::getConditionalPresets,
+                        _ -> {
+                        }
+                ))
+                .initial(this::createConditionalPreset)
+                .customController(entry -> new ConditionalPresetRowController(this, entry))
+                .collapsed(false)
+                .insertEntriesAtEnd(true)
+                .minimumNumberOfEntries(0)
+                .maximumNumberOfEntries(100)
+                .build();
+        ((ListOptionDuck) conditionalPresets).betterclouds$setForceExpanded(true);
+
+        updateNonResponsiveOptions();
+    }
+
+    public void setConditionVisibilityListener(Runnable listener) {
+        this.conditionVisibilityListener = listener;
+    }
+
+    public void addGlobalOptions(Option<?>... options) {
+        Collections.addAll(globalOptions, options);
+    }
+
+    public boolean isGlobalOption(Option<?> option) {
+        return globalOptions.contains(option);
+    }
+
+    public void setPresetOptions(Collection<? extends Option<?>> options) {
+        presetOptions.clear();
+        for (Option<?> option : options) {
+            if (option == selectedPreset || option == copyPresetButton || option == removePresetButton) {
+                continue;
+            }
+            if (isGlobalOption(option)) {
+                continue;
+            }
+            if (option.name().equals(optionLabel("cloudDistance"))) {
+                continue;
+            }
+            presetOptions.add(option);
+        }
+        updateNonResponsiveOptions();
+    }
+
+    private boolean isConditionOption(Option<?> option) {
+        return option == conditionType || conditionDataOptions.contains(option);
+    }
+
+    private boolean isDefaultPreset(CloudPreset preset) {
+        return Config.DEFAULT_PRESET_KEY.equals(preset.key);
+    }
+
+    private int indexOfPreset(CloudPreset preset) {
+        for (int i = 0; i < config.cloudPresets.size(); i++) {
+            if (config.cloudPresets.get(i) == preset) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    private boolean containsPreset(List<CloudPreset> presets, CloudPreset preset) {
+        for (CloudPreset candidate : presets) {
+            if (candidate == preset) return true;
+        }
+        return false;
+    }
+
+    private CloudPreset basePreset() {
+        for (CloudPreset preset : config.cloudPresets) {
+            if (isDefaultPreset(preset)) return preset;
+        }
+        return config.cloudPresets.isEmpty() ? null : config.cloudPresets.getFirst();
+    }
+
+    private List<CloudPreset> getConditionalPresets() {
+        List<CloudPreset> conditional = new ArrayList<>();
+        for (CloudPreset preset : config.cloudPresets) {
+            if (preset.applyCondition == null || preset.applyCondition instanceof AlwaysCondition) continue;
+            conditional.add(preset);
+        }
+        return conditional;
+    }
+
+    private CloudPreset createConditionalPreset() {
+        CloudPreset base = basePreset();
+        if (base == null) base = config.selectedCloudPreset();
+        CloudPreset preset = base.copy();
+        preset.title = Component.translatable(LANG_KEY_PREFIX + ".entry.cloudPreset.copyOf", base.title).getString();
+        preset.markAsCopy();
+        if (preset.applyCondition instanceof AlwaysCondition) {
+            preset.applyCondition = new WeatherCondition(WeatherCondition.WeatherType.CLEAR);
+        }
+        config.cloudPresets.add(preset);
+        selectPreset(preset);
+        return preset;
+    }
+
+    private void selectPreset(CloudPreset preset) {
+        int index = indexOfPreset(preset);
+        if (index < 0) return;
+        config.selectedPreset = index;
+        selectedPreset.requestSet(index);
+        updateSelectedPresetDropdown();
+        syncPresetOptions();
+    }
+
+    public boolean isSelectedPreset(CloudPreset preset) {
+        return config.selectedPreset >= 0
+                && config.selectedPreset < config.cloudPresets.size()
+                && config.cloudPresets.get(config.selectedPreset) == preset;
+    }
+
+    public boolean isPendingDeletion(CloudPreset preset) {
+        return containsPreset(presetsToBeDeleted, preset);
+    }
+
+    private void updateSelectedPresetDropdown() {
+        //noinspection rawtypes
+        if (selectedPreset.controller() instanceof SelectDropdownController select) {
+            select.updateValues();
+        }
+    }
+
+    private void refreshConditionalPresets() {
+        if (conditionalPresets == null) return;
+        conditionalPresets.requestSet(getConditionalPresets());
+    }
+
+    private void setPresetDescription() {
+        if (description == null || description.controller() == null) return;
+        String text = config.selectedCloudPreset().description;
+        if (text.isBlank()) {
+            text = "Description is empty";
+        }
+        ((StringControllerDuck) description.controller()).betterclouds$setDescription(
+                OptionDescription.of(Component.literal(text)));
+    }
+
+    private void syncPresetOptions() {
+        updateNonResponsiveOptions();
+    }
+
+    private void updateNonResponsiveOptions() {
+        CloudPreset current = config.selectedCloudPreset();
+        boolean editable = current.editable;
+        boolean canEditTitle = editable && !isDefaultPreset(current);
+        Component controlledMessage = Component.translatable(LANG_KEY_PREFIX + ".message.fieldControlledByCloudPreset");
+
+        for (Option<?> option : presetOptions) {
+            if (isConditionOption(option)) continue;
+            option.forgetPendingValue();
+            boolean available = option == presetTitle ? canEditTitle : editable;
+            option.setAvailable(available);
+            if (option instanceof ListOption<?> listOption) {
+                ((ListOptionDuck) listOption).betterclouds$setCollapsed(false);
+                continue;
+            }
+            ((OptionDuck) option).betterclouds$appendToDescription(
+                    OptionDescription.of(!editable ? controlledMessage : Component.literal("")));
+        }
+
+        if (presetTitle != null) {
+            presetTitle.setAvailable(canEditTitle);
+        }
+
+        if (conditionType != null) {
+            conditionType.forgetPendingValue();
+            conditionType.setAvailable(editable);
+            ((OptionDuck) conditionType).betterclouds$appendToDescription(
+                    OptionDescription.of(!editable ? controlledMessage : Component.literal("")));
+        }
+        String currentTypeId = PresetConditions.typeId(current.applyCondition);
+        for (Map.Entry<Option<?>, String> entry : conditionDataTypeIds.entrySet()) {
+            Option<?> option = entry.getKey();
+            boolean selected = entry.getValue().equals(currentTypeId);
+            option.forgetPendingValue();
+            option.setAvailable(editable && selected);
+            ((OptionDuck) option).betterclouds$setHidden(!selected);
+            ((OptionDuck) option).betterclouds$appendToDescription(
+                    OptionDescription.of(!editable ? controlledMessage : Component.literal("")));
+        }
+        conditionVisibilityListener.run();
+
+        if (description != null && description.controller() instanceof StringControllerDuck) {
+            setPresetDescription();
+        }
+
+        if (removePresetButton != null) {
+            removePresetButton.setAvailable(editable && !isDefaultPreset(current) && config.cloudPresets.size() > 1);
+        }
+    }
+
+    public void onSave() {
+        if (presetsToBeDeleted.isEmpty()) {
+            return;
+        }
+
+        CloudPreset currentPreset = config.cloudPresets.isEmpty() ? null : config.selectedCloudPreset();
+        config.cloudPresets.removeIf(preset -> containsPreset(presetsToBeDeleted, preset));
+        presetsToBeDeleted.clear();
+        if (currentPreset != null && !config.cloudPresets.isEmpty()) {
+            int index = indexOfPreset(currentPreset);
+            config.selectedPreset = Math.clamp(index >= 0 ? index : 0, 0, config.cloudPresets.size() - 1);
+        } else {
+            config.selectedPreset = 0;
+        }
+    }
+
+    private static Component conditionSummary(PresetCondition condition) {
+        if (condition instanceof WeatherCondition weather) {
+            return Component.translatable(LANG_KEY_PREFIX + ".entry.conditionType.option.weather")
+                    .append(": ")
+                    .append(weather.weatherType.getDisplayName());
+        }
+        return Component.translatable(LANG_KEY_PREFIX + ".entry.conditionType.option.always");
+    }
+
+    public static class ConditionalPresetRowController implements Controller<CloudPreset> {
+        private final CloudPresetGUI gui;
+        private final ListOptionEntry<CloudPreset> entry;
+        private final CloudPreset preset;
+
+        public ConditionalPresetRowController(CloudPresetGUI gui, ListOptionEntry<CloudPreset> entry) {
+            this.gui = gui;
+            this.entry = entry;
+            this.preset = entry.pendingValue();
+        }
+
+        public CloudPreset preset() {
+            return preset;
+        }
+
+        public void select() {
+            gui.selectPreset(preset);
+        }
+
+        @Override
+        public Option<CloudPreset> option() {
+            return entry;
+        }
+
+        @Override
+        public Component formatValue() {
+            Component text;
+            if (preset.title == null || preset.title.isBlank()) {
+                text = Component.translatable(LANG_KEY_PREFIX + ".entry.cloudPreset.untitled")
+                        .withStyle(style -> style.withColor(ChatFormatting.GRAY).withItalic(true));
+            } else {
+                text = Component.literal(preset.title);
+            }
+            if (gui.isPendingDeletion(preset)) {
+                text = text.copy().withStyle(style -> style.withStrikethrough(true));
+            }
+            return text;
+        }
+
+        public Component formatCondition() {
+            return conditionSummary(preset.applyCondition);
+        }
+
+        @Override
+        public AbstractWidget provideWidget(YACLScreen screen, Dimension<Integer> widgetDimension) {
+            return new ConditionalPresetRowWidget(this, screen, widgetDimension);
+        }
+    }
+
+    public static class ConditionalPresetRowWidget extends ControllerWidget<ConditionalPresetRowController> {
+        public ConditionalPresetRowWidget(ConditionalPresetRowController control, YACLScreen screen, Dimension<Integer> dim) {
+            super(control, screen, dim);
+        }
+
+        @Override
+        public void extractRenderState(GuiGraphicsExtractor context) {
+            int mouseX = context.mouseX();
+            int mouseY = context.mouseY();
+            hovered = isMouseOver(mouseX, mouseY);
+            Dimension<Integer> dim = getDimension();
+            boolean available = isAvailable();
+            boolean selected = control.gui.isSelectedPreset(control.preset);
+            drawButtonRect(context, dim.x(), dim.y(), dim.xLimit(), dim.yLimit(), hovered || selected || focused, available);
+
+            Component title = control.formatValue();
+            Component condition = control.formatCondition();
+            int conditionWidth = textRenderer.width(condition);
+            int availableTitleWidth = Math.max(0, dim.width() - getXPadding() * 3 - conditionWidth);
+            String shortenedTitle = GuiUtils.shortenString(title.getString(), textRenderer, availableTitleWidth, "...");
+            Component renderedTitle = Component.literal(shortenedTitle).setStyle(title.getStyle());
+            int textY = getTextY();
+            context.text(textRenderer, renderedTitle, dim.x() + getXPadding(), textY, getValueColor());
+            int conditionX = dim.xLimit() - getXPadding() - conditionWidth;
+            if (conditionX > dim.x() + getXPadding() + textRenderer.width(renderedTitle) + 4) {
+                context.text(textRenderer, condition, conditionX, textY, available ? 0xFFAAAAAA : 0xFF888888);
+            }
+        }
+
+        @Override
+        public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+            if (event.button() != InputConstants.MOUSE_BUTTON_LEFT
+                    || !isAvailable()
+                    || !isMouseOver(event.x(), event.y())) {
+                return false;
+            }
+            playDownSound();
+            control.select();
+            return true;
+        }
+
+        @Override
+        public boolean keyPressed(KeyEvent event) {
+            if (!isFocused()) return false;
+            return switch (event.key()) {
+                case InputConstants.KEY_RETURN, InputConstants.KEY_SPACE, InputConstants.KEY_NUMPADENTER -> {
+                    control.select();
+                    yield true;
+                }
+                default -> false;
+            };
+        }
+
+        @Override
+        protected int getHoveredControlWidth() {
+            return 0;
+        }
+
+        @Override
+        public boolean matchesSearch(String query) {
+            return control.formatValue().getString().toLowerCase().contains(query.toLowerCase())
+                    || control.formatCondition().getString().toLowerCase().contains(query.toLowerCase());
+        }
+    }
+}

@@ -22,6 +22,8 @@ for line in open(config_path):
         continue
 
     type, name = match.groups()
+    if name == "applyCondition":
+        continue
     if type in ("int", "float", "double"):
         lines += f"        to.{name} = CloudPreset.approach{type.capitalize()}(from.{name}, to.{name}, transitionTime);"
     else:

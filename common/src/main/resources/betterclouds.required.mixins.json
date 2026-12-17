@@ -12,7 +12,7 @@
         "AtmosphericFogEnvironmentMixin", "CloudRendererMixin", "CloudSettingMixin", "GameRendererAccessor",
         "GameRendererMixin", "LevelRendererMixin", "MinecraftMixin", "RenderSystemMixin", "TabNavigationWidgetMixin",
         "WorldMixin", "yacl.AbstractWidgetMixin", "yacl.CategoryTabMixin", "yacl.ListOptionMixin",
-        "yacl.OptionListWidgetMixin", "yacl.OptionMixin", "yacl.PopupControllerScreenAccessor",
+        "yacl.OptionEntryMixin", "yacl.OptionListWidgetMixin", "yacl.OptionMixin", "yacl.PopupControllerScreenAccessor",
         "yacl.ScrollableNavigationBarMixin", "yacl.StringControllerMixin"
     ],
     "injectors": {

@@ -1,10 +1,13 @@
 package com.qendolin.betterclouds.config;
 
 import com.google.gson.*;
+import com.qendolin.betterclouds.BetterCloudsStatic;
 import com.qendolin.betterclouds.compat.BigGlobeCompat;
 import com.qendolin.betterclouds.compat.MiddleEarthCompat;
-import com.qendolin.betterclouds.config.condition.WeatherCondition;
+import com.qendolin.betterclouds.config.condition.AlwaysCondition;
+import com.qendolin.betterclouds.config.preset.AbstractPresetConfig;
 import com.qendolin.betterclouds.config.preset.CloudPreset;
+import com.qendolin.betterclouds.config.preset.PresetLoader;
 import dev.isxander.yacl3.api.NameableEnum;
 import dev.isxander.yacl3.config.v2.api.SerialEntry;
 import lombok.EqualsAndHashCode;
@@ -15,12 +18,18 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
 import net.minecraft.world.level.dimension.DimensionType;
+import org.jetbrains.annotations.NotNull;
 
 import java.lang.reflect.Type;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 
 @EqualsAndHashCode
 public class Config {
+    public static final String DEFAULT_PRESET_KEY = "default";
     public static final InstanceCreator<Config> INSTANCE_CREATOR = _ -> new Config();
     public static final RegistryKeySerializer REGISTRY_KEY_SERIALIZER = new RegistryKeySerializer();
 
@@ -29,49 +38,101 @@ public class Config {
     @SerialEntry
     public int migrationVersion = 0;
     @SerialEntry
-    public List<CloudPreset> cloudPresets = List.of(
-            CloudPreset.builder().build(),
-            CloudPreset.builder()
-                    .applyCondition(new WeatherCondition(WeatherCondition.WeatherType.RAIN))
-                    .topColorRed(0.75f)
-                    .topColorGreen(0.75f)
-                    .topColorBlue(0.75f)
-                    .bottomColorRed(0.75f)
-                    .bottomColorGreen(0.75f)
-                    .bottomColorBlue(0.75f)
-                    .build(),
-            CloudPreset.builder()
-                    .applyCondition(new WeatherCondition(WeatherCondition.WeatherType.THUNDER))
-                    .topColorRed(0.25f)
-                    .topColorGreen(0.25f)
-                    .topColorBlue(0.25f)
-                    .bottomColorRed(0.25f)
-                    .bottomColorGreen(0.25f)
-                    .bottomColorBlue(0.25f)
-                    .build()
-    );
+    public boolean enabled = true;
+    @SerialEntry
+    public List<CloudPreset> cloudPresets = new ArrayList<>();
+    @SerialEntry
+    public int selectedPreset = 0;
 
+    /**
+     * Transition duration in ticks (0 - 200, i.e. 0 - 10 seconds).
+     */
     @SerialEntry
     public int transitionTime = 100;
 
     @EqualsAndHashCode.Exclude
     private CloudPreset interpolatedPreset = null;
 
+    public void loadDefaultPresets() {
+        if (PresetLoader.CLOUD.defaultPresets().isEmpty()) {
+            BetterCloudsStatic.getLogger().info("{} not loaded yet, waiting for next resource load", PresetLoader.CLOUD.id);
+            return;
+        }
+
+        loadDefaultPreset(PresetLoader.CLOUD, cloudPresets);
+        sortCloudPresets(false);
+        selectedPreset = Math.clamp(selectedPreset, 0, cloudPresets.size() - 1);
+    }
+
+    public <T extends AbstractPresetConfig> void loadDefaultPreset(
+            PresetLoader<T> loader,
+            List<T> presets
+    ) {
+        Map<String, T> defaults = loader.defaultPresets();
+        presets.removeIf(preset -> !preset.editable);
+        presets.addAll(defaults.values());
+        HashSet<String> seen = new HashSet<>();
+        presets.removeIf(preset -> preset.key != null && !seen.add(preset.key));
+    }
+
+    public void sortCloudPresets() {
+        sortCloudPresets(true);
+    }
+
+    public void sortCloudPresets(boolean updateSelectedIndex) {
+        if (cloudPresets.isEmpty()) {
+            if (updateSelectedIndex) selectedPreset = 0;
+            return;
+        }
+        CloudPreset selected = cloudPresets.get(Math.clamp(selectedPreset, 0, cloudPresets.size() - 1));
+        Comparator<CloudPreset> comparator = Comparator
+                .<CloudPreset, Boolean>comparing(preset -> !preset.editable)
+                .thenComparing(preset -> !DEFAULT_PRESET_KEY.equals(preset.key))
+                .thenComparing(preset -> preset.title == null ? "" : preset.title);
+        cloudPresets.sort(comparator);
+        if (updateSelectedIndex) {
+            selectedPreset = Math.max(cloudPresets.indexOf(selected), 0);
+        }
+    }
+
+    @NotNull
+    public CloudPreset selectedCloudPreset() {
+        if (cloudPresets.isEmpty()) {
+            CloudPreset fallback = fallbackPreset();
+            selectedPreset = 0;
+            return fallback;
+        }
+        selectedPreset = Math.clamp(selectedPreset, 0, cloudPresets.size() - 1);
+        return cloudPresets.get(selectedPreset);
+    }
+
+    private CloudPreset fallbackPreset() {
+        CloudPreset preset = PresetLoader.CLOUD.defaultPresets().get(DEFAULT_PRESET_KEY);
+        return preset != null ? preset : CloudPreset.builder().build();
+    }
+
+    private CloudPreset activePreset() {
+        for (CloudPreset p : cloudPresets.reversed()) {
+            if (p.applyCondition.shouldApply()) return p;
+        }
+        return cloudPresets.getFirst();
+    }
+
+    @NotNull
     public CloudPreset preset() {
-        if (interpolatedPreset == null) {
-            interpolatedPreset = cloudPresets.getFirst().copy();
-        }
-        int activePreset;
-        for (activePreset = cloudPresets.size() - 1; activePreset >= 0; activePreset--) {
-            if (cloudPresets.get(activePreset).applyCondition.shouldApply()) {
-                break;
+        if (cloudPresets.isEmpty()) {
+            if (interpolatedPreset == null) {
+                interpolatedPreset = fallbackPreset().copy();
             }
+            return interpolatedPreset;
         }
-        ConfigTransition.approach(
-                interpolatedPreset,
-                cloudPresets.get(activePreset),
-                ConfigManager.instance().transitionTime
-        );
+        CloudPreset target = activePreset();
+        if (interpolatedPreset == null) {
+            interpolatedPreset = target.copy();
+            return interpolatedPreset;
+        }
+
+        ConfigTransition.approach(interpolatedPreset, target, transitionTime);
         return interpolatedPreset;
     }
 

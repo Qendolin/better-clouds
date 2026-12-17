@@ -46,6 +46,14 @@ public class ConfigScreen extends YACLScreen {
         config.initConsumer().accept(this);
     }
 
+    public void repositionOptions() {
+        for (var tab : tabNavigationBar.getTabs()) {
+            if (tab instanceof CustomCategoryTabDuck duck) {
+                duck.betterclouds$repositionOptions();
+            }
+        }
+    }
+
     public boolean pendingChanges() {
         AtomicBoolean pendingChanges = new AtomicBoolean(false);
         OptionUtils.consumeOptions(config, (option) -> {

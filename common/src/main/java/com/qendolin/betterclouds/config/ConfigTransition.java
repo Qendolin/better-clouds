@@ -6,9 +6,7 @@ import net.minecraft.util.Mth;
 // generated from scripts/generate-config-code.py    
 public class ConfigTransition {
     public static void approach(CloudPreset from, CloudPreset to, int transitionTime) {
-        to.applyCondition = from.applyCondition;
         to.sereneSeasonsConfig = from.sereneSeasonsConfig;
-        to.enabled = from.enabled;
         to.randomPlacement = CloudPreset.approachFloat(from.randomPlacement, to.randomPlacement, transitionTime);
         to.cloudiness = CloudPreset.approachFloat(from.cloudiness, to.cloudiness, transitionTime);
         to.fuzziness = CloudPreset.approachFloat(from.fuzziness, to.fuzziness, transitionTime);

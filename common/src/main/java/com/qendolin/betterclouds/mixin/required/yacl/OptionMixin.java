@@ -12,6 +12,18 @@ public class OptionMixin implements OptionDuck {
 
     @Unique
     private OptionDescription betterclouds$originalDescription;
+    @Unique
+    private boolean betterclouds$hidden;
+
+    @Override
+    public void betterclouds$setHidden(boolean hidden) {
+        this.betterclouds$hidden = hidden;
+    }
+
+    @Override
+    public boolean betterclouds$isHidden() {
+        return betterclouds$hidden;
+    }
 
     @Override
     public void betterclouds$setDescription(OptionDescription description) {

@@ -24,14 +24,11 @@ import static com.qendolin.betterclouds.config.gui.ConfigGUI.*;
 public class TechnicalGUI {
     public final ConfigCategory category;
     private final Config config;
-    private List<String> values;
 
     public TechnicalGUI(Config defaults, Config config) {
         this.config = config;
-        values = config.preset().enabledDimensions.stream().map(key -> key.identifier().toString()).toList();
 
         SereneSeasonsConfig defaultsSerene = defaults.preset().sereneSeasonsConfig;
-        SereneSeasonsConfig configSerene = config.preset().sereneSeasonsConfig;
 
         category = ConfigCategory.createBuilder()
                 .name(categoryLabel("technical"))
@@ -39,15 +36,15 @@ public class TechnicalGUI {
                         .name(groupLabel("technical"))
                         .options(List.of(
                                 createOption(boolean.class, "usePersistentBuffers")
-                                        .binding(defaults.preset().usePersistentBuffers, () -> config.preset().usePersistentBuffers, val -> config.preset().usePersistentBuffers = val)
+                                        .binding(defaults.preset().usePersistentBuffers, () -> config.selectedCloudPreset().usePersistentBuffers, val -> config.selectedCloudPreset().usePersistentBuffers = val)
                                         .customController(TickBoxController::new)
                                         .build(),
                                 createOption(boolean.class, "useFrustumCulling")
-                                        .binding(defaults.preset().useFrustumCulling, () -> config.preset().useFrustumCulling, val -> config.preset().useFrustumCulling = val)
+                                        .binding(defaults.preset().useFrustumCulling, () -> config.selectedCloudPreset().useFrustumCulling, val -> config.selectedCloudPreset().useFrustumCulling = val)
                                         .customController(TickBoxController::new)
                                         .build(),
                                 createOption(boolean.class, "useSamplerCaching")
-                                        .binding(defaults.preset().useSamplerCaching, () -> config.preset().useSamplerCaching, val -> config.preset().useSamplerCaching = val)
+                                        .binding(defaults.preset().useSamplerCaching, () -> config.selectedCloudPreset().useSamplerCaching, val -> config.selectedCloudPreset().useSamplerCaching = val)
                                         .customController(TickBoxController::new)
                                         .build()
                         ))
@@ -57,7 +54,7 @@ public class TechnicalGUI {
                         .options(List.of(
                                 LabelOption.create(Component.translatable(LANG_KEY_PREFIX + ".text.shaders")),
                                 createOption(boolean.class, "irisSupport")
-                                        .binding(defaults.preset().irisSupport, () -> config.preset().irisSupport, val -> config.preset().irisSupport = val)
+                                        .binding(defaults.preset().irisSupport, () -> config.selectedCloudPreset().irisSupport, val -> config.selectedCloudPreset().irisSupport = val)
                                         .customController(TickBoxController::new)
                                         .build()
                         ))
@@ -68,7 +65,7 @@ public class TechnicalGUI {
                         // Instant doesn't really work, probably a YACL bug
                         .state(StateManager.createInstant(
                                 defaults.preset().enabledDimensions.stream().map(key -> key.identifier().toString()).toList(),
-                                () -> values,
+                                () -> config.selectedCloudPreset().enabledDimensions.stream().map(key -> key.identifier().toString()).toList(),
                                 this::setValues
                         ))
                         .listener((option, _) -> option.applyValue())
@@ -81,22 +78,22 @@ public class TechnicalGUI {
                         .option(LabelOption.create(optionLabel("sereneSeasons.info")))
                         .options(List.of(
                                 createOption(float.class, "sereneSeasons.transitionDays", true)
-                                        .binding(defaultsSerene.transitionDays, () -> configSerene.transitionDays, val -> configSerene.transitionDays = val)
+                                        .binding(defaultsSerene.transitionDays, () -> config.selectedCloudPreset().sereneSeasonsConfig.transitionDays, val -> config.selectedCloudPreset().sereneSeasonsConfig.transitionDays = val)
                                         .customController(opt -> new FloatFieldController(opt, 0, Float.MAX_VALUE, ConfigGUI::formatAsDays))
                                         .available(SereneSeasonsCompat.isActive())
                                         .build(),
-                                createSereneCloudinessOption(defaultsSerene.earlySpringCloudiness, () -> configSerene.earlySpringCloudiness, val -> configSerene.earlySpringCloudiness = val, "sereneSeasons.earlySpringCloudiness"),
-                                createSereneCloudinessOption(defaultsSerene.midSpringCloudiness, () -> configSerene.midSpringCloudiness, val -> configSerene.midSpringCloudiness = val, "sereneSeasons.midSpringCloudiness"),
-                                createSereneCloudinessOption(defaultsSerene.lateSpringCloudiness, () -> configSerene.lateSpringCloudiness, val -> configSerene.lateSpringCloudiness = val, "sereneSeasons.lateSpringCloudiness"),
-                                createSereneCloudinessOption(defaultsSerene.earlySummerCloudiness, () -> configSerene.earlySummerCloudiness, val -> configSerene.earlySummerCloudiness = val, "sereneSeasons.earlySummerCloudiness"),
-                                createSereneCloudinessOption(defaultsSerene.midSummerCloudiness, () -> configSerene.midSummerCloudiness, val -> configSerene.midSummerCloudiness = val, "sereneSeasons.midSummerCloudiness"),
-                                createSereneCloudinessOption(defaultsSerene.lateSummerCloudiness, () -> configSerene.lateSummerCloudiness, val -> configSerene.lateSummerCloudiness = val, "sereneSeasons.lateSummerCloudiness"),
-                                createSereneCloudinessOption(defaultsSerene.earlyAutumnCloudiness, () -> configSerene.earlyAutumnCloudiness, val -> configSerene.earlyAutumnCloudiness = val, "sereneSeasons.earlyAutumnCloudiness"),
-                                createSereneCloudinessOption(defaultsSerene.midAutumnCloudiness, () -> configSerene.midAutumnCloudiness, val -> configSerene.midAutumnCloudiness = val, "sereneSeasons.midAutumnCloudiness"),
-                                createSereneCloudinessOption(defaultsSerene.lateAutumnCloudiness, () -> configSerene.lateAutumnCloudiness, val -> configSerene.lateAutumnCloudiness = val, "sereneSeasons.lateAutumnCloudiness"),
-                                createSereneCloudinessOption(defaultsSerene.earlyWinterCloudiness, () -> configSerene.earlyWinterCloudiness, val -> configSerene.earlyWinterCloudiness = val, "sereneSeasons.earlyWinterCloudiness"),
-                                createSereneCloudinessOption(defaultsSerene.midWinterCloudiness, () -> configSerene.midWinterCloudiness, val -> configSerene.midWinterCloudiness = val, "sereneSeasons.midWinterCloudiness"),
-                                createSereneCloudinessOption(defaultsSerene.lateWinterCloudiness, () -> configSerene.lateWinterCloudiness, val -> configSerene.lateWinterCloudiness = val, "sereneSeasons.lateWinterCloudiness")
+                                createSereneCloudinessOption(defaultsSerene.earlySpringCloudiness, () -> config.selectedCloudPreset().sereneSeasonsConfig.earlySpringCloudiness, val -> config.selectedCloudPreset().sereneSeasonsConfig.earlySpringCloudiness = val, "sereneSeasons.earlySpringCloudiness"),
+                                createSereneCloudinessOption(defaultsSerene.midSpringCloudiness, () -> config.selectedCloudPreset().sereneSeasonsConfig.midSpringCloudiness, val -> config.selectedCloudPreset().sereneSeasonsConfig.midSpringCloudiness = val, "sereneSeasons.midSpringCloudiness"),
+                                createSereneCloudinessOption(defaultsSerene.lateSpringCloudiness, () -> config.selectedCloudPreset().sereneSeasonsConfig.lateSpringCloudiness, val -> config.selectedCloudPreset().sereneSeasonsConfig.lateSpringCloudiness = val, "sereneSeasons.lateSpringCloudiness"),
+                                createSereneCloudinessOption(defaultsSerene.earlySummerCloudiness, () -> config.selectedCloudPreset().sereneSeasonsConfig.earlySummerCloudiness, val -> config.selectedCloudPreset().sereneSeasonsConfig.earlySummerCloudiness = val, "sereneSeasons.earlySummerCloudiness"),
+                                createSereneCloudinessOption(defaultsSerene.midSummerCloudiness, () -> config.selectedCloudPreset().sereneSeasonsConfig.midSummerCloudiness, val -> config.selectedCloudPreset().sereneSeasonsConfig.midSummerCloudiness = val, "sereneSeasons.midSummerCloudiness"),
+                                createSereneCloudinessOption(defaultsSerene.lateSummerCloudiness, () -> config.selectedCloudPreset().sereneSeasonsConfig.lateSummerCloudiness, val -> config.selectedCloudPreset().sereneSeasonsConfig.lateSummerCloudiness = val, "sereneSeasons.lateSummerCloudiness"),
+                                createSereneCloudinessOption(defaultsSerene.earlyAutumnCloudiness, () -> config.selectedCloudPreset().sereneSeasonsConfig.earlyAutumnCloudiness, val -> config.selectedCloudPreset().sereneSeasonsConfig.earlyAutumnCloudiness = val, "sereneSeasons.earlyAutumnCloudiness"),
+                                createSereneCloudinessOption(defaultsSerene.midAutumnCloudiness, () -> config.selectedCloudPreset().sereneSeasonsConfig.midAutumnCloudiness, val -> config.selectedCloudPreset().sereneSeasonsConfig.midAutumnCloudiness = val, "sereneSeasons.midAutumnCloudiness"),
+                                createSereneCloudinessOption(defaultsSerene.lateAutumnCloudiness, () -> config.selectedCloudPreset().sereneSeasonsConfig.lateAutumnCloudiness, val -> config.selectedCloudPreset().sereneSeasonsConfig.lateAutumnCloudiness = val, "sereneSeasons.lateAutumnCloudiness"),
+                                createSereneCloudinessOption(defaultsSerene.earlyWinterCloudiness, () -> config.selectedCloudPreset().sereneSeasonsConfig.earlyWinterCloudiness, val -> config.selectedCloudPreset().sereneSeasonsConfig.earlyWinterCloudiness = val, "sereneSeasons.earlyWinterCloudiness"),
+                                createSereneCloudinessOption(defaultsSerene.midWinterCloudiness, () -> config.selectedCloudPreset().sereneSeasonsConfig.midWinterCloudiness, val -> config.selectedCloudPreset().sereneSeasonsConfig.midWinterCloudiness = val, "sereneSeasons.midWinterCloudiness"),
+                                createSereneCloudinessOption(defaultsSerene.lateWinterCloudiness, () -> config.selectedCloudPreset().sereneSeasonsConfig.lateWinterCloudiness, val -> config.selectedCloudPreset().sereneSeasonsConfig.lateWinterCloudiness = val, "sereneSeasons.lateWinterCloudiness")
                         ))
                         .build())
                 .build();
@@ -111,8 +108,7 @@ public class TechnicalGUI {
     }
 
     private void setValues(List<String> values) {
-        this.values = values;
-        this.config.preset().enabledDimensions = values.stream()
+        this.config.selectedCloudPreset().enabledDimensions = values.stream()
                 .map(value -> {
                     if (!value.contains(":")) return null;
                     return Identifier.tryParse(value);

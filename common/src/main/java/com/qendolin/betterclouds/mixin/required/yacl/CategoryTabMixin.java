@@ -7,6 +7,8 @@ import com.qendolin.betterclouds.config.gui.ConfigGUI;
 import com.qendolin.betterclouds.gui.ConfigScreen;
 import com.qendolin.betterclouds.mixin.duck.CustomCategoryTabDuck;
 import com.qendolin.betterclouds.mixin.duck.CustomOptionListWidgetDuck;
+import dev.isxander.yacl3.gui.OptionListWidget;
+import dev.isxander.yacl3.gui.WidgetAndType;
 import dev.isxander.yacl3.gui.YACLScreen;
 import dev.isxander.yacl3.gui.utils.GuiUtils;
 import net.minecraft.client.Minecraft;
@@ -37,6 +39,8 @@ public abstract class CategoryTabMixin implements CustomCategoryTabDuck {
     @Shadow
     @Final
     private YACLScreen screen;
+    @Shadow
+    private WidgetAndType<OptionListWidget> optionList;
     @Unique
     private boolean betterclouds$override;
     @Unique
@@ -106,6 +110,13 @@ public abstract class CategoryTabMixin implements CustomCategoryTabDuck {
 
         saveFinishedButton.setMessage(pendingChanges ? Component.translatable("yacl.gui.save") : GuiUtils.translatableFallback("yacl.gui.done", CommonComponents.GUI_DONE));
         saveFinishedButton.setTooltip(Tooltip.create(pendingChanges ? Component.translatable("yacl.gui.save.tooltip") : Component.translatable("yacl.gui.finished.tooltip")));
+    }
+
+    @Override
+    public void betterclouds$repositionOptions() {
+        if (!betterclouds$override) return;
+
+        ((CustomOptionListWidgetDuck) optionList.getType()).betterclouds$repositionEntries();
     }
 
     @Inject(

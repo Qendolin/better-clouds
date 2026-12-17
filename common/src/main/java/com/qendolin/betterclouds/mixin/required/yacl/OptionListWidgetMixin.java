@@ -39,6 +39,11 @@ public abstract class OptionListWidgetMixin extends AbstractSelectionList<Option
         refreshOptions();
     }
 
+    @Override
+    public void betterclouds$repositionEntries() {
+        swap(0, 0);
+    }
+
     @Inject(method = "refreshOptions", at = @At("TAIL"), remap = false)
     private void onRefreshOptions(CallbackInfo ci) {
         if (!betterclouds$override) return;

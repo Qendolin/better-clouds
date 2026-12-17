@@ -4,6 +4,8 @@ import com.google.common.reflect.TypeToken;
 import com.google.gson.*;
 import com.qendolin.betterclouds.BetterCloudsStatic;
 import com.qendolin.betterclouds.config.ConfigManager;
+import com.qendolin.betterclouds.config.condition.PresetCondition;
+import com.qendolin.betterclouds.config.condition.PresetConditions;
 import com.qendolin.betterclouds.config.preset.old.NoisePresetConfig;
 import com.qendolin.betterclouds.config.preset.old.ShaderPresetConfig;
 import net.minecraft.resources.Identifier;
@@ -18,6 +20,12 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 
 public class PresetLoader<T extends AbstractPresetConfig> implements PreparableReloadListener {
+    public static final PresetLoader<CloudPreset> CLOUD = new PresetLoader<>(
+            "cloud_presets",
+            "betterclouds/cloud_presets.json",
+            new TypeToken<Map<String, CloudPreset>>() {
+            }.getType()
+    );
     public static final PresetLoader<ShaderPresetConfig> SHADER = new PresetLoader<>(
             "shader_presets",
             "betterclouds/shader_presets.json",
@@ -30,15 +38,17 @@ public class PresetLoader<T extends AbstractPresetConfig> implements PreparableR
             new TypeToken<Map<String, NoisePresetConfig>>() {
             }.getType()
     );
-    public static final List<PresetLoader<?>> ALL_PRESETS = List.of(SHADER, NOISE);
+    public static final List<PresetLoader<?>> ALL_PRESETS = List.of(CLOUD, SHADER, NOISE);
 
     public final Identifier id;
     public final Identifier resourceId;
     private final Gson GSON = new GsonBuilder()
             .setStrictness(Strictness.LENIENT)
             .setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
+            .registerTypeAdapter(CloudPreset.class, CloudPreset.INSTANCE_CREATOR)
             .registerTypeAdapter(ShaderPresetConfig.class, ShaderPresetConfig.INSTANCE_CREATOR)
             .registerTypeAdapter(NoisePresetConfig.class, NoisePresetConfig.INSTANCE_CREATOR)
+            .registerTypeAdapter(PresetCondition.class, PresetConditions.ADAPTER)
             .create();
     private final Type gsonType;
     private Map<String, T> presets = null;
@@ -103,8 +113,8 @@ public class PresetLoader<T extends AbstractPresetConfig> implements PreparableR
 
     public CompletableFuture<Void> apply(Map<String, T> data) {
         presets = data;
-        if (ConfigManager.instance() != null) {
-//            ConfigManager.instance().loadDefaultPresets();
+        if (ConfigManager.isInitialized()) {
+            ConfigManager.instance().loadDefaultPresets();
         }
         return CompletableFuture.completedFuture(null);
     }

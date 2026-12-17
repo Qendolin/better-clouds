@@ -1,0 +1,33 @@
+{
+  "default": {
+    "title": "Default"
+  },
+  "rain": {
+    "title": "Rain",
+    "apply_condition": {
+      "type": "weather",
+      "weather_type": "RAIN"
+    },
+    "cloudiness": 0.8,
+    "top_color_red": 0.75,
+    "top_color_green": 0.75,
+    "top_color_blue": 0.75,
+    "bottom_color_red": 0.75,
+    "bottom_color_green": 0.75,
+    "bottom_color_blue": 0.75
+  },
+  "thunder": {
+    "title": "Thunder",
+    "apply_condition": {
+      "type": "weather",
+      "weather_type": "THUNDER"
+    },
+    "cloudiness": 0.95,
+    "top_color_red": 0.25,
+    "top_color_green": 0.25,
+    "top_color_blue": 0.25,
+    "bottom_color_red": 0.25,
+    "bottom_color_green": 0.25,
+    "bottom_color_blue": 0.25
+  }
+}

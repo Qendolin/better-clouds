@@ -62,7 +62,7 @@ public class BetterClouds extends BetterCloudsStatic {
 
     public static boolean isEnabled() {
         if (!ConfigManager.isInitialized()) return false;
-        return ConfigManager.preset().enabled &&
+        return ConfigManager.instance().enabled &&
                 (ConfigManager.preset().irisSupport || !IrisCompat.instance.isShadersEnabled());
     }
 }
