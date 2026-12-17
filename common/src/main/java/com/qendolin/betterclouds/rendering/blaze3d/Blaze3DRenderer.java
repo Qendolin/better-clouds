@@ -120,8 +120,8 @@ public class Blaze3DRenderer extends CloudRenderer {
     // cloud position xyz, capacity can change, so must recreate every time cloud positions change
     private final ReadOnlyBuffer worldCloudPosBuffer = new ReadOnlyBuffer("cloudPositions");
     // uniforms
-    private final WritableBuffer uCloudVertexData = new WritableBuffer("uCloudVertexData", Float.BYTES * 19, GpuBuffer.USAGE_UNIFORM);
-    private final WritableBuffer uCloudFragData = new WritableBuffer("uCloudFragData", Float.BYTES * 19, GpuBuffer.USAGE_UNIFORM);
+    private final WritableBuffer uCloudVertexData = new WritableBuffer("uCloudVertexData", Float.BYTES * 16, GpuBuffer.USAGE_UNIFORM);
+    private final WritableBuffer uCloudFragData = new WritableBuffer("uCloudFragData", Float.BYTES * 17, GpuBuffer.USAGE_UNIFORM);
     private final WritableBuffer uLodProjMat = new WritableBuffer("uLodProjMat", Float.BYTES * 16, GpuBuffer.USAGE_UNIFORM);
     // misc
     private static final float[] tempMatrixCopyArr = new float[16];
@@ -235,17 +235,12 @@ public class Blaze3DRenderer extends CloudRenderer {
             b.putFloat(config.windEffectFactor);
             b.putFloat(config.windSpeedFactor);
 
-            b.putFloat(config.fogDensityFactor);
-            b.putFloat(config.fogRangeFactor);
-            b.putFloat(0);
-            b.putFloat(config.blockDistance() * config.fogEndFactor);
+            b.putFloat(config.opacityFalloff);
 
             b.putFloat((float) Math.pow(2, Math.abs(config.worldCurvatureSize)) * Math.signum(config.worldCurvatureSize));
         });
         uCloudFragData.write(b -> {
             b.putFloat(config.opacity);
-            b.putFloat(config.opacityFactor);
-            b.putFloat(config.opacityExponent);
 
             b.putFloat(brightness);
             b.putFloat(config.gamma);

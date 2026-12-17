@@ -75,9 +75,6 @@ public class ConfigGUI {
 
     public final Option<Boolean> enabled;
     public final Option<Boolean> depthTest;
-    public final Option<Float> fogRangeFactor;
-    public final Option<Float> fogDensityFactor;
-    public final Option<Float> fogEndFactor;
     public final Option<Boolean> usePersistentBuffers;
     public final Option<Boolean> useFrustumCulling;
     public final Option<Boolean> useSamplerCaching;
@@ -211,18 +208,6 @@ public class ConfigGUI {
                 .binding(defaults.preset().depthTest, () -> config.preset().depthTest, val -> config.preset().depthTest = val)
                 .customController(TickBoxController::new)
                 .build();
-        this.fogRangeFactor = createOption(float.class, "fogRangeFactor")
-                .binding(defaults.preset().fogRangeFactor, () -> config.preset().fogRangeFactor, val -> config.preset().fogRangeFactor = val)
-                .customController(opt -> new FloatSliderController(opt, 0.1f, 8.0f, 0.1f, ConfigGUI::formatAsTimes))
-                .build();
-        this.fogDensityFactor = createOption(float.class, "fogDensityFactor")
-                .binding(defaults.preset().fogDensityFactor, () -> config.preset().fogDensityFactor, val -> config.preset().fogDensityFactor = val)
-                .customController(opt -> new FloatSliderController(opt, 0.1f, 8.0f, 0.1f, ConfigGUI::formatAsTimes))
-                .build();
-        this.fogEndFactor = createOption(float.class, "fogEndFactor")
-                .binding(defaults.preset().fogEndFactor, () -> config.preset().fogEndFactor, val -> config.preset().fogEndFactor = val)
-                .customController(opt -> new FloatSliderController(opt, 0.1f, 8.0f, 0.1f, ConfigGUI::formatAsTimes))
-                .build();
         this.usePersistentBuffers = createOption(boolean.class, "usePersistentBuffers")
                 .binding(defaults.preset().usePersistentBuffers, () -> config.preset().usePersistentBuffers, val -> config.preset().usePersistentBuffers = val)
                 .customController(TickBoxController::new)
@@ -244,7 +229,7 @@ public class ConfigGUI {
         commonAppearanceGroup.addAll(List.of(
                 enabled,
                 shaderPresetGUI.opacity,
-                shaderPresetGUI.opacityFactor
+                shaderPresetGUI.opacityFalloff
         ));
 
         commonCategory.add(new Tuple<>(OptionGroup.createBuilder()
@@ -304,12 +289,7 @@ public class ConfigGUI {
         appearanceVisibilityGroup.addAll(List.of(
                 enabled,
                 shaderPresetGUI.opacity,
-                shaderPresetGUI.opacityFactor,
-                shaderPresetGUI.opacityExponent,
-                depthTest,
-                fogRangeFactor,
-                fogDensityFactor,
-                fogEndFactor
+                depthTest
         ));
 
         appearanceCategory.add(new Tuple<>(OptionGroup.createBuilder()

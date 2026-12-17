@@ -19,8 +19,7 @@ import static com.qendolin.betterclouds.config.gui.ConfigGUI.*;
 public class ShaderPresetGUI {
 
     public final Option<Float> opacity;
-    public final Option<Float> opacityFactor;
-    public final Option<Float> opacityExponent;
+    public final Option<Float> opacityFalloff;
     public final Option<Float> sunPathAngle;
     public final Option<Float> upscaleResolutionFactor;
     public final List<Integer> worldCurvatureValues = List.of(-11, -13, -14, -15, -16, -18, -23, 0, 23, 18, 16, 15, 14, 13, 11);
@@ -107,17 +106,13 @@ public class ShaderPresetGUI {
                 .binding(defaults.preset().sunPathAngle, () -> config.preset().sunPathAngle, val -> config.preset().sunPathAngle = val)
                 .customController(opt -> new FloatSliderController(opt, -60f, 60f, 1f, ConfigGUI::formatAsDegrees))
                 .build();
-        this.opacityFactor = createOption(float.class, "opacityFactor")
-                .binding(defaults.preset().opacityFactor, () -> config.preset().opacityFactor, val -> config.preset().opacityFactor = val)
-                .customController(opt -> new FloatSliderController(opt, 0, 1, 0.01f, ConfigGUI::formatAsPercent))
-                .build();
-        this.opacityExponent = createOption(float.class, "opacityExponent")
-                .binding(defaults.preset().opacityExponent, () -> config.preset().opacityExponent, val -> config.preset().opacityExponent = val)
-                .customController(opt -> new FloatSliderController(opt, 0.25f, 4f, 0.01f, ConfigGUI::formatAsTwoDecimals))
-                .build();
         this.opacity = createOption(float.class, "opacity")
                 .binding(defaults.preset().opacity, () -> config.preset().opacity, val -> config.preset().opacity = val)
                 .customController(opt -> new FloatSliderController(opt, 0, 1, 0.01f, ConfigGUI::formatAsPercent))
+                .build();
+        this.opacityFalloff = createOption(float.class, "opacityFalloff")
+                .binding(defaults.preset().opacityFalloff, () -> config.preset().opacityFalloff, val -> config.preset().opacityFalloff = val)
+                .customController(opt -> new FloatSliderController(opt, 0, 3, 0.1f))
                 .build();
         this.worldCurvatureSize = createOption(int.class, "worldCurvatureSize")
                 .binding(

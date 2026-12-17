@@ -80,12 +80,6 @@ public class CloudPreset {
     @Builder.Default
     public float scaleFalloffMin = 0.25f;
     @Builder.Default
-    public float fogRangeFactor = 1f;
-    @Builder.Default
-    public float fogDensityFactor = 1f;
-    @Builder.Default
-    public float fogEndFactor = 1f;
-    @Builder.Default
     public Config.TimeSource timeSource = Config.TimeSource.WORLD;
     @Builder.Default
     public boolean usePersistentBuffers = true;
@@ -128,9 +122,7 @@ public class CloudPreset {
     @Builder.Default
     public float opacity = 0.2f;
     @Builder.Default
-    public float opacityFactor = 1f;
-    @Builder.Default
-    public float opacityExponent = 1.5f;
+    public float opacityFalloff = 1f;
     @Builder.Default
     public float topColorRed = 1f;
     @Builder.Default

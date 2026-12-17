@@ -11,7 +11,7 @@ uniform sampler2D LightTexture;
 
 layout (std140) uniform CloudFragData {
 // note to self: don't mix floats and vecs, otherwise padding issues may occur
-    float opacity, opacityFactor, opacityExponent;
+    float opacity;
     float brightness, gamma, saturation;
     float tintRed, tintGreen, tintBlue, bottomColorRed, bottomColorGreen, bottomColorBlue;
     float haloSize, mappedTime;
@@ -81,6 +81,5 @@ void main() {
 
     vec3 rawColor = tintInterp * vec3(tintRed, tintGreen, tintBlue) + (1 - tintInterp) * vec3(bottomColorRed, bottomColorGreen, bottomColorBlue);
     vec3 color = lightColor * rawColor;
-    float alpha = opacityFactor * opacity * pow(fogFade, opacityExponent);
-    fragColor = vec4(color, alpha);
+    fragColor = vec4(color, opacity * fogFade);
 }

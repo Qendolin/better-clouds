@@ -1,7 +1,8 @@
 package com.qendolin.betterclouds.config;
     
 import com.qendolin.betterclouds.config.preset.CloudPreset;
-
+import net.minecraft.util.Mth;
+    
 // generated from scripts/generate-config-code.py    
 public class ConfigTransition {
     public static void approach(CloudPreset from, CloudPreset to, int transitionTime) {
@@ -29,9 +30,6 @@ public class ConfigTransition {
         to.chunkSize = CloudPreset.approachInt(from.chunkSize, to.chunkSize, transitionTime);
         to.samplingScale = CloudPreset.approachFloat(from.samplingScale, to.samplingScale, transitionTime);
         to.scaleFalloffMin = CloudPreset.approachFloat(from.scaleFalloffMin, to.scaleFalloffMin, transitionTime);
-        to.fogRangeFactor = CloudPreset.approachFloat(from.fogRangeFactor, to.fogRangeFactor, transitionTime);
-        to.fogDensityFactor = CloudPreset.approachFloat(from.fogDensityFactor, to.fogDensityFactor, transitionTime);
-        to.fogEndFactor = CloudPreset.approachFloat(from.fogEndFactor, to.fogEndFactor, transitionTime);
         to.usePersistentBuffers = from.usePersistentBuffers;
         to.useFrustumCulling = from.useFrustumCulling;
         to.useSamplerCaching = from.useSamplerCaching;
@@ -50,8 +48,7 @@ public class ConfigTransition {
         to.nightBrightness = CloudPreset.approachFloat(from.nightBrightness, to.nightBrightness, transitionTime);
         to.saturation = CloudPreset.approachFloat(from.saturation, to.saturation, transitionTime);
         to.opacity = CloudPreset.approachFloat(from.opacity, to.opacity, transitionTime);
-        to.opacityFactor = CloudPreset.approachFloat(from.opacityFactor, to.opacityFactor, transitionTime);
-        to.opacityExponent = CloudPreset.approachFloat(from.opacityExponent, to.opacityExponent, transitionTime);
+        to.opacityFalloff = CloudPreset.approachFloat(from.opacityFalloff, to.opacityFalloff, transitionTime);
         to.topColorRed = CloudPreset.approachFloat(from.topColorRed, to.topColorRed, transitionTime);
         to.topColorGreen = CloudPreset.approachFloat(from.topColorGreen, to.topColorGreen, transitionTime);
         to.topColorBlue = CloudPreset.approachFloat(from.topColorBlue, to.topColorBlue, transitionTime);
