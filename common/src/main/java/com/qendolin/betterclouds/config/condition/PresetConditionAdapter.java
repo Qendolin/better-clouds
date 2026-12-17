@@ -11,7 +11,7 @@ import java.util.stream.Collectors;
  * <p>
  * Conditions are written as flat JSON objects with a {@code "type"} discriminator:
  * <pre>{@code
- * {"type": "serene_seasons", "transition_days": 2.0}
+ * {"type": "weather", "weatherType": "RAIN"}
  * }</pre>
  * The {@code "type"} field is reserved and is always overwritten with the registered id.
  */

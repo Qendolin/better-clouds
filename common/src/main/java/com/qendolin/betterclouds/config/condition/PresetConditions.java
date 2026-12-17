@@ -10,7 +10,8 @@ import java.util.Map;
  */
 public final class PresetConditions {
     private static final Map<String, Class<? extends PresetCondition>> TYPES = Map.of(
-            // "serene_seasons", SereneSeasonsCondition.class
+             "always", AlwaysCondition.class,
+            "weather", WeatherCondition.class
     );
 
     public static final PresetConditionAdapter ADAPTER = new PresetConditionAdapter(TYPES);

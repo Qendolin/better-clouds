@@ -6,10 +6,10 @@ import net.minecraft.client.multiplayer.ClientLevel;
 
 public class WeatherCondition implements PresetCondition {
     public enum WeatherType {CLEAR, RAIN, THUNDER}
-    public WeatherType type;
+    public WeatherType weatherType;
 
-    public WeatherCondition(WeatherType type) {
-        this.type = type;
+    public WeatherCondition(WeatherType weatherType) {
+        this.weatherType = weatherType;
     }
 
     @Override
@@ -18,9 +18,9 @@ public class WeatherCondition implements PresetCondition {
         if (world == null)
             return false;
 
-        if (type == WeatherType.THUNDER)
+        if (weatherType == WeatherType.THUNDER)
             return CloudinessProvider.getTrueThunderGradient(world) > 0.5;
-        if (type == WeatherType.RAIN)
+        if (weatherType == WeatherType.RAIN)
             return CloudinessProvider.getTrueRainGradient(world) > 0.5;
         return CloudinessProvider.getTrueRainGradient(world) < 0.5;
     }
