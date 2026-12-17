@@ -16,7 +16,7 @@ import static com.qendolin.betterclouds.config.gui.ConfigGUI.groupLabel;
 
 public class DimensionsGUI {
 
-    public final ListOption.Builder<String> compatDimensionsListGroup;
+    public final ListOption<String> compatDimensionsListGroup;
     private final Config config;
     private List<String> values;
 
@@ -36,7 +36,7 @@ public class DimensionsGUI {
                 ))
                 .listener((option, _) -> option.applyValue())
                 .controller(StringControllerBuilder::create)
-                .initial(BuiltinDimensionTypes.OVERWORLD.identifier().toString());
+                .initial(BuiltinDimensionTypes.OVERWORLD.identifier().toString()).build();
     }
 
     private void setValues(List<String> values) {

@@ -83,21 +83,19 @@ public class ConfigGUI {
     public final Map<ConfigCategory.Builder, Tuple<Integer, ListOption<?>>> listOptions = new HashMap<>();
 
     public final List<Tuple<OptionGroup.Builder, List<Option<?>>>> commonCategory = new ArrayList<>();
-    public final List<Tuple<OptionGroup.Builder, List<Option<?>>>> generationCategory = new ArrayList<>();
     public final List<Tuple<OptionGroup.Builder, List<Option<?>>>> appearanceCategory = new ArrayList<>();
-    public final List<Tuple<OptionGroup.Builder, List<Option<?>>>> performanceCategory = new ArrayList<>();
-    public final List<Tuple<OptionGroup.Builder, List<Option<?>>>> compatCategory = new ArrayList<>();
+    public final List<Tuple<OptionGroup.Builder, List<Option<?>>>> generationCategory = new ArrayList<>();
+    public final List<Tuple<OptionGroup.Builder, List<Option<?>>>> technicalCategory = new ArrayList<>();
 
-    public final List<Option<?>> commonGenerationGroup = new ArrayList<>();
-    public final List<Option<?>> commonAppearanceGroup = new ArrayList<>();
+    public final List<Option<?>> commonGroup = new ArrayList<>();
     public final List<Option<?>> generationVisualGroup = new ArrayList<>();
     public final List<Option<?>> generationPerformanceGroup = new ArrayList<>();
+    public final List<Option<?>> generationNoiseGroup = new ArrayList<>();
     public final List<Option<?>> appearanceGeometryGroup = new ArrayList<>();
-    public final List<Option<?>> appearanceVisibilityGroup = new ArrayList<>();
     public final List<Option<?>> appearanceColorGroup = new ArrayList<>();
     public final List<Option<?>> appearanceSkyGroup = new ArrayList<>();
-    public final List<Option<?>> performanceGenerationGroup = new ArrayList<>();
-    public final List<Option<?>> performanceTechnicalGroup = new ArrayList<>();
+    public final List<Option<?>> technicalGroup = new ArrayList<>();
+    public final List<Option<?>> technicalShaderGroup = new ArrayList<>();
 
     public ConfigGUI(Config defaults, Config config) {
         shaderPresetGUI = new ShaderPresetGUI(defaults, config);
@@ -225,50 +223,10 @@ public class ConfigGUI {
                 .name(categoryLabel("common")), commonCategory));
 
         commonCategory.add(new Tuple<>(OptionGroup.createBuilder()
-                .name(groupLabel("common.appearance")), commonAppearanceGroup));
-        commonAppearanceGroup.addAll(List.of(
-                enabled,
-                shaderPresetGUI.opacity,
-                shaderPresetGUI.opacityFalloff
-        ));
-
-        commonCategory.add(new Tuple<>(OptionGroup.createBuilder()
-                .name(groupLabel("common.generation")), commonGenerationGroup));
-        commonGenerationGroup.addAll(List.of(
-                sizeXZ,
-                sizeY,
-                spacing,
-                samplingScale,
-                distance
-        ));
-
-        commonCategory.add(new Tuple<>(OptionGroup.createBuilder()
-                .name(groupLabel("common.shaders")), shaderPresetGUI.commonShadersGroup));
-
-        categories.add(new Tuple<>(ConfigCategory.createBuilder()
-                .name(categoryLabel("generation")), generationCategory));
-
-        generationCategory.add(new Tuple<>(OptionGroup.createBuilder()
-                .name(groupLabel("generation.visual")), generationVisualGroup));
-        generationVisualGroup.addAll(List.of(
-                randomPlacement,
-                fuzziness,
-                sparsity,
-                cloudiness,
-                yRange,
-                yOffset,
-                timeSource,
-                bottomSparsity,
-                spacing,
-                samplingScale
-        ));
-
-        generationCategory.add(new Tuple<>(OptionGroup.createBuilder()
-                .name(groupLabel("generation.performance")), generationPerformanceGroup));
-        generationPerformanceGroup.addAll(List.of(
-                distance,
-                chunkSize
-        ));
+                .name(groupLabel("common")), commonGroup));
+        commonGroup.add(
+                enabled
+        );
 
         categories.add(new Tuple<>(ConfigCategory.createBuilder()
                 .name(categoryLabel("appearance")), appearanceCategory));
@@ -285,16 +243,11 @@ public class ConfigGUI {
         ));
 
         appearanceCategory.add(new Tuple<>(OptionGroup.createBuilder()
-                .name(groupLabel("appearance.visibility")), appearanceVisibilityGroup));
-        appearanceVisibilityGroup.addAll(List.of(
-                enabled,
-                shaderPresetGUI.opacity,
-                depthTest
-        ));
-
-        appearanceCategory.add(new Tuple<>(OptionGroup.createBuilder()
                 .name(groupLabel("appearance.color")), appearanceColorGroup));
         appearanceColorGroup.addAll(List.of(
+                shaderPresetGUI.opacity,
+                shaderPresetGUI.opacityFalloff,
+                depthTest,
                 colorVariationFactor,
                 shaderPresetGUI.gamma,
                 shaderPresetGUI.dayBrightness,
@@ -311,39 +264,56 @@ public class ConfigGUI {
                 nearCloudFade,
                 celestialBodyHalo,
                 sunHaloSizeMultiplier,
-                moonHaloSizeMultiplier
+                moonHaloSizeMultiplier,
+                shaderPresetGUI.worldCurvatureSize
         ));
 
-        categories.add(new Tuple<>(ConfigCategory.createBuilder()
-                .name(categoryLabel("performance")), performanceCategory));
+        ConfigCategory.Builder generationBuilder = ConfigCategory.createBuilder()
+                .name(categoryLabel("generation"));
+        categories.add(new Tuple<>(generationBuilder, generationCategory));
 
-        performanceCategory.add(new Tuple<>(OptionGroup.createBuilder()
-                .name(groupLabel("performance.generation")), performanceGenerationGroup));
-        performanceGenerationGroup.addAll(List.of(
-                spacing,
-                chunkSize,
-                distance,
+        listOptions.put(generationBuilder, new Tuple<>(2, noisePresetGUI.noiseBuilder));
+
+        generationCategory.add(new Tuple<>(OptionGroup.createBuilder()
+                .name(groupLabel("generation.visual")), generationVisualGroup));
+        generationVisualGroup.addAll(List.of(
+                randomPlacement,
+                cloudiness,
+                fuzziness,
                 sparsity,
-                fuzziness
+                yRange,
+                yOffset,
+                timeSource,
+                bottomSparsity,
+                spacing,
+                samplingScale
         ));
 
-        performanceCategory.add(new Tuple<>(OptionGroup.createBuilder()
-                .name(groupLabel("performance.technical")), performanceTechnicalGroup));
-        performanceTechnicalGroup.addAll(List.of(usePersistentBuffers, useFrustumCulling, useSamplerCaching));
+        generationCategory.add(new Tuple<>(OptionGroup.createBuilder()
+                .name(groupLabel("generation.performance")), generationPerformanceGroup));
+        generationPerformanceGroup.addAll(List.of(
+                distance,
+                chunkSize
+        ));
 
-        categories.add(new Tuple<>(ConfigCategory.createBuilder()
-                .name(categoryLabel("shaders")), shaderPresetGUI.shadersCategory));
+        generationCategory.add(new Tuple<>(OptionGroup.createBuilder()
+                .name(groupLabel("noise.builder")), generationNoiseGroup));
 
-        ConfigCategory.Builder builder = ConfigCategory.createBuilder().name(categoryLabel("noise"));
-        categories.add(new Tuple<>(builder, noisePresetGUI.noiseCategory));
+        generationNoiseGroup.add(noisePresetGUI.configInvalidLabel);
 
-        listOptions.put(builder, new Tuple<>(0, noisePresetGUI.noiseBuilder));
+        ConfigCategory.Builder configBuilder = ConfigCategory.createBuilder()
+                .name(categoryLabel("technical"));
+        categories.add(new Tuple<>(configBuilder, technicalCategory));
 
-        categories.add(new Tuple<>(ConfigCategory.createBuilder()
-                .name(categoryLabel("compat")), compatCategory));
+        technicalCategory.add(new Tuple<>(OptionGroup.createBuilder()
+                .name(groupLabel("technical")), technicalGroup));
+        technicalGroup.addAll(List.of(usePersistentBuffers, useFrustumCulling, useSamplerCaching));
 
-        compatCategory.add(new Tuple<>(new OptionGroupBuilderWrapper(dimensionsGUI.compatDimensionsListGroup),
-                List.of()));
+        technicalCategory.add(new Tuple<>(OptionGroup.createBuilder()
+                .name(groupLabel("technical.shader")), technicalShaderGroup));
+        technicalShaderGroup.addAll(List.of(shaderPresetGUI.irisDisclaimer, shaderPresetGUI.irisSupport));
+
+        listOptions.put(configBuilder, new Tuple<>(2, dimensionsGUI.compatDimensionsListGroup));
     }
 
     public static ConfigScreen create(Screen parent) {
@@ -441,6 +411,9 @@ public class ConfigGUI {
                 if (!groupPair.getB().isEmpty())
                     groupBuilder.options(groupPair.getB());
                 categoryBuilder.group(groupBuilder.build());
+            }
+            if (listInsertInd >= categoryPair.getB().size()) {
+                categoryBuilder.group(listOptions.get(categoryBuilder).getB());
             }
             builder.category(categoryBuilder.build());
         }
