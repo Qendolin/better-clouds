@@ -122,7 +122,7 @@
   "betterclouds.config.entry.yOffset.description" : "Adjusts the y level of the clouds",
   "betterclouds.config.entry.yRange" : "Height Range",
   "betterclouds.config.entry.yRange.description" : "Vertical distance between individual cloud cubes",
-  "betterclouds.config.group.activePreset" : "Active Preset",
+  "betterclouds.config.group.activePreset" : "Saved Presets",
   "betterclouds.config.group.appearance.color" : "Color",
   "betterclouds.config.group.appearance.geometry" : "Geometry",
   "betterclouds.config.group.appearance.sky" : "Sky",

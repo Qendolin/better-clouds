@@ -180,11 +180,22 @@ public class CloudPresetGUI {
                 .initial(this::createConditionalPreset)
                 .customController(entry -> new ConditionalPresetRowController(this, entry))
                 .collapsed(false)
-                .insertEntriesAtEnd(true)
+                .insertEntriesAtEnd(false)
                 .minimumNumberOfEntries(0)
                 .maximumNumberOfEntries(100)
                 .build();
-        ((ListOptionDuck) conditionalPresets).betterclouds$setForceExpanded(true);
+        ListOptionDuck conditionalPresetsDuck = (ListOptionDuck) conditionalPresets;
+        conditionalPresetsDuck.betterclouds$setForceExpanded(true);
+        conditionalPresetsDuck.betterclouds$setRemoveHandler(
+                entry -> entry.pendingValue() instanceof CloudPreset preset
+                        && preset.editable
+                        && !isDefaultPreset(preset),
+                entry -> {
+                    if (entry.pendingValue() instanceof CloudPreset preset) {
+                        removePreset(preset);
+                    }
+                }
+        );
 
         updateNonResponsiveOptions();
     }
@@ -238,13 +249,6 @@ public class CloudPresetGUI {
         return false;
     }
 
-    private CloudPreset basePreset() {
-        for (CloudPreset preset : config.cloudPresets) {
-            if (isDefaultPreset(preset)) return preset;
-        }
-        return config.cloudPresets.isEmpty() ? null : config.cloudPresets.getFirst();
-    }
-
     private List<CloudPreset> getConditionalPresets() {
         List<CloudPreset> conditional = new ArrayList<>();
         for (CloudPreset preset : config.cloudPresets) {
@@ -255,17 +259,33 @@ public class CloudPresetGUI {
     }
 
     private CloudPreset createConditionalPreset() {
-        CloudPreset base = basePreset();
-        if (base == null) base = config.selectedCloudPreset();
-        CloudPreset preset = base.copy();
-        preset.title = Component.translatable(LANG_KEY_PREFIX + ".entry.cloudPreset.copyOf", base.title).getString();
+        CloudPreset source = config.selectedCloudPreset();
+        CloudPreset preset = source.copy();
+        preset.title = Component.translatable(LANG_KEY_PREFIX + ".entry.cloudPreset.copyOf", source.title).getString();
         preset.markAsCopy();
         if (preset.applyCondition instanceof AlwaysCondition) {
             preset.applyCondition = new WeatherCondition(WeatherCondition.WeatherType.CLEAR);
         }
-        config.cloudPresets.add(preset);
         selectPreset(preset);
         return preset;
+    }
+
+    private void removePreset(CloudPreset preset) {
+        int index = indexOfPreset(preset);
+        if (index < 0) return;
+        CloudPreset selected = config.selectedCloudPreset();
+        config.cloudPresets.remove(index);
+        presetsToBeDeleted.removeIf(candidate -> candidate == preset);
+        if (config.cloudPresets.isEmpty()) {
+            config.selectedPreset = 0;
+            updateSelectedPresetDropdown();
+            syncPresetOptions();
+        } else if (selected == preset) {
+            selectPreset(config.cloudPresets.get(Math.min(index, config.cloudPresets.size() - 1)));
+        } else {
+            selectPreset(selected);
+        }
+        refreshConditionalPresets();
     }
 
     private void selectPreset(CloudPreset preset) {

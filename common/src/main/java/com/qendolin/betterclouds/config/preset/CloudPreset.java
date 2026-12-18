@@ -219,6 +219,6 @@ public class CloudPreset extends AbstractPresetConfig {
         // formula: time-blind ease equation
         // x' = x + (1 - k^(1/n)) * (x_f - x)
         // n = number of steps, k = tunable constant determining animation speed
-        return current + (1 - Math.pow(0.001, 1. / transitionSteps)) * delta;
+        return current + (1 - Math.pow(0.01, 1. / transitionSteps)) * delta;
     }
 }
