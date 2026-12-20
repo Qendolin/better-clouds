@@ -3,8 +3,6 @@ package com.qendolin.betterclouds.config.preset;
 import com.google.gson.InstanceCreator;
 import com.qendolin.betterclouds.BetterCloudsStatic;
 import com.qendolin.betterclouds.config.Config;
-import com.qendolin.betterclouds.config.condition.AlwaysCondition;
-import com.qendolin.betterclouds.config.condition.PresetCondition;
 import com.qendolin.betterclouds.generator.Sampler;
 import dev.isxander.yacl3.config.v2.api.SerialEntry;
 import lombok.*;
@@ -31,9 +29,6 @@ public class CloudPreset extends AbstractPresetConfig {
      */
     public static final Pattern BAD_STRING_PATTERN = Pattern.compile("(\".*\")");
     public static Exception lastException = null;
-
-    @Builder.Default
-    public PresetCondition applyCondition = new AlwaysCondition();
 
     @Builder.Default
     public SereneSeasonsConfig sereneSeasonsConfig = new SereneSeasonsConfig();
@@ -150,7 +145,6 @@ public class CloudPreset extends AbstractPresetConfig {
         copy.description = description;
         copy.editable = editable;
         copy.sereneSeasonsConfig = new SereneSeasonsConfig(sereneSeasonsConfig);
-        copy.applyCondition = applyCondition == null ? new AlwaysCondition() : applyCondition.copy();
         copy.enabledDimensions = new ArrayList<>(enabledDimensions);
         copy.octaves = octaves.stream().map(ArrayList::new).collect(Collectors.toList());
         return copy;

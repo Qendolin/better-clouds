@@ -58,14 +58,16 @@ public class WeatherCondition implements PresetCondition {
                 .binding(
                         WeatherType.CLEAR,
                         () -> {
-                            PresetCondition condition = config.selectedCloudPreset().applyCondition;
+                            PresetCondition condition = config.selectedCondition();
                             return condition instanceof WeatherCondition weather ? weather.weatherType : WeatherType.CLEAR;
                         },
                         weatherType -> {
                             if (!config.selectedCloudPreset().editable) return;
-                            PresetCondition condition = config.selectedCloudPreset().applyCondition;
+                            PresetCondition condition = config.selectedCondition();
                             if (condition instanceof WeatherCondition weather) {
                                 weather.weatherType = weatherType;
+                            } else {
+                                config.setSelectedCondition(new WeatherCondition(weatherType));
                             }
                         })
                 .customController(option -> new EnumController<>(option, WeatherType.class))

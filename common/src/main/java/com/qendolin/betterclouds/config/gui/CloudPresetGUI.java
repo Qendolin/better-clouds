@@ -2,10 +2,12 @@ package com.qendolin.betterclouds.config.gui;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.qendolin.betterclouds.config.Config;
+import com.qendolin.betterclouds.config.condition.AlwaysCondition;
 import com.qendolin.betterclouds.config.condition.PresetCondition;
 import com.qendolin.betterclouds.config.condition.PresetConditions;
 import com.qendolin.betterclouds.config.condition.WeatherCondition;
 import com.qendolin.betterclouds.config.preset.CloudPreset;
+import com.qendolin.betterclouds.config.preset.ConditionalPreset;
 import com.qendolin.betterclouds.gui.CustomButtonOption;
 import com.qendolin.betterclouds.gui.SelectDropdownController;
 import com.qendolin.betterclouds.mixin.duck.ListOptionDuck;
@@ -44,7 +46,7 @@ public class CloudPresetGUI {
     public final Option<Integer> conditionType;
     public final List<Option<?>> conditionDataOptions = new ArrayList<>();
     public final List<Option<?>> conditionOptions = new ArrayList<>();
-    public final ListOption<CloudPreset> conditionalPresets;
+    public final ListOption<ConditionalPreset> conditionalPresets;
 
     private final Config config;
     private final List<CloudPreset> presetsToBeDeleted = new ArrayList<>();
@@ -69,7 +71,7 @@ public class CloudPresetGUI {
 
         this.selectedPreset = createOption(int.class, "cloudPreset")
                 .binding(defaults.selectedPreset, () -> config.selectedPreset, val -> config.selectedPreset = val)
-                .customController(opt -> new SelectDropdownController<>(opt, config.cloudPresets, (_, preset) -> {
+                .customController(opt -> new SelectDropdownController<>(opt, config.savedPresets, (_, preset) -> {
                     boolean deleted = containsPreset(presetsToBeDeleted, preset);
                     if (preset.title.isBlank()) {
                         return Component.translatable(LANG_KEY_PREFIX + ".entry.cloudPreset.untitled")
@@ -105,10 +107,10 @@ public class CloudPresetGUI {
 
         this.removePresetButton = CustomButtonOption.createBuilder()
                 .name(() -> containsPreset(presetsToBeDeleted, config.selectedCloudPreset()) ? removeButtonRestoreText : removeButtonRemoveText)
-                .available(config.cloudPresets.size() > 1)
+                .available(config.savedPresets.size() > 1)
                 .action((_, option) -> {
                     CloudPreset current = config.selectedCloudPreset();
-                    if (config.cloudPresets.size() <= 1 || !current.editable || isDefaultPreset(current)) {
+                    if (config.savedPresets.size() <= 1 || !current.editable || isDefaultPreset(current)) {
                         option.setAvailable(false);
                         return;
                     }
@@ -125,26 +127,31 @@ public class CloudPresetGUI {
                 .name(() -> Component.translatable(LANG_KEY_PREFIX + ".entry.cloudPreset.copy"))
                 .action((_, _) -> {
                     CloudPreset source = config.selectedCloudPreset();
-                    CloudPreset preset = source.copy();
-                    preset.title = Component.translatable(LANG_KEY_PREFIX + ".entry.cloudPreset.copyOf", source.title).getString();
-                    preset.markAsCopy();
-                    config.cloudPresets.addFirst(preset);
+                    ConditionalPreset sourceConditional = config.conditionalPresetFor(source);
+                    CloudPreset preset = copySavedPreset(source);
+                    config.savedPresets.addFirst(preset);
+                    if (sourceConditional != null) {
+                        PresetCondition condition = sourceConditional.condition == null
+                                ? new AlwaysCondition()
+                                : sourceConditional.condition.copy();
+                        config.conditionalPresets.add(new ConditionalPreset(preset.key, condition));
+                    }
                     selectPreset(preset);
                     refreshConditionalPresets();
                 })
                 .build();
 
         this.conditionType = createOption(int.class, "conditionType")
-                .binding(PresetConditions.indexOf(defaults.preset().applyCondition),
-                        () -> PresetConditions.indexOf(config.selectedCloudPreset().applyCondition),
+                .binding(PresetConditions.indexOf(defaults.selectedCondition()),
+                        () -> PresetConditions.indexOf(config.selectedCondition()),
                         index -> {
                             CloudPreset current = config.selectedCloudPreset();
                             if (!current.editable) return;
                             List<String> typeIds = PresetConditions.typeIds();
                             if (index < 0 || index >= typeIds.size()) return;
                             String typeId = typeIds.get(index);
-                            if (!typeId.equals(PresetConditions.typeId(current.applyCondition))) {
-                                current.applyCondition = PresetConditions.create(typeId);
+                            if (!typeId.equals(PresetConditions.typeId(config.selectedCondition()))) {
+                                config.setSelectedCondition(PresetConditions.create(typeId));
                             }
                         })
                 .customController(opt -> new SelectDropdownController<>(opt, PresetConditions.typeIds(),
@@ -166,13 +173,13 @@ public class CloudPresetGUI {
             conditionOptions.add(dataOption);
         }
 
-        this.conditionalPresets = ListOption.<CloudPreset>createBuilder()
+        this.conditionalPresets = ListOption.<ConditionalPreset>createBuilder()
                 .name(groupLabel("conditionalPresets"))
                 .description(OptionDescription.of(groupDescription("conditionalPresets")))
                 .state(StateManager.createInstant(
-                        config.cloudPresets,
-                        () -> config.cloudPresets,
-                        p -> config.cloudPresets = p
+                        config.conditionalPresets,
+                        () -> config.conditionalPresets,
+                        p -> config.conditionalPresets = new ArrayList<>(p)
                 ))
                 .initial(this::createConditionalPreset)
                 .listener((option, _) -> option.applyValue())
@@ -221,8 +228,8 @@ public class CloudPresetGUI {
     }
 
     private int indexOfPreset(CloudPreset preset) {
-        for (int i = 0; i < config.cloudPresets.size(); i++) {
-            if (config.cloudPresets.get(i) == preset) {
+        for (int i = 0; i < config.savedPresets.size(); i++) {
+            if (config.savedPresets.get(i) == preset) {
                 return i;
             }
         }
@@ -236,13 +243,20 @@ public class CloudPresetGUI {
         return false;
     }
 
-    private CloudPreset createConditionalPreset() {
-        CloudPreset source = config.selectedCloudPreset();
+    private CloudPreset copySavedPreset(CloudPreset source) {
         CloudPreset preset = source.copy();
         preset.title = Component.translatable(LANG_KEY_PREFIX + ".entry.cloudPreset.copyOf", source.title).getString();
         preset.markAsCopy();
-        selectPreset(preset);
+        preset.key = preset.title;
         return preset;
+    }
+
+    private ConditionalPreset createConditionalPreset() {
+        CloudPreset source = config.selectedCloudPreset();
+        CloudPreset preset = copySavedPreset(source);
+        config.savedPresets.addFirst(preset);
+        selectPreset(preset);
+        return new ConditionalPreset(preset.key, new WeatherCondition(WeatherCondition.WeatherType.CLEAR));
     }
 
     private void selectPreset(CloudPreset preset) {
@@ -256,8 +270,8 @@ public class CloudPresetGUI {
 
     public boolean isSelectedPreset(CloudPreset preset) {
         return config.selectedPreset >= 0
-                && config.selectedPreset < config.cloudPresets.size()
-                && config.cloudPresets.get(config.selectedPreset) == preset;
+                && config.selectedPreset < config.savedPresets.size()
+                && config.savedPresets.get(config.selectedPreset) == preset;
     }
 
     public boolean isPendingDeletion(CloudPreset preset) {
@@ -273,7 +287,7 @@ public class CloudPresetGUI {
 
     private void refreshConditionalPresets() {
         if (conditionalPresets == null) return;
-        conditionalPresets.requestSet(config.cloudPresets);
+        conditionalPresets.requestSet(config.conditionalPresets);
     }
 
     private void setPresetDescription() {
@@ -319,7 +333,7 @@ public class CloudPresetGUI {
             ((OptionDuck) conditionType).betterclouds$appendToDescription(
                     OptionDescription.of(!editable ? controlledMessage : Component.literal("")));
         }
-        String currentTypeId = PresetConditions.typeId(current.applyCondition);
+        String currentTypeId = PresetConditions.typeId(config.selectedCondition());
         for (Map.Entry<Option<?>, String> entry : conditionDataTypeIds.entrySet()) {
             Option<?> option = entry.getKey();
             boolean selected = entry.getValue().equals(currentTypeId);
@@ -336,7 +350,7 @@ public class CloudPresetGUI {
         }
 
         if (removePresetButton != null) {
-            removePresetButton.setAvailable(editable && !isDefaultPreset(current) && config.cloudPresets.size() > 1);
+            removePresetButton.setAvailable(editable && !isDefaultPreset(current) && config.savedPresets.size() > 1);
         }
     }
 
@@ -345,12 +359,17 @@ public class CloudPresetGUI {
             return;
         }
 
-        CloudPreset currentPreset = config.cloudPresets.isEmpty() ? null : config.selectedCloudPreset();
-        config.cloudPresets.removeIf(preset -> containsPreset(presetsToBeDeleted, preset));
+        Set<String> deletedKeys = new java.util.HashSet<>();
+        for (CloudPreset preset : presetsToBeDeleted) {
+            if (preset.key != null) deletedKeys.add(preset.key);
+        }
+        CloudPreset currentPreset = config.savedPresets.isEmpty() ? null : config.selectedCloudPreset();
+        config.savedPresets.removeIf(preset -> containsPreset(presetsToBeDeleted, preset));
+        config.conditionalPresets.removeIf(conditional -> conditional.presetKey != null && deletedKeys.contains(conditional.presetKey));
         presetsToBeDeleted.clear();
-        if (currentPreset != null && !config.cloudPresets.isEmpty()) {
+        if (currentPreset != null && !config.savedPresets.isEmpty()) {
             int index = indexOfPreset(currentPreset);
-            config.selectedPreset = Math.clamp(Math.max(index, 0), 0, config.cloudPresets.size() - 1);
+            config.selectedPreset = Math.clamp(Math.max(index, 0), 0, config.savedPresets.size() - 1);
         } else {
             config.selectedPreset = 0;
         }
@@ -365,47 +384,56 @@ public class CloudPresetGUI {
         return Component.translatable(LANG_KEY_PREFIX + ".entry.conditionType.option.always");
     }
 
-    public static class ConditionalPresetRowController implements Controller<CloudPreset> {
+    public static class ConditionalPresetRowController implements Controller<ConditionalPreset> {
         private final CloudPresetGUI gui;
-        private final ListOptionEntry<CloudPreset> entry;
-        private final CloudPreset preset;
+        private final ListOptionEntry<ConditionalPreset> entry;
+        private final ConditionalPreset conditional;
 
-        public ConditionalPresetRowController(CloudPresetGUI gui, ListOptionEntry<CloudPreset> entry) {
+        public ConditionalPresetRowController(CloudPresetGUI gui, ListOptionEntry<ConditionalPreset> entry) {
             this.gui = gui;
             this.entry = entry;
-            this.preset = entry.pendingValue();
+            this.conditional = entry.pendingValue();
+        }
+
+        public ConditionalPreset conditional() {
+            return conditional;
         }
 
         public CloudPreset preset() {
-            return preset;
+            return gui.config.findSavedPreset(conditional.presetKey);
         }
 
         public void select() {
-            gui.selectPreset(preset);
+            CloudPreset preset = preset();
+            if (preset != null) gui.selectPreset(preset);
         }
 
         @Override
-        public Option<CloudPreset> option() {
+        public Option<ConditionalPreset> option() {
             return entry;
         }
 
         @Override
         public Component formatValue() {
+            CloudPreset preset = preset();
             Component text;
-            if (preset.title == null || preset.title.isBlank()) {
+            if (preset == null) {
+                text = Component.literal(conditional.presetKey == null ? "" : conditional.presetKey)
+                        .withStyle(style -> style.withColor(ChatFormatting.GRAY).withItalic(true));
+            } else if (preset.title == null || preset.title.isBlank()) {
                 text = Component.translatable(LANG_KEY_PREFIX + ".entry.cloudPreset.untitled")
                         .withStyle(style -> style.withColor(ChatFormatting.GRAY).withItalic(true));
             } else {
                 text = Component.literal(preset.title);
             }
-            if (gui.isPendingDeletion(preset)) {
+            if (preset != null && gui.isPendingDeletion(preset)) {
                 text = text.copy().withStyle(style -> style.withStrikethrough(true));
             }
             return text;
         }
 
         public Component formatCondition() {
-            return conditionSummary(preset.applyCondition);
+            return conditionSummary(conditional.condition);
         }
 
         @Override
@@ -426,7 +454,8 @@ public class CloudPresetGUI {
             hovered = isMouseOver(mouseX, mouseY);
             Dimension<Integer> dim = getDimension();
             boolean available = isAvailable();
-            boolean selected = control.gui.isSelectedPreset(control.preset);
+            CloudPreset preset = control.preset();
+            boolean selected = preset != null && control.gui.isSelectedPreset(preset);
             if (selected) drawRainbowGradient(context, dim.x(), dim.y(), dim.xLimit(), dim.yLimit());
             else drawButtonRect(context, dim.x(), dim.y(), dim.xLimit(), dim.yLimit(), hovered || focused, available);
 

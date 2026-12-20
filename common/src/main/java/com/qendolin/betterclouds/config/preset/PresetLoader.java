@@ -4,6 +4,7 @@ import com.google.common.reflect.TypeToken;
 import com.google.gson.*;
 import com.qendolin.betterclouds.BetterCloudsStatic;
 import com.qendolin.betterclouds.config.ConfigManager;
+import com.qendolin.betterclouds.config.condition.AlwaysCondition;
 import com.qendolin.betterclouds.config.condition.PresetCondition;
 import com.qendolin.betterclouds.config.condition.PresetConditions;
 import com.qendolin.betterclouds.config.preset.old.NoisePresetConfig;
@@ -52,6 +53,10 @@ public class PresetLoader<T extends AbstractPresetConfig> implements PreparableR
             .create();
     private final Type gsonType;
     private Map<String, T> presets = null;
+    private Map<String, PresetCondition> presetConditions = null;
+
+    private record LoadedPresets<T>(Map<String, T> presets, Map<String, PresetCondition> conditions) {
+    }
 
     public PresetLoader(String id, String resourceId, Type gsonType) {
         this.id = Identifier.fromNamespaceAndPath(BetterCloudsStatic.MODID, id);
@@ -64,19 +69,46 @@ public class PresetLoader<T extends AbstractPresetConfig> implements PreparableR
         return Map.copyOf(presets);
     }
 
+    public Map<String, PresetCondition> defaultConditions() {
+        if (presetConditions == null) return Map.of();
+        return Map.copyOf(presetConditions);
+    }
+
     @Override
     public @NonNull CompletableFuture<Void> reload(SharedState store, @NonNull Executor loadExecutor, PreparationBarrier helper, @NonNull Executor applyExecutor) {
         ResourceManager manager = store.resourceManager();
-        return load(manager, loadExecutor).thenCompose(helper::wait).thenCompose(this::apply);
+        return loadWithConditions(manager, loadExecutor).thenCompose(helper::wait).thenCompose(this::apply);
     }
 
     public CompletableFuture<Map<String, T>> load(ResourceManager manager, Executor executor) {
+        return loadWithConditions(manager, executor).thenApply(LoadedPresets::presets);
+    }
+
+    private CompletableFuture<LoadedPresets<T>> loadWithConditions(ResourceManager manager, Executor executor) {
         return CompletableFuture.supplyAsync(() -> {
             Map<String, T> mergedPresets = new HashMap<>();
+            Map<String, PresetCondition> mergedConditions = new HashMap<>();
             for (Resource resource : manager.getResourceStack(resourceId)) {
                 try (BufferedReader reader = resource.openAsReader()) {
-                    Map<String, T> presets = GSON.fromJson(reader, gsonType);
+                    JsonElement root = JsonParser.parseReader(reader);
+                    Map<String, T> presets = GSON.fromJson(root, gsonType);
                     if (presets == null) continue;
+
+                    if (this == CLOUD) {
+                        JsonObject rootObject = root != null && root.isJsonObject() ? root.getAsJsonObject() : null;
+                        for (String key : presets.keySet()) {
+                            PresetCondition condition = new AlwaysCondition();
+                            JsonElement presetElement = rootObject != null ? rootObject.get(key) : null;
+                            if (presetElement != null && presetElement.isJsonObject()) {
+                                JsonElement conditionElement = presetElement.getAsJsonObject().get("apply_condition");
+                                if (conditionElement != null && !conditionElement.isJsonNull()) {
+                                    condition = GSON.fromJson(conditionElement, PresetCondition.class);
+                                }
+                            }
+                            mergedConditions.put(key, condition);
+                        }
+                    }
+
                     mergedPresets.putAll(presets);
                 } catch (Exception exception) {
                     try (PackResources source = resource.source()) {
@@ -93,6 +125,7 @@ public class PresetLoader<T extends AbstractPresetConfig> implements PreparableR
             }
 
             mergedPresets.values().removeAll(Collections.singleton(null));
+            mergedConditions.keySet().removeIf(key -> !mergedPresets.containsKey(key));
 
             for (Map.Entry<String, T> entry : mergedPresets.entrySet()) {
                 entry.getValue().editable = false;
@@ -107,12 +140,17 @@ public class PresetLoader<T extends AbstractPresetConfig> implements PreparableR
                 BetterCloudsStatic.getLogger().warn("No default preset loaded?");
             }
 
-            return mergedPresets;
+            return new LoadedPresets<>(mergedPresets, mergedConditions);
         }, executor);
     }
 
     public CompletableFuture<Void> apply(Map<String, T> data) {
-        presets = data;
+        return apply(new LoadedPresets<>(data, Map.of()));
+    }
+
+    private CompletableFuture<Void> apply(LoadedPresets<T> data) {
+        presets = data.presets();
+        presetConditions = data.conditions();
         if (ConfigManager.isInitialized()) {
             ConfigManager.instance().loadDefaultPresets();
         }
