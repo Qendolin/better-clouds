@@ -11,8 +11,4 @@ public interface ListOptionDuck {
     void betterclouds$setForceExpanded(boolean forceExpanded);
 
     boolean betterclouds$forceExpanded();
-
-    void betterclouds$setRemoveHandler(Predicate<ListOptionEntry<?>> canRemove, Consumer<ListOptionEntry<?>> onRemove);
-
-    boolean betterclouds$canRemove(ListOptionEntry<?> entry);
 }

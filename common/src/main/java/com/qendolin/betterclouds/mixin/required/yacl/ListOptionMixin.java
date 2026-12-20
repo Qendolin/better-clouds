@@ -19,10 +19,6 @@ public class ListOptionMixin implements ListOptionDuck {
     private boolean collapsed;
     @Unique
     private boolean betterclouds$forceExpanded;
-    @Unique
-    private Predicate<ListOptionEntry<?>> betterclouds$removePredicate;
-    @Unique
-    private Consumer<ListOptionEntry<?>> betterclouds$removeHandler;
 
     @Override
     public void betterclouds$setCollapsed(boolean collapsed) {
@@ -37,25 +33,5 @@ public class ListOptionMixin implements ListOptionDuck {
     @Override
     public boolean betterclouds$forceExpanded() {
         return betterclouds$forceExpanded;
-    }
-
-    @Override
-    public void betterclouds$setRemoveHandler(Predicate<ListOptionEntry<?>> canRemove, Consumer<ListOptionEntry<?>> onRemove) {
-        this.betterclouds$removePredicate = canRemove;
-        this.betterclouds$removeHandler = onRemove;
-    }
-
-    @Override
-    public boolean betterclouds$canRemove(ListOptionEntry<?> entry) {
-        return betterclouds$removePredicate == null || betterclouds$removePredicate.test(entry);
-    }
-
-    @Inject(method = "removeEntry", at = @At("HEAD"), cancellable = true, remap = false)
-    private void betterclouds$handleRemoveEntry(ListOptionEntry<?> entry, CallbackInfo ci) {
-        if (betterclouds$removeHandler == null) return;
-        if (betterclouds$canRemove(entry)) {
-            betterclouds$removeHandler.accept(entry);
-        }
-        ci.cancel();
     }
 }

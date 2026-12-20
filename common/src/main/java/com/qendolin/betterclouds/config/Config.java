@@ -4,7 +4,6 @@ import com.google.gson.*;
 import com.qendolin.betterclouds.BetterCloudsStatic;
 import com.qendolin.betterclouds.compat.BigGlobeCompat;
 import com.qendolin.betterclouds.compat.MiddleEarthCompat;
-import com.qendolin.betterclouds.config.condition.AlwaysCondition;
 import com.qendolin.betterclouds.config.preset.AbstractPresetConfig;
 import com.qendolin.betterclouds.config.preset.CloudPreset;
 import com.qendolin.betterclouds.config.preset.PresetLoader;
@@ -22,7 +21,6 @@ import org.jetbrains.annotations.NotNull;
 
 import java.lang.reflect.Type;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -60,7 +58,6 @@ public class Config {
         }
 
         loadDefaultPreset(PresetLoader.CLOUD, cloudPresets);
-        sortCloudPresets(false);
         selectedPreset = Math.clamp(selectedPreset, 0, cloudPresets.size() - 1);
     }
 
@@ -73,26 +70,6 @@ public class Config {
         presets.addAll(defaults.values());
         HashSet<String> seen = new HashSet<>();
         presets.removeIf(preset -> preset.key != null && !seen.add(preset.key));
-    }
-
-    public void sortCloudPresets() {
-        sortCloudPresets(true);
-    }
-
-    public void sortCloudPresets(boolean updateSelectedIndex) {
-        if (cloudPresets.isEmpty()) {
-            if (updateSelectedIndex) selectedPreset = 0;
-            return;
-        }
-        CloudPreset selected = cloudPresets.get(Math.clamp(selectedPreset, 0, cloudPresets.size() - 1));
-        Comparator<CloudPreset> comparator = Comparator
-                .<CloudPreset, Boolean>comparing(preset -> !preset.editable)
-                .thenComparing(preset -> !DEFAULT_PRESET_KEY.equals(preset.key))
-                .thenComparing(preset -> preset.title == null ? "" : preset.title);
-        cloudPresets.sort(comparator);
-        if (updateSelectedIndex) {
-            selectedPreset = Math.max(cloudPresets.indexOf(selected), 0);
-        }
     }
 
     @NotNull

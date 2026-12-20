@@ -2,7 +2,6 @@ package com.qendolin.betterclouds.config.gui;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.qendolin.betterclouds.config.Config;
-import com.qendolin.betterclouds.config.condition.AlwaysCondition;
 import com.qendolin.betterclouds.config.condition.PresetCondition;
 import com.qendolin.betterclouds.config.condition.PresetConditions;
 import com.qendolin.betterclouds.config.condition.WeatherCondition;
@@ -57,7 +56,6 @@ public class CloudPresetGUI {
 
     public CloudPresetGUI(Config defaults, Config config) {
         this.config = config;
-        config.sortCloudPresets();
 
         this.description = createOption(String.class, "presetDescription", false)
                 .binding("", () -> config.selectedCloudPreset().description, val -> {
@@ -172,12 +170,12 @@ public class CloudPresetGUI {
                 .name(groupLabel("conditionalPresets"))
                 .description(OptionDescription.of(groupDescription("conditionalPresets")))
                 .state(StateManager.createInstant(
-                        getConditionalPresets(),
-                        this::getConditionalPresets,
-                        _ -> {
-                        }
+                        config.cloudPresets,
+                        () -> config.cloudPresets,
+                        p -> config.cloudPresets = p
                 ))
                 .initial(this::createConditionalPreset)
+                .listener((option, _) -> option.applyValue())
                 .customController(entry -> new ConditionalPresetRowController(this, entry))
                 .collapsed(false)
                 .insertEntriesAtEnd(false)
@@ -186,17 +184,6 @@ public class CloudPresetGUI {
                 .build();
         ListOptionDuck conditionalPresetsDuck = (ListOptionDuck) conditionalPresets;
         conditionalPresetsDuck.betterclouds$setForceExpanded(true);
-        conditionalPresetsDuck.betterclouds$setRemoveHandler(
-                entry -> entry.pendingValue() instanceof CloudPreset preset
-                        && preset.editable
-                        && !isDefaultPreset(preset),
-                entry -> {
-                    if (entry.pendingValue() instanceof CloudPreset preset) {
-                        removePreset(preset);
-                    }
-                }
-        );
-
         updateNonResponsiveOptions();
     }
 
@@ -249,43 +236,13 @@ public class CloudPresetGUI {
         return false;
     }
 
-    private List<CloudPreset> getConditionalPresets() {
-        List<CloudPreset> conditional = new ArrayList<>();
-        for (CloudPreset preset : config.cloudPresets) {
-            if (preset.applyCondition == null || preset.applyCondition instanceof AlwaysCondition) continue;
-            conditional.add(preset);
-        }
-        return conditional;
-    }
-
     private CloudPreset createConditionalPreset() {
         CloudPreset source = config.selectedCloudPreset();
         CloudPreset preset = source.copy();
         preset.title = Component.translatable(LANG_KEY_PREFIX + ".entry.cloudPreset.copyOf", source.title).getString();
         preset.markAsCopy();
-        if (preset.applyCondition instanceof AlwaysCondition) {
-            preset.applyCondition = new WeatherCondition(WeatherCondition.WeatherType.CLEAR);
-        }
         selectPreset(preset);
         return preset;
-    }
-
-    private void removePreset(CloudPreset preset) {
-        int index = indexOfPreset(preset);
-        if (index < 0) return;
-        CloudPreset selected = config.selectedCloudPreset();
-        config.cloudPresets.remove(index);
-        presetsToBeDeleted.removeIf(candidate -> candidate == preset);
-        if (config.cloudPresets.isEmpty()) {
-            config.selectedPreset = 0;
-            updateSelectedPresetDropdown();
-            syncPresetOptions();
-        } else if (selected == preset) {
-            selectPreset(config.cloudPresets.get(Math.min(index, config.cloudPresets.size() - 1)));
-        } else {
-            selectPreset(selected);
-        }
-        refreshConditionalPresets();
     }
 
     private void selectPreset(CloudPreset preset) {
@@ -316,7 +273,7 @@ public class CloudPresetGUI {
 
     private void refreshConditionalPresets() {
         if (conditionalPresets == null) return;
-        conditionalPresets.requestSet(getConditionalPresets());
+        conditionalPresets.requestSet(config.cloudPresets);
     }
 
     private void setPresetDescription() {
@@ -470,7 +427,8 @@ public class CloudPresetGUI {
             Dimension<Integer> dim = getDimension();
             boolean available = isAvailable();
             boolean selected = control.gui.isSelectedPreset(control.preset);
-            drawButtonRect(context, dim.x(), dim.y(), dim.xLimit(), dim.yLimit(), hovered || selected || focused, available);
+            if (selected) drawRainbowGradient(context, dim.x(), dim.y(), dim.xLimit(), dim.yLimit());
+            else drawButtonRect(context, dim.x(), dim.y(), dim.xLimit(), dim.yLimit(), hovered || focused, available);
 
             Component title = control.formatValue();
             Component condition = control.formatCondition();

@@ -64,7 +64,6 @@ public class ConfigGUI {
             return builder
                     .save(() -> {
                         commonGUI.cloudPresetGUI.onSave();
-                        config.sortCloudPresets();
                         ConfigManager.handler().save();
                     })
                     .screenInit(screen -> commonGUI.cloudPresetGUI.setConditionVisibilityListener(
