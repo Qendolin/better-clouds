@@ -15,7 +15,7 @@ import java.util.List;
 public class Sampler {
     /**
      * -1, 0, 1, 2     - Default with frequent clumps of clouds<br>
-     * -3, -1, 0, 1, 2 - Pretty big, sparse fields of clouds and fields of clear sky, maybe too big for 32 Chunks of render distance<br>
+     * -2, -1, 0, 1, 2 - Pretty big, sparse fields of clouds and fields of clear sky, maybe too big for 32 Chunks of render distance<br>
      * -2, 0, 1, 2     - Medium heaps of clouds with fields of clear sky, no problem for 32 Chunks<br>
      * 0, 1, 2         - Many spots of small clouds with some medium holes of clear sky<br>
      *
@@ -24,7 +24,7 @@ public class Sampler {
     @SuppressWarnings("unchecked")
     public static final List<Integer>[] OCTAVE_OPTIONS = new List[] {
             List.of(-1, 0, 1, 2),
-            List.of(-3, -1, 0, 1, 2),
+            List.of(-2, -1, 0, 1, 2),
             List.of(-2, 0, 1, 2),
             List.of(0, 1, 2)
     };
@@ -62,7 +62,7 @@ public class Sampler {
         ConfigOld options = new ConfigOld();
         options.noisePreset().octaves = Arrays.asList(
                 Arrays.asList(-1, 0, 1, 2),
-                Arrays.asList(-3, -1, 0, 1, 2),
+                Arrays.asList(-2, -1, 0, 1, 2),
                 Arrays.asList(-2, 0, 1, 2),
                 Arrays.asList(0, 1, 2)
         );

@@ -9,12 +9,12 @@
       "weather_type": "RAIN"
     },
     "cloudiness": 0.75,
-    "top_color_red": 0.75,
-    "top_color_green": 0.75,
-    "top_color_blue": 0.75,
-    "bottom_color_red": 0.75,
-    "bottom_color_green": 0.75,
-    "bottom_color_blue": 0.75
+    "top_color_red": 0.6,
+    "top_color_green": 0.6,
+    "top_color_blue": 0.6,
+    "bottom_color_red": 0.6,
+    "bottom_color_green": 0.6,
+    "bottom_color_blue": 0.6
   },
   "thunder": {
     "title": "Thunder",
@@ -23,11 +23,11 @@
       "weather_type": "THUNDER"
     },
     "cloudiness": 0.9,
-    "top_color_red": 0.6,
-    "top_color_green": 0.6,
-    "top_color_blue": 0.6,
-    "bottom_color_red": 0.6,
-    "bottom_color_green": 0.6,
-    "bottom_color_blue": 0.6
+    "top_color_red": 0.25,
+    "top_color_green": 0.25,
+    "top_color_blue": 0.25,
+    "bottom_color_red": 0.25,
+    "bottom_color_green": 0.25,
+    "bottom_color_blue": 0.25
   }
 }

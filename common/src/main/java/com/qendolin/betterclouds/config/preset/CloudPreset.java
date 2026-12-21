@@ -111,7 +111,7 @@ public class CloudPreset extends AbstractPresetConfig {
     @Builder.Default
     public float dayBrightness = 1f;
     @Builder.Default
-    public float nightBrightness = 1f;
+    public float nightBrightness = 0.8f;
     @Builder.Default
     public float saturation = 1f;
     @Builder.Default
