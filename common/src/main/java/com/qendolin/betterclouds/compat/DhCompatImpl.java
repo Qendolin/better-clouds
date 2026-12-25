@@ -6,11 +6,13 @@ import com.qendolin.betterclouds.rendering.TextureWrapper;
 import com.seibel.distanthorizons.api.DhApi;
 import com.seibel.distanthorizons.api.enums.config.EDhApiDepthRange;
 import com.seibel.distanthorizons.api.enums.rendering.EDhApiRenderPass;
+import com.seibel.distanthorizons.api.interfaces.render.IDhApiBlazeTextureWrapper;
 import com.seibel.distanthorizons.api.methods.events.DhApiEventRegister;
 import com.seibel.distanthorizons.api.methods.events.abstractEvents.*;
 import com.seibel.distanthorizons.api.methods.events.sharedParameterObjects.*;
 import com.seibel.distanthorizons.api.objects.DhApiResult;
 import com.seibel.distanthorizons.common.render.blaze.BlazeDhMetaRenderer;
+import com.seibel.distanthorizons.common.render.blaze.wrappers.texture.BlazeTextureWrapper;
 import org.joml.Matrix4f;
 
 import java.util.Optional;
@@ -98,8 +100,8 @@ public class DhCompatImpl extends DhCompat {
         if (DhApi.Delayed.renderProxy.isNativeRenderer()) {
             return null;
         }
-        var wrap = BlazeDhMetaRenderer.INSTANCE.dhDepthTextureWrapper;
-        if (wrap == null) return null;
+        DhApiResult<IDhApiBlazeTextureWrapper> wrapResult = DhApi.Delayed.renderProxy.getDhDepthTextureBlazeWrapper();
+        if (!wrapResult.success || !(wrapResult.payload instanceof BlazeTextureWrapper wrap)) return null;
 
         return TextureWrapper.from(
                 "LodDepthTexture", wrap.getName().hashCode(),
