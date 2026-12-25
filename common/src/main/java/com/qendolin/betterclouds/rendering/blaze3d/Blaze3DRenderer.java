@@ -375,11 +375,11 @@ public class Blaze3DRenderer extends CloudRenderer {
     public void buildRenderPipeline() {
         CLOUD_DEPTH_PIPELINE = buildCloudPipeline("cloud_depth")
                 .withFragmentShader(Identifier.fromNamespaceAndPath(BetterCloudsStatic.MODID, "blaze3d/cloud_depth"))
-                .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, PipelineParams.get().depthTest()))
+                .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, true))
                 .withColorTargetState(new ColorTargetState(Optional.of(BlendFunction.MAX), ColorTargetState.WRITE_NONE))
                 .build();
         CLOUD_COLOR_PIPELINE = buildCloudPipeline("cloud_color")
-                .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false, 0f, 1f))
+                .withDepthStencilState(new DepthStencilState(PipelineParams.get().depthTest() ? CompareOp.GREATER_THAN_OR_EQUAL : CompareOp.ALWAYS_PASS, false, 0f, 1f))
                 .withColorTargetState(new ColorTargetState(Optional.of(BlendFunction.TRANSLUCENT), ColorTargetState.WRITE_ALL))
                 .build();
 
