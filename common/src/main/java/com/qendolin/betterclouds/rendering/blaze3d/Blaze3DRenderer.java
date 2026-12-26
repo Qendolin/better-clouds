@@ -16,7 +16,6 @@ import com.mojang.renderpearl.api.textures.GpuTextureView;
 import com.qendolin.betterclouds.BetterCloudsStatic;
 import com.qendolin.betterclouds.compat.DhCompat;
 import com.qendolin.betterclouds.compat.IrisCompat;
-import com.qendolin.betterclouds.config.ConfigOld;
 import com.qendolin.betterclouds.config.ConfigManager;
 import com.qendolin.betterclouds.config.preset.CloudPreset;
 import com.qendolin.betterclouds.generator.ChunkedGenerator;
@@ -117,8 +116,8 @@ public class Blaze3DRenderer extends CloudRenderer {
     private final ReadOnlyBuffer modelVertexBuffer = new ReadOnlyBuffer("cloudModelVertices");
     // don't forget to close your buffers!
     private final ReadOnlyBuffer modelIndexBuffer = new ReadOnlyBuffer("cloudModelIndices");
-    // cloud position xyz, capacity can change, so must recreate every time cloud positions change
-    private final ReadOnlyBuffer worldCloudPosBuffer = new ReadOnlyBuffer("cloudPositions");
+    // cloud position xyz, capacity is max possible
+    private final AutoResizableBuffer worldCloudPosBuffer = new AutoResizableBuffer("cloudPositions", GpuBuffer.USAGE_VERTEX);
     // uniforms
     private final WritableBuffer uCloudVertexData = new WritableBuffer("uCloudVertexData", Float.BYTES * 16, GpuBuffer.USAGE_UNIFORM);
     private final WritableBuffer uCloudFragData = new WritableBuffer("uCloudFragData", Float.BYTES * 17, GpuBuffer.USAGE_UNIFORM);
@@ -451,16 +450,17 @@ public class Blaze3DRenderer extends CloudRenderer {
     public void uploadPointsToBuffer() {
         if (generator.points().isEmpty()) return;
 
-        worldCloudPosBuffer.recreate(
-                generator.points().size() * 3 * Float.BYTES,
-                GpuBuffer.USAGE_VERTEX,
+        CloudPreset preset = ConfigManager.preset();
+        int chunkPointCount = (int) (generator.getMaxChunkCount() * preset.chunkSize * preset.chunkSize * (1 + preset.bottomSparsity));
+        worldCloudPosBuffer.write(
                 b -> {
                     for (ChunkedGenerator.Point p : generator.points()) {
                         b.putFloat(p.x());
                         b.putFloat(p.y());
                         b.putFloat(p.z());
                     }
-                }
+                },
+                Math.max(generator.points().size(), chunkPointCount) * 3 * Float.BYTES
         );
     }
 

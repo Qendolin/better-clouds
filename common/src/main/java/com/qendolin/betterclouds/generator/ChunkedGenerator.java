@@ -39,13 +39,7 @@ public class ChunkedGenerator implements AutoCloseable {
         sampler = new Sampler(seed);
         this.seed = seed;
 
-        CloudPreset options = ConfigManager.preset();
-
-        // ChunkedGenerator#Task#run uses -floor(dist / spacing) for gridMin and ceil(dist / spacing) for gridMax
-        // so the correct math is to ceil half of the grid width and multiply by two *after* the ceil call
-        int halfGridWidth = (int) Math.ceil(options.blockDistance() / options.spacing / options.chunkSize);
-        int defaultCapacity = halfGridWidth * halfGridWidth * 4;    // = pow(halfGridWidth * 2, 2)
-        pointCache = options.useSamplerCaching ? new ChunkCache(defaultCapacity) : new DummyCache();
+        pointCache = ConfigManager.preset().useSamplerCaching ? new ChunkCache(getMaxChunkCount()) : new DummyCache();
     }
 
     private static int floorCloudChunk(double coord, int chunkSize) {
@@ -79,6 +73,15 @@ public class ChunkedGenerator implements AutoCloseable {
 
     public double originZ() {
         return originZ;
+    }
+
+    public int getMaxChunkCount() {
+        CloudPreset options = ConfigManager.preset();
+
+        // ChunkedGenerator#Task#run uses -floor(dist / spacing) for gridMin and ceil(dist / spacing) for gridMax
+        // so the correct math is to ceil half of the grid width and multiply by two *after* the ceil call
+        int halfGridWidth = (int) Math.ceil(options.blockDistance() / options.spacing / options.chunkSize);
+        return halfGridWidth * halfGridWidth * 4;    // = pow(halfGridWidth * 2, 2)
     }
 
     public synchronized double renderOriginX(double cameraX) {
@@ -302,6 +305,7 @@ public class ChunkedGenerator implements AutoCloseable {
                 if (ran.getAndSet(true) || cancelled.get()) return;
             }
             startTime = Util.getMillis();
+            Sampler.SAMPLE_CALLS = 0;
 
             int distance = preset.blockDistance();
             float spacing = preset.spacing;
@@ -372,6 +376,8 @@ public class ChunkedGenerator implements AutoCloseable {
 
             generator.pointCache.swap();
             completed.set(true);
+
+            BetterCloudsStatic.getLogger().debug("Sampler called {} times", Sampler.SAMPLE_CALLS);
         }
 
         private @NonNull SamplePoints genSamplePoints(

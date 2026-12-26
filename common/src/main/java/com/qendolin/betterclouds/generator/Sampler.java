@@ -3,6 +3,7 @@ package com.qendolin.betterclouds.generator;
 import com.qendolin.betterclouds.config.ConfigOld;
 import com.qendolin.betterclouds.config.ConfigManager;
 import com.qendolin.betterclouds.config.preset.CloudPreset;
+import lombok.Getter;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
@@ -31,7 +32,9 @@ public class Sampler {
 
     public static final float REGION_SIZE = 2048;
     public static final float BASE_FUZZINESS = 0.9f;
+    static int SAMPLE_CALLS = 0;
 
+    @Getter
     private final long seed;
 
     private final SimplexNoise regionNoise;
@@ -115,10 +118,6 @@ public class Sampler {
         return f - 1;
     }
 
-    public long getSeed() {
-        return seed;
-    }
-
     public float randomOffsetX(int x, int z, int pass) {
         return hashToFloat(seed, 'S', x, z, 'X', pass);
     }
@@ -128,6 +127,7 @@ public class Sampler {
     }
 
     public float sample(int x, int z, float cloudiness, float fuzziness, float scale) {
+        SAMPLE_CALLS++;
         double value;
 
         // TODO: A vanilla like cloud distribution is not possible with this function
