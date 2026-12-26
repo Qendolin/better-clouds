@@ -40,7 +40,7 @@ public class WeatherCondition implements PresetCondition {
         if (weatherType == WeatherType.THUNDER)
             return CloudinessProvider.getTrueThunderGradient(world) > 0.5;
         if (weatherType == WeatherType.RAIN)
-            return CloudinessProvider.getTrueRainGradient(world) > 0.5;
+            return CloudinessProvider.getTrueRainGradient(world) > 0.5 && CloudinessProvider.getTrueThunderGradient(world) < 0.5;
         return CloudinessProvider.getTrueRainGradient(world) < 0.5;
     }
 
