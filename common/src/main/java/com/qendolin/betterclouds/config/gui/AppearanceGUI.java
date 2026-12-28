@@ -9,7 +9,7 @@ import dev.isxander.yacl3.gui.controllers.slider.FloatSliderController;
 import dev.isxander.yacl3.gui.controllers.slider.IntegerSliderController;
 import net.minecraft.network.chat.Component;
 
-import java.awt.Color;
+import java.awt.*;
 import java.util.List;
 
 import static com.qendolin.betterclouds.config.gui.ConfigGUI.*;

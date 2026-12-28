@@ -1,7 +1,7 @@
 package com.qendolin.betterclouds.generator;
 
-import com.qendolin.betterclouds.config.ConfigOld;
 import com.qendolin.betterclouds.config.ConfigManager;
+import com.qendolin.betterclouds.config.ConfigOld;
 import com.qendolin.betterclouds.config.preset.CloudPreset;
 import lombok.Getter;
 import net.minecraft.util.Mth;

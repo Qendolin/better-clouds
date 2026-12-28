@@ -6,9 +6,9 @@ import com.qendolin.betterclouds.BetterCloudsStatic;
 import com.qendolin.betterclouds.config.condition.PresetCondition;
 import com.qendolin.betterclouds.config.condition.PresetConditions;
 import com.qendolin.betterclouds.config.preset.CloudPreset;
-import com.qendolin.betterclouds.config.preset.old.ShaderPresetConfig;
-import com.qendolin.betterclouds.config.preset.old.NoisePresetConfig;
 import com.qendolin.betterclouds.config.preset.PresetListSerializer;
+import com.qendolin.betterclouds.config.preset.old.NoisePresetConfig;
+import com.qendolin.betterclouds.config.preset.old.ShaderPresetConfig;
 import com.qendolin.betterclouds.platform.ModLoader;
 import com.qendolin.betterclouds.util.PreLaunchGuard;
 import dev.isxander.yacl3.config.v2.api.ConfigClassHandler;
@@ -47,6 +47,7 @@ public class ConfigManager {
         }
         return config.instance();
     }
+
     public static CloudPreset preset() {
         return config.instance().preset();
     }

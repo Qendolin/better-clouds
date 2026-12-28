@@ -10,9 +10,7 @@ import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.device.GpuDevice;
 import com.mojang.renderpearl.api.pipeline.*;
-import com.mojang.renderpearl.api.textures.AddressMode;
-import com.mojang.renderpearl.api.textures.FilterMode;
-import com.mojang.renderpearl.api.textures.GpuTextureView;
+import com.mojang.renderpearl.api.textures.*;
 import com.qendolin.betterclouds.BetterCloudsStatic;
 import com.qendolin.betterclouds.compat.DhCompat;
 import com.qendolin.betterclouds.compat.IrisCompat;
@@ -112,6 +110,8 @@ public class Blaze3DRenderer extends CloudRenderer {
             .withUniform("CloudAccumulation", UniformType.COMBINED_IMAGE_SAMPLER)
             .withUniform("CloudDepth", UniformType.COMBINED_IMAGE_SAMPLER)
             .build();
+    // misc
+    private static final float[] tempMatrixCopyArr = new float[16];
     // models
     private final ReadOnlyBuffer modelVertexBuffer = new ReadOnlyBuffer("cloudModelVertices");
     // don't forget to close your buffers!
@@ -122,11 +122,9 @@ public class Blaze3DRenderer extends CloudRenderer {
     private final WritableBuffer uCloudVertexData = new WritableBuffer("uCloudVertexData", Float.BYTES * 16, GpuBuffer.USAGE_UNIFORM);
     private final WritableBuffer uCloudFragData = new WritableBuffer("uCloudFragData", Float.BYTES * 17, GpuBuffer.USAGE_UNIFORM);
     private final WritableBuffer uLodProjMat = new WritableBuffer("uLodProjMat", Float.BYTES * 16, GpuBuffer.USAGE_UNIFORM);
-    // misc
-    private static final float[] tempMatrixCopyArr = new float[16];
-    private TextureWrapper noiseTexture, lightTexture;
     // things affected by resource reload
     RenderPipeline CLOUD_DEPTH_PIPELINE, CLOUD_COLOR_PIPELINE, CLOUD_COMPOSITE_PIPELINE;
+    private TextureWrapper noiseTexture, lightTexture;
 
     public Blaze3DRenderer() {
         createModelBuffers();
@@ -153,6 +151,31 @@ public class Blaze3DRenderer extends CloudRenderer {
         Vector4f farMul = new Vector4f(0, 0, -2, 0.5f).mul(projMat);
 
         return closeMul.z / closeMul.w > farMul.z / farMul.w;
+    }
+
+    private static RenderPipeline.Builder buildCloudPipeline(String id) {
+        PipelineParams params = PipelineParams.get();
+        var pipe = RenderPipeline.builder()
+                .withLocation(Identifier.fromNamespaceAndPath(BetterCloudsStatic.MODID, id))
+                .withVertexShader(Identifier.fromNamespaceAndPath(BetterCloudsStatic.MODID, "blaze3d/clouds"))
+                .withFragmentShader(Identifier.fromNamespaceAndPath(BetterCloudsStatic.MODID, "blaze3d/clouds"))
+                .withVertexBinding(0, MODEL_FORMAT)
+                .withVertexBinding(1, POSITION_FORMAT)
+                .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
+                .withShaderDefine("CELESTIAL_BODY_HALO", params.celestialBodyHalo() ? 1 : 0)
+                .withShaderDefine("NEAR_CLOUD_FADE", params.nearCloudFade() ? 1 : 0)
+                .withShaderDefine("NEAR_FADE_DIST", 40)
+                .withShaderDefine("LOD_ENABLED", params.distantHorizons() ? 1 : 0)
+                .withShaderDefine("REVERSE_Z", params.reverseZ() ? 1 : 0)
+                .withShaderDefine("Z_NEG1_TO_1", params.zNeg1To1() ? 1 : 0)
+                .withShaderDefine("WORLD_CURVATURE", params.worldCurvature() ? 1 : 0)
+                .withBindGroupLayout(SHADER_BIND_GROUP)
+                .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
+                .withBindGroupLayout(BindGroupLayouts.PROJECTION)
+                .withCull(false);
+
+        if (params.distantHorizons()) pipe.withBindGroupLayout(LOD_BIND_GROUP);
+        return pipe;
     }
 
     @Override
@@ -393,31 +416,6 @@ public class Blaze3DRenderer extends CloudRenderer {
                         Optional.of(BlendFunction.TRANSLUCENT_PREMULTIPLIED_ALPHA),
                         ColorTargetState.WRITE_ALL))
                 .build();
-    }
-
-    private static RenderPipeline.Builder buildCloudPipeline(String id) {
-        PipelineParams params = PipelineParams.get();
-        var pipe = RenderPipeline.builder()
-                .withLocation(Identifier.fromNamespaceAndPath(BetterCloudsStatic.MODID, id))
-                .withVertexShader(Identifier.fromNamespaceAndPath(BetterCloudsStatic.MODID, "blaze3d/clouds"))
-                .withFragmentShader(Identifier.fromNamespaceAndPath(BetterCloudsStatic.MODID, "blaze3d/clouds"))
-                .withVertexBinding(0, MODEL_FORMAT)
-                .withVertexBinding(1, POSITION_FORMAT)
-                .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
-                .withShaderDefine("CELESTIAL_BODY_HALO", params.celestialBodyHalo() ? 1 : 0)
-                .withShaderDefine("NEAR_CLOUD_FADE", params.nearCloudFade() ? 1 : 0)
-                .withShaderDefine("NEAR_FADE_DIST", 40)
-                .withShaderDefine("LOD_ENABLED", params.distantHorizons() ? 1 : 0)
-                .withShaderDefine("REVERSE_Z", params.reverseZ() ? 1 : 0)
-                .withShaderDefine("Z_NEG1_TO_1", params.zNeg1To1() ? 1 : 0)
-                .withShaderDefine("WORLD_CURVATURE", params.worldCurvature() ? 1 : 0)
-                .withBindGroupLayout(SHADER_BIND_GROUP)
-                .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
-                .withBindGroupLayout(BindGroupLayouts.PROJECTION)
-                .withCull(false);
-
-        if (params.distantHorizons()) pipe.withBindGroupLayout(LOD_BIND_GROUP);
-        return pipe;
     }
 
     private void drawWithFrustumCulling(RenderPass pass, Frustum frustumAtOrigin) {

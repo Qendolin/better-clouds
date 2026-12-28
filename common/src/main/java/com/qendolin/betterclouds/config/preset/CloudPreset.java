@@ -137,6 +137,30 @@ public class CloudPreset extends AbstractPresetConfig {
     @Builder.Default
     public List<List<Integer>> noiseOctaves = List.of(Sampler.OCTAVE_OPTIONS);
 
+    public static int approachInt(int current, int target, int transitionSteps) {
+        int delta = target - current;
+        if (Math.abs(delta) <= 1)
+            return target;
+        int floored = (int) Math.floor(approachDouble(current, target, transitionSteps));
+        if (floored == current) floored += (int) Math.signum(delta);
+        return floored;
+    }
+
+    public static float approachFloat(float current, float target, int transitionSteps) {
+        return (float) approachDouble(current, target, transitionSteps);
+    }
+
+    public static double approachDouble(double current, double target, int transitionSteps) {
+        double delta = target - current;
+        if (Math.abs(delta) < 0.01 || transitionSteps == 0)
+            return target;
+
+        // formula: time-blind ease equation
+        // x' = x + (1 - k^(1/n)) * (x_f - x)
+        // n = number of steps, k = tunable constant determining animation speed
+        return current + (1 - Math.pow(0.01, 1. / transitionSteps)) * delta;
+    }
+
     public CloudPreset copy() {
         CloudPreset copy = toBuilder().build();
         copy.title = title;
@@ -189,29 +213,5 @@ public class CloudPreset extends AbstractPresetConfig {
             case PLAYTIME -> client.level.getGameTime();
             case RENDERER -> clientTicks;
         };
-    }
-
-    public static int approachInt(int current, int target, int transitionSteps) {
-        int delta = target - current;
-        if (Math.abs(delta) <= 1)
-            return target;
-        int floored = (int) Math.floor(approachDouble(current, target, transitionSteps));
-        if (floored == current) floored += (int) Math.signum(delta);
-        return floored;
-    }
-
-    public static float approachFloat(float current, float target, int transitionSteps) {
-        return (float) approachDouble(current, target, transitionSteps);
-    }
-
-    public static double approachDouble(double current, double target, int transitionSteps) {
-        double delta = target - current;
-        if (Math.abs(delta) < 0.01 || transitionSteps == 0)
-            return target;
-
-        // formula: time-blind ease equation
-        // x' = x + (1 - k^(1/n)) * (x_f - x)
-        // n = number of steps, k = tunable constant determining animation speed
-        return current + (1 - Math.pow(0.01, 1. / transitionSteps)) * delta;
     }
 }

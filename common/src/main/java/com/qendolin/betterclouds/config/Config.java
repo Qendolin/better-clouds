@@ -6,10 +6,7 @@ import com.qendolin.betterclouds.compat.BigGlobeCompat;
 import com.qendolin.betterclouds.compat.MiddleEarthCompat;
 import com.qendolin.betterclouds.config.condition.AlwaysCondition;
 import com.qendolin.betterclouds.config.condition.PresetCondition;
-import com.qendolin.betterclouds.config.preset.AbstractPresetConfig;
-import com.qendolin.betterclouds.config.preset.CloudPreset;
-import com.qendolin.betterclouds.config.preset.ConditionalPreset;
-import com.qendolin.betterclouds.config.preset.PresetLoader;
+import com.qendolin.betterclouds.config.preset.*;
 import dev.isxander.yacl3.api.NameableEnum;
 import dev.isxander.yacl3.config.v2.api.SerialEntry;
 import lombok.EqualsAndHashCode;
@@ -23,12 +20,7 @@ import net.minecraft.world.level.dimension.DimensionType;
 import org.jetbrains.annotations.NotNull;
 
 import java.lang.reflect.Type;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 
 @EqualsAndHashCode
 public class Config {
@@ -57,6 +49,13 @@ public class Config {
 
     @EqualsAndHashCode.Exclude
     private CloudPreset interpolatedPreset = null;
+
+    public static List<ResourceKey<DimensionType>> getDefaultDimensions() {
+        return List.of(
+                BuiltinDimensionTypes.OVERWORLD,
+                BigGlobeCompat.DIMENSION_KEY,
+                MiddleEarthCompat.DIMENSION_KEY);
+    }
 
     public void loadDefaultPresets() {
         if (PresetLoader.CLOUD.defaultPresets().isEmpty()) {
@@ -204,13 +203,6 @@ public class Config {
 
     public void tickPreset() {
         ConfigTransition.approach(interpolatedPreset, activePreset(), transitionTime);
-    }
-
-    public static List<ResourceKey<DimensionType>> getDefaultDimensions() {
-        return List.of(
-                BuiltinDimensionTypes.OVERWORLD,
-                BigGlobeCompat.DIMENSION_KEY,
-                MiddleEarthCompat.DIMENSION_KEY);
     }
 
     public enum TimeSource implements NameableEnum {

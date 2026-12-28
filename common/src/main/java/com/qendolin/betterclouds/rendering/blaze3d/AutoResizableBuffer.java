@@ -9,10 +9,10 @@ import java.nio.ByteOrder;
 import java.util.function.Consumer;
 
 public class AutoResizableBuffer implements AutoCloseable {
-    private ByteBuffer buffer;
-    private GpuBuffer gpuBuffer;
     private final String name;
     private final int usage;
+    private ByteBuffer buffer;
+    private GpuBuffer gpuBuffer;
     private int lastCapacity;
 
     public AutoResizableBuffer(String name, int usage) {

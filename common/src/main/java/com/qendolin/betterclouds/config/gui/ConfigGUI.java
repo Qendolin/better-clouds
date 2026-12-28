@@ -1,17 +1,16 @@
 package com.qendolin.betterclouds.config.gui;
 
 import com.qendolin.betterclouds.BetterCloudsStatic;
-import com.qendolin.betterclouds.config.Config;
 import com.qendolin.betterclouds.config.ConfigManager;
 import com.qendolin.betterclouds.gui.ConfigScreen;
 import com.qendolin.betterclouds.gui.YACLOptionBuilder;
 import dev.isxander.yacl3.api.*;
 import dev.isxander.yacl3.api.controller.ControllerBuilder;
-import dev.isxander.yacl3.gui.controllers.slider.IntegerSliderController;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import org.jspecify.annotations.NonNull;
 
 import java.util.*;
 import java.util.function.*;
@@ -156,138 +155,133 @@ public class ConfigGUI {
         return Component.translatable(LANG_KEY_PREFIX + ".group." + key + ".description");
     }
 
-    private static final class PresetListOptionBuilder<T> implements ListOption.Builder<T> {
-        private final ListOption.Builder<T> delegate;
-
-        private PresetListOptionBuilder(ListOption.Builder<T> delegate) {
-            this.delegate = delegate;
-        }
+    private record PresetListOptionBuilder<T>(ListOption.Builder<T> delegate) implements ListOption.Builder<T> {
 
         @Override
-        public ListOption.Builder<T> name(Component name) {
-            delegate.name(name);
-            return this;
-        }
+            public ListOption.Builder<T> name(@NonNull Component name) {
+                delegate.name(name);
+                return this;
+            }
 
-        @Override
-        public ListOption.Builder<T> description(OptionDescription description) {
-            delegate.description(description);
-            return this;
-        }
+            @Override
+            public ListOption.Builder<T> description(@NonNull OptionDescription description) {
+                delegate.description(description);
+                return this;
+            }
 
-        @Override
-        public ListOption.Builder<T> initial(Supplier<T> initial) {
-            delegate.initial(initial);
-            return this;
-        }
+            @Override
+            public ListOption.Builder<T> initial(@NonNull Supplier<T> initial) {
+                delegate.initial(initial);
+                return this;
+            }
 
-        @Override
-        public ListOption.Builder<T> initial(T initial) {
-            delegate.initial(initial);
-            return this;
-        }
+            @Override
+            public ListOption.Builder<T> initial(@NonNull T initial) {
+                delegate.initial(initial);
+                return this;
+            }
 
-        @Override
-        public ListOption.Builder<T> controller(Function<Option<T>, ControllerBuilder<T>> controller) {
-            delegate.controller(controller);
-            return this;
-        }
+            @Override
+            public ListOption.Builder<T> controller(@NonNull Function<Option<T>, ControllerBuilder<T>> controller) {
+                delegate.controller(controller);
+                return this;
+            }
 
-        @Override
-        public ListOption.Builder<T> customController(Function<ListOptionEntry<T>, Controller<T>> control) {
-            delegate.customController(control);
-            return this;
-        }
+            @Override
+            public ListOption.Builder<T> customController(@NonNull Function<ListOptionEntry<T>, Controller<T>> control) {
+                delegate.customController(control);
+                return this;
+            }
 
-        @Override
-        public ListOption.Builder<T> state(StateManager<List<T>> stateManager) {
-            delegate.state(stateManager);
-            return this;
-        }
+            @Override
+            public ListOption.Builder<T> state(@NonNull StateManager<List<T>> stateManager) {
+                delegate.state(stateManager);
+                return this;
+            }
 
-        @Override
-        public ListOption.Builder<T> binding(Binding<List<T>> binding) {
-            delegate.binding(binding);
-            return this;
-        }
+            @Override
+            public ListOption.Builder<T> binding(@NonNull Binding<List<T>> binding) {
+                delegate.binding(binding);
+                return this;
+            }
 
-        @Override
-        public ListOption.Builder<T> binding(List<T> def, Supplier<List<T>> getter, Consumer<List<T>> setter) {
-            delegate.binding(def, getter, setter);
-            return this;
-        }
+            @Override
+            public ListOption.Builder<T> binding(@NonNull List<T> def, @NonNull Supplier<List<T>> getter, @NonNull Consumer<List<T>> setter) {
+                delegate.binding(def, getter, setter);
+                return this;
+            }
 
-        @Override
-        public ListOption.Builder<T> available(boolean available) {
-            delegate.available(available);
-            return this;
-        }
+            @Override
+            public ListOption.Builder<T> available(boolean available) {
+                delegate.available(available);
+                return this;
+            }
 
-        @Override
-        public ListOption.Builder<T> minimumNumberOfEntries(int minimum) {
-            delegate.minimumNumberOfEntries(minimum);
-            return this;
-        }
+            @Override
+            public ListOption.Builder<T> minimumNumberOfEntries(int minimum) {
+                delegate.minimumNumberOfEntries(minimum);
+                return this;
+            }
 
-        @Override
-        public ListOption.Builder<T> maximumNumberOfEntries(int maximum) {
-            delegate.maximumNumberOfEntries(maximum);
-            return this;
-        }
+            @Override
+            public ListOption.Builder<T> maximumNumberOfEntries(int maximum) {
+                delegate.maximumNumberOfEntries(maximum);
+                return this;
+            }
 
-        @Override
-        public ListOption.Builder<T> insertEntriesAtEnd(boolean insertEntriesAtEnd) {
-            delegate.insertEntriesAtEnd(insertEntriesAtEnd);
-            return this;
-        }
+            @Override
+            public ListOption.Builder<T> insertEntriesAtEnd(boolean insertEntriesAtEnd) {
+                delegate.insertEntriesAtEnd(insertEntriesAtEnd);
+                return this;
+            }
 
-        @Override
-        public ListOption.Builder<T> flag(OptionFlag... flags) {
-            delegate.flag(flags);
-            return this;
-        }
+            @Override
+            public ListOption.Builder<T> flag(OptionFlag... flags) {
+                delegate.flag(flags);
+                return this;
+            }
 
-        @Override
-        public ListOption.Builder<T> flags(Collection<OptionFlag> flags) {
-            delegate.flags(flags);
-            return this;
-        }
+            @Override
+            public ListOption.Builder<T> flags(@NonNull Collection<OptionFlag> flags) {
+                delegate.flags(flags);
+                return this;
+            }
 
-        @Override
-        public ListOption.Builder<T> collapsed(boolean collapsed) {
-            delegate.collapsed(collapsed);
-            return this;
-        }
+            @Override
+            public ListOption.Builder<T> collapsed(boolean collapsed) {
+                delegate.collapsed(collapsed);
+                return this;
+            }
 
-        @Override
-        public ListOption.Builder<T> addListener(OptionEventListener<List<T>> listener) {
-            delegate.addListener(listener);
-            return this;
-        }
+            @Override
+            public ListOption.Builder<T> addListener(@NonNull OptionEventListener<List<T>> listener) {
+                delegate.addListener(listener);
+                return this;
+            }
 
-        @Override
-        public ListOption.Builder<T> addListeners(Collection<OptionEventListener<List<T>>> listeners) {
-            delegate.addListeners(listeners);
-            return this;
-        }
+            @Override
+            public ListOption.Builder<T> addListeners(@NonNull Collection<OptionEventListener<List<T>>> listeners) {
+                delegate.addListeners(listeners);
+                return this;
+            }
 
-        @Override
-        public ListOption.Builder<T> listener(BiConsumer<Option<List<T>>, List<T>> listener) {
-            delegate.listener(listener);
-            return this;
-        }
+            @Override
+            public ListOption.Builder<T> listener(@NonNull BiConsumer<Option<List<T>>, List<T>> listener) {
+                delegate.listener(listener);
+                return this;
+            }
 
-        @Override
-        public ListOption.Builder<T> listeners(Collection<BiConsumer<Option<List<T>>, List<T>>> listeners) {
-            delegate.listeners(listeners);
-            return this;
-        }
+            @Override
+            public ListOption.Builder<T> listeners(@NonNull Collection<BiConsumer<Option<List<T>>, List<T>>> listeners) {
+                delegate.listeners(listeners);
+                return this;
+            }
 
-        @Override
-        public ListOption<T> build() {
-            ListOption<T> option = delegate.build();
-            PRESET_OPTIONS.add(option);
-            return option;
+            @Override
+            public ListOption<T> build() {
+                ListOption<T> option = delegate.build();
+                PRESET_OPTIONS.add(option);
+                return option;
+            }
         }
-    }
 }

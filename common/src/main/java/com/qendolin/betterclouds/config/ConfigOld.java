@@ -1,11 +1,10 @@
 package com.qendolin.betterclouds.config;
 
-import com.google.gson.*;
+import com.google.gson.InstanceCreator;
 import com.qendolin.betterclouds.BetterCloudsStatic;
-import com.qendolin.betterclouds.config.preset.SereneSeasonsConfig;
+import com.qendolin.betterclouds.config.preset.*;
 import com.qendolin.betterclouds.config.preset.old.NoisePresetConfig;
 import com.qendolin.betterclouds.config.preset.old.ShaderPresetConfig;
-import com.qendolin.betterclouds.config.preset.*;
 import com.qendolin.betterclouds.util.PreLaunchGuard;
 import dev.isxander.yacl3.config.v2.api.SerialEntry;
 import lombok.EqualsAndHashCode;

@@ -1,6 +1,5 @@
 package com.qendolin.betterclouds.util;
 
-import net.minecraft.util.Mth;
 import org.joml.*;
 
 public interface MathUtil {

@@ -1,7 +1,6 @@
 package com.qendolin.betterclouds.mixin.required;
 
 import com.qendolin.betterclouds.BetterClouds;
-import com.qendolin.betterclouds.config.Config;
 import com.qendolin.betterclouds.config.ConfigManager;
 import com.qendolin.betterclouds.renderdoc.CaptureManager;
 import com.qendolin.betterclouds.rendering.CloudRenderCoordinator;
@@ -20,14 +19,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class MinecraftMixin {
 
     @Shadow
+    @Nullable
+    public ClientLevel level;
+    @Shadow
     private long clientTickCount;
 
     @Shadow
     public abstract ResourceManager getResourceManager();
-
-    @Shadow
-    @Nullable
-    public ClientLevel level;
 
     @Inject(
             method = "renderFrame(Z)V",

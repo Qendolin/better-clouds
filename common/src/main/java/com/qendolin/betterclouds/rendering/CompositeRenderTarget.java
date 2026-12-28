@@ -8,12 +8,14 @@ import com.qendolin.betterclouds.BetterCloudsStatic;
 import net.minecraft.client.Minecraft;
 import org.joml.Vector4f;
 
-/** A higher precision render target to fix <a href="https://github.com/Qendolin/better-clouds/issues/389">#389</a>,
- * is later copied into the main framebuffer */
+/**
+ * A higher precision render target to fix <a href="https://github.com/Qendolin/better-clouds/issues/389">#389</a>,
+ * is later copied into the main framebuffer
+ */
 public class CompositeRenderTarget {
     public static final RenderPassLayout LAYOUT = RenderPassLayout.simple("Better Clouds Composite", GpuFormat.RGBA16_FLOAT, GpuFormat.D32_FLOAT);
-    private static RenderTarget instance = null;
     private static final Vector4f clearColor = new Vector4f(0, 0, 0, 0);
+    private static RenderTarget instance = null;
 
     public static RenderTarget clearInstance() {
         var i = instance();

@@ -4,9 +4,7 @@ import com.google.common.reflect.TypeToken;
 import com.google.gson.*;
 import com.qendolin.betterclouds.BetterCloudsStatic;
 import com.qendolin.betterclouds.config.ConfigManager;
-import com.qendolin.betterclouds.config.condition.AlwaysCondition;
-import com.qendolin.betterclouds.config.condition.PresetCondition;
-import com.qendolin.betterclouds.config.condition.PresetConditions;
+import com.qendolin.betterclouds.config.condition.*;
 import com.qendolin.betterclouds.config.preset.old.NoisePresetConfig;
 import com.qendolin.betterclouds.config.preset.old.ShaderPresetConfig;
 import net.minecraft.resources.Identifier;
@@ -54,9 +52,6 @@ public class PresetLoader<T extends AbstractPresetConfig> implements PreparableR
     private final Type gsonType;
     private Map<String, T> presets = null;
     private Map<String, PresetCondition> presetConditions = null;
-
-    private record LoadedPresets<T>(Map<String, T> presets, Map<String, PresetCondition> conditions) {
-    }
 
     public PresetLoader(String id, String resourceId, Type gsonType) {
         this.id = Identifier.fromNamespaceAndPath(BetterCloudsStatic.MODID, id);
@@ -155,5 +150,8 @@ public class PresetLoader<T extends AbstractPresetConfig> implements PreparableR
             ConfigManager.instance().loadDefaultPresets();
         }
         return CompletableFuture.completedFuture(null);
+    }
+
+    private record LoadedPresets<T>(Map<String, T> presets, Map<String, PresetCondition> conditions) {
     }
 }

@@ -211,6 +211,19 @@ public class CommonGUI {
         evaluateLabels();
     }
 
+    private static PresetCondition conditionOf(ConditionalPreset conditional) {
+        return conditional.condition == null ? new AlwaysCondition() : conditional.condition;
+    }
+
+    private static Component conditionSummary(PresetCondition condition) {
+        if (condition instanceof WeatherCondition weather) {
+            return Component.translatable(LANG_KEY_PREFIX + ".entry.conditionType.option.weather")
+                    .append(": ")
+                    .append(weather.weatherType.getDisplayName());
+        }
+        return Component.translatable(LANG_KEY_PREFIX + ".entry.conditionType.option.always");
+    }
+
     private void evaluateLabels() {
         if (presetConfigEval != null) {
             var preset = config.savedPresets.get(config.selectedPreset);
@@ -266,10 +279,6 @@ public class CommonGUI {
         return null;
     }
 
-    private static PresetCondition conditionOf(ConditionalPreset conditional) {
-        return conditional.condition == null ? new AlwaysCondition() : conditional.condition;
-    }
-
     private String presetDisplayName(ConditionalPreset conditional) {
         CloudPreset preset = config.findSavedPreset(conditional.presetKey);
         if (preset == null) {
@@ -286,10 +295,6 @@ public class CommonGUI {
     private boolean isConflicting(ConditionalPreset conditional) {
         return currentConflict != null
                 && (currentConflict.first() == conditional || currentConflict.second() == conditional);
-    }
-
-    private record ConditionalConflict(ConditionalPreset first, ConditionalPreset second,
-                                       ConditionalPreset neverApplied) {
     }
 
     private boolean isConditionOption(Option<?> option) {
@@ -445,13 +450,8 @@ public class CommonGUI {
         }
     }
 
-    private static Component conditionSummary(PresetCondition condition) {
-        if (condition instanceof WeatherCondition weather) {
-            return Component.translatable(LANG_KEY_PREFIX + ".entry.conditionType.option.weather")
-                    .append(": ")
-                    .append(weather.weatherType.getDisplayName());
-        }
-        return Component.translatable(LANG_KEY_PREFIX + ".entry.conditionType.option.always");
+    private record ConditionalConflict(ConditionalPreset first, ConditionalPreset second,
+                                       ConditionalPreset neverApplied) {
     }
 
     public static class ConditionalPresetRowController implements Controller<ConditionalPreset> {

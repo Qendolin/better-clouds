@@ -1,7 +1,7 @@
 package com.qendolin.betterclouds.generator;
 
 import com.qendolin.betterclouds.BetterCloudsStatic;
-import com.qendolin.betterclouds.config.*;
+import com.qendolin.betterclouds.config.ConfigManager;
 import com.qendolin.betterclouds.config.preset.CloudPreset;
 import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
@@ -20,10 +20,10 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 public class ChunkedGenerator implements AutoCloseable {
     private final long seed;
+    private final DummyCache pointCache;
     public boolean queueCacheClear = false;
     private ObjectArrayList<Point> readPoints = new ObjectArrayList<>(), writePoints = new ObjectArrayList<>();
     private Sampler sampler;
-    private final DummyCache pointCache;
     private double originX, originZ;
     private long lastCloudTicks, lastClientTicks;
     private float lastTickIncrement = 1;

@@ -1,8 +1,6 @@
 package com.qendolin.betterclouds.config.condition;
 
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.function.Supplier;
 
 /**
@@ -12,16 +10,7 @@ import java.util.function.Supplier;
  * field and is what data packs and config files reference.
  */
 public final class PresetConditions {
-    private record Entry(Class<? extends PresetCondition> type, Supplier<PresetCondition> factory) {
-    }
-
     private static final Map<String, Entry> TYPES = new LinkedHashMap<>();
-
-    static {
-        register("always", AlwaysCondition.class, AlwaysCondition::new);
-        register("weather", WeatherCondition.class, WeatherCondition::new);
-    }
-
     public static final PresetConditionAdapter ADAPTER = new PresetConditionAdapter(
             TYPES.entrySet().stream().collect(
                     LinkedHashMap::new,
@@ -29,6 +18,11 @@ public final class PresetConditions {
                     Map::putAll
             )
     );
+
+    static {
+        register("always", AlwaysCondition.class, AlwaysCondition::new);
+        register("weather", WeatherCondition.class, WeatherCondition::new);
+    }
 
     private PresetConditions() {
     }
@@ -65,5 +59,8 @@ public final class PresetConditions {
         Entry entry = TYPES.get(id);
         if (entry == null) return new AlwaysCondition();
         return entry.factory().get();
+    }
+
+    private record Entry(Class<? extends PresetCondition> type, Supplier<PresetCondition> factory) {
     }
 }

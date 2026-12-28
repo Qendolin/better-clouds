@@ -2,9 +2,7 @@ package com.qendolin.betterclouds.config.condition;
 
 import com.qendolin.betterclouds.config.Config;
 import com.qendolin.betterclouds.mixin.provider.CloudinessProvider;
-import dev.isxander.yacl3.api.NameableEnum;
-import dev.isxander.yacl3.api.Option;
-import dev.isxander.yacl3.api.OptionDescription;
+import dev.isxander.yacl3.api.*;
 import dev.isxander.yacl3.gui.controllers.cycling.EnumController;
 import lombok.EqualsAndHashCode;
 import net.minecraft.client.Minecraft;
@@ -14,15 +12,6 @@ import org.jetbrains.annotations.Nullable;
 
 @EqualsAndHashCode
 public class WeatherCondition implements PresetCondition {
-    public enum WeatherType implements NameableEnum {
-        CLEAR, RAIN, THUNDER;
-
-        @Override
-        public Component getDisplayName() {
-            return Component.translatable("betterclouds.config.entry.conditionData.weather.option." + name().toLowerCase());
-        }
-    }
-
     public WeatherType weatherType;
 
     public WeatherCondition() {
@@ -75,5 +64,14 @@ public class WeatherCondition implements PresetCondition {
                 .customController(option -> new EnumController<>(option, WeatherType.class))
                 .listener((option, _) -> option.applyValue())
                 .build();
+    }
+
+    public enum WeatherType implements NameableEnum {
+        CLEAR, RAIN, THUNDER;
+
+        @Override
+        public Component getDisplayName() {
+            return Component.translatable("betterclouds.config.entry.conditionData.weather.option." + name().toLowerCase());
+        }
     }
 }

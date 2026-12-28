@@ -69,12 +69,14 @@ public abstract class LevelRendererMixin {
     @Inject(method = "executeClassicTransparency", at = @At(value = "HEAD"))
     private void renderCloudsBeforeTransparent(ChunkSectionsToRender chunkSectionsToRender, ChunkSectionsToRender.ImprovedFogTextures improvedFogTextures, FeatureRenderDispatcher.PreparedFrame featureFrame, RenderPass renderPass, boolean unused, CallbackInfo ci) {
         var r = CloudRenderCoordinator.instance.renderer;
-        if (betterclouds$lastCameraPos == null || betterclouds$renderClouds == null || IrisCompat.instance.isShadersEnabled()) return;
+        if (betterclouds$lastCameraPos == null || betterclouds$renderClouds == null || IrisCompat.instance.isShadersEnabled())
+            return;
         if (betterclouds$lastCameraPos.y > (r != null ? r.getCloudHeight() : Integer.MAX_VALUE)) return;
 
         Consumer<RenderPass> render = betterclouds$renderClouds;
         betterclouds$renderClouds = null;
-        if (render != null) render.accept(renderPass instanceof FrontendRenderPass && !((FrontendRenderPassAccessor) renderPass).isClosed() ? renderPass : null);
+        if (render != null)
+            render.accept(renderPass instanceof FrontendRenderPass && !((FrontendRenderPassAccessor) renderPass).isClosed() ? renderPass : null);
     }
 
     /**

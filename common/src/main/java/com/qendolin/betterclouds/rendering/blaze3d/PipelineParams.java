@@ -1,8 +1,8 @@
 package com.qendolin.betterclouds.rendering.blaze3d;
 
 import com.qendolin.betterclouds.BetterCloudsStatic;
-import com.qendolin.betterclouds.compat.*;
-import com.qendolin.betterclouds.config.ConfigOld;
+import com.qendolin.betterclouds.compat.DhCompat;
+import com.qendolin.betterclouds.compat.IrisCompat;
 import com.qendolin.betterclouds.config.ConfigManager;
 import com.qendolin.betterclouds.config.preset.CloudPreset;
 

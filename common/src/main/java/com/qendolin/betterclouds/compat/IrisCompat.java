@@ -64,5 +64,7 @@ public abstract class IrisCompat {
         return null;
     }
 
-    public record CloudRenderTarget(com.mojang.renderpearl.api.textures.GpuTextureView colorTexView, com.mojang.renderpearl.api.textures.GpuTextureView depthTexView) {}
+    public record CloudRenderTarget(com.mojang.renderpearl.api.textures.GpuTextureView colorTexView,
+                                    com.mojang.renderpearl.api.textures.GpuTextureView depthTexView) {
+    }
 }

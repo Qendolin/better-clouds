@@ -1,14 +1,13 @@
 package com.qendolin.betterclouds;
 
 import com.qendolin.betterclouds.compat.*;
-import com.qendolin.betterclouds.config.*;
+import com.qendolin.betterclouds.config.ConfigManager;
 import com.qendolin.betterclouds.config.preset.PresetLoader;
 import com.qendolin.betterclouds.generator.RandomPath;
 import com.qendolin.betterclouds.platform.EventHooks;
 import com.qendolin.betterclouds.platform.ModLoader;
 import com.qendolin.betterclouds.renderdoc.RenderDoc;
 import com.qendolin.betterclouds.util.*;
-import dev.isxander.yacl3.config.v2.api.ConfigClassHandler;
 import org.apache.logging.log4j.LogManager;
 
 public class BetterClouds extends BetterCloudsStatic {

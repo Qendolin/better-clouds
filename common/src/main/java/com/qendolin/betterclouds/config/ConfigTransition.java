@@ -1,8 +1,7 @@
 package com.qendolin.betterclouds.config;
-    
+
 import com.qendolin.betterclouds.config.preset.CloudPreset;
-import net.minecraft.util.Mth;
-    
+
 // generated from scripts/generate-config-code.py    
 public class ConfigTransition {
     public static void approach(CloudPreset current, CloudPreset target, int transitionTime) {

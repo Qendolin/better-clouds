@@ -20,7 +20,7 @@ import org.joml.Matrix4f;
 import org.joml.Vector3d;
 import org.jspecify.annotations.NonNull;
 
-import java.util.*;
+import java.util.Objects;
 
 import static com.qendolin.betterclouds.compat.ProfilerWrapper.getProfiler;
 
