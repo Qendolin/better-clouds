@@ -427,7 +427,7 @@ public class CommonGUI {
                 }
             }
             int priority = 1;
-            for (int i = 1; i < index + 1; i++) {
+            for (int i = 1; i <= index; i++) {
                 priority += entries.get(i).pendingValue().condition.getClass().equals(entries.get(i - 1).pendingValue().condition.getClass()) ? 0 : 1;
             }
 
