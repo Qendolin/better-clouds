@@ -20,7 +20,7 @@ import static com.qendolin.betterclouds.config.gui.ConfigGUI.*;
 
 public class GenerationGUI {
     public final ConfigCategory category;
-    public Component configLabelString = Component.translatable("betterclouds.config.noisePreset.presetValid", "");
+    public Component configLabelString = Component.translatable("betterclouds.config.entry.noiseOctaves.label.valid", "");
 
     public GenerationGUI(Config defaults, Config config) {
         final Supplier<Options> options = () -> Minecraft.getInstance().options;
@@ -36,12 +36,12 @@ public class GenerationGUI {
         ListOption<String> noiseBuilder = ListOption.<String>createBuilder()
                 .name(groupLabel("noise.builder"))
                 .description(OptionDescription.of(groupDescription("noise.builder")))
-                .state(StateManager.createInstant(
+                .state(StateManager.createSimple(
                         defaults.preset().octavesToStringList(),
                         () -> config.selectedCloudPreset().octavesToStringList(),
                         l -> configInvalidLabel.requestSet(Component.translatable(
-                                config.selectedCloudPreset().octavesFromStringList(l) ? "betterclouds.config.noisePreset.presetValid" :
-                                        "betterclouds.config.noisePreset.presetInvalid",
+                                config.selectedCloudPreset().octavesFromStringList(l) ? "betterclouds.config.entry.noiseOctaves.label.valid" :
+                                        "betterclouds.config.entry.noiseOctaves.label.invalid",
                                 formatLastException()
                         ))
                 ))

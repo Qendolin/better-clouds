@@ -4,7 +4,6 @@ import com.google.gson.InstanceCreator;
 import com.qendolin.betterclouds.BetterCloudsStatic;
 import com.qendolin.betterclouds.config.Config;
 import com.qendolin.betterclouds.generator.Sampler;
-import dev.isxander.yacl3.config.v2.api.SerialEntry;
 import lombok.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceKey;
@@ -136,7 +135,7 @@ public class CloudPreset extends AbstractPresetConfig {
     public int worldCurvatureSize = 0;
 
     @Builder.Default
-    public List<List<Integer>> octaves = List.of(Sampler.OCTAVE_OPTIONS);
+    public List<List<Integer>> noiseOctaves = List.of(Sampler.OCTAVE_OPTIONS);
 
     public CloudPreset copy() {
         CloudPreset copy = toBuilder().build();
@@ -146,12 +145,12 @@ public class CloudPreset extends AbstractPresetConfig {
         copy.editable = editable;
         copy.sereneSeasonsConfig = new SereneSeasonsConfig(sereneSeasonsConfig);
         copy.enabledDimensions = new ArrayList<>(enabledDimensions);
-        copy.octaves = octaves.stream().map(ArrayList::new).collect(Collectors.toList());
+        copy.noiseOctaves = noiseOctaves.stream().map(ArrayList::new).collect(Collectors.toList());
         return copy;
     }
 
     public List<String> octavesToStringList() {
-        return octaves.stream()
+        return noiseOctaves.stream()
                 .map(octave -> octave.stream().map(Object::toString).collect(Collectors.joining(OCTAVE_DELIMITER)))
                 .toList();
     }
@@ -162,7 +161,7 @@ public class CloudPreset extends AbstractPresetConfig {
             if (octaves.isEmpty()) throw new IllegalArgumentException("Octaves cannot be empty");
 
             try {
-                this.octaves = octaves.stream()
+                this.noiseOctaves = octaves.stream()
                         .map(octave -> Arrays.stream(COMMA_REGEX.split(octave))
                                 .map(Integer::valueOf).toList()).toList();
             } catch (NumberFormatException e) {

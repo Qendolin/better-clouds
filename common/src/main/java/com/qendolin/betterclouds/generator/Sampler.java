@@ -50,7 +50,7 @@ public class Sampler {
 
         regionNoise = new SimplexNoise(regionRandom);
         coverageNoise = new SimplexNoise(random);
-        detailNoises = options.octaves
+        detailNoises = options.noiseOctaves
                 .stream().map(octave -> createDetailNoise(random, octave)).toList();
     }
 
