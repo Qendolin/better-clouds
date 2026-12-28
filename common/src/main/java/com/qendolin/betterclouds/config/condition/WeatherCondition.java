@@ -6,11 +6,13 @@ import dev.isxander.yacl3.api.NameableEnum;
 import dev.isxander.yacl3.api.Option;
 import dev.isxander.yacl3.api.OptionDescription;
 import dev.isxander.yacl3.gui.controllers.cycling.EnumController;
+import lombok.EqualsAndHashCode;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
 
+@EqualsAndHashCode
 public class WeatherCondition implements PresetCondition {
     public enum WeatherType implements NameableEnum {
         CLEAR, RAIN, THUNDER;
@@ -73,10 +75,5 @@ public class WeatherCondition implements PresetCondition {
                 .customController(option -> new EnumController<>(option, WeatherType.class))
                 .listener((option, _) -> option.applyValue())
                 .build();
-    }
-
-    @Override
-    public boolean equals(Object obj) {
-        return obj instanceof WeatherCondition c && weatherType.equals(c.weatherType);
     }
 }

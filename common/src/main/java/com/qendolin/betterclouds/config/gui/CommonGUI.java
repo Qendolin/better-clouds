@@ -23,11 +23,10 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import org.jspecify.annotations.NonNull;
 
 import java.util.*;
-import java.util.concurrent.atomic.AtomicReference;
-import java.util.stream.IntStream;
 
 import static com.qendolin.betterclouds.config.gui.ConfigGUI.*;
 
@@ -41,10 +40,12 @@ public class CommonGUI {
     private final ButtonOption removePresetButton;
     private final Option<Integer> conditionType;
     private final LabelOption presetConfigEval;
+    private final LabelOption conditionConfigEval;
 
     private final Config config;
     private final List<CloudPreset> presetsToBeDeleted = new ArrayList<>();
     private final Map<Option<?>, String> conditionDataTypeIds = new IdentityHashMap<>();
+    private ConditionalConflict currentConflict;
     @Setter
     private Runnable conditionVisibilityListener = () -> {
     };
@@ -54,7 +55,6 @@ public class CommonGUI {
 
         OptionGroup.Builder conditionGroup = OptionGroup.createBuilder()
                 .name(groupLabel("condition"))
-                .option(LabelOption.createBuilder().line(Component.literal("")).build())
                 .option(conditionType = createOption(int.class, "conditionType")
                         .binding(PresetConditions.indexOf(defaults.selectedCondition()),
                                 () -> PresetConditions.indexOf(config.selectedCondition()),
@@ -75,11 +75,13 @@ public class CommonGUI {
                             syncPresetOptions();
                             refreshConditionalPresets();
                         })
-                        .build());
+                        .build())
+                .option(conditionConfigEval = LabelOption.createBuilder().line(Component.literal("")).build());
 
         for (String typeId : PresetConditions.typeIds()) {
             Optional.ofNullable(PresetConditions.create(typeId).getOptionGUI(config)).ifPresent(option -> {
                 conditionDataTypeIds.put(option, typeId);
+                option.addListener((_, _) -> evaluateLabels());
                 conditionGroup.option(option);
             });
         }
@@ -113,7 +115,7 @@ public class CommonGUI {
                                                 return Component.translatable(LANG_KEY_PREFIX + ".entry.cloudPreset.untitled")
                                                         .withStyle(style -> style.withColor(ChatFormatting.GRAY).withItalic(true).withStrikethrough(deleted));
                                             } else if (!preset.editable) {
-                                                return Component.literal(preset.title + " §7(§obuilt-in§r§7)§r");
+                                                return Component.literal(preset.title).append(Component.translatable(LANG_KEY_PREFIX + ".entry.cloudPreset.label.built-in"));
                                             } else {
                                                 return Component.literal(preset.title).withStyle(style -> style.withStrikethrough(deleted));
                                             }
@@ -132,6 +134,7 @@ public class CommonGUI {
                                             CloudPreset current = config.selectedCloudPreset();
                                             if (current.editable && !isDefaultPreset(current)) {
                                                 current.title = val;
+                                                evaluateLabels();
                                             }
                                         })
                                         .customController(StringController::new)
@@ -205,17 +208,88 @@ public class CommonGUI {
                 .build();
         ((ListOptionDuck) conditionalPresets).betterclouds$setForceExpanded(true);
         syncPresetOptions();
+        evaluateLabels();
     }
 
     private void evaluateLabels() {
-        var preset = config.savedPresets.get(config.selectedPreset);
-        presetConfigEval.requestSet(
-                config.conditionalPresetFor(preset) != null ?
-                        preset.equals(config.preset()) ?
-                                Component.translatable(LANG_KEY_PREFIX + ".entry.cloudPreset.label.active") :
-                                Component.translatable(LANG_KEY_PREFIX + ".entry.cloudPreset.label.inactive") :
-                        Component.translatable(LANG_KEY_PREFIX + ".entry.cloudPreset.label.unused")
-        );
+        if (presetConfigEval != null) {
+            var preset = config.savedPresets.get(config.selectedPreset);
+            presetConfigEval.requestSet(
+                    config.conditionalPresetFor(preset) != null ?
+                            preset.equals(config.preset()) ?
+                                    Component.translatable(LANG_KEY_PREFIX + ".entry.cloudPreset.label.active") :
+                                    Component.translatable(LANG_KEY_PREFIX + ".entry.cloudPreset.label.inactive") :
+                            Component.translatable(LANG_KEY_PREFIX + ".entry.cloudPreset.label.unused")
+            );
+        }
+
+        if (conditionConfigEval != null) {
+            currentConflict = findConflict();
+            if (currentConflict != null) {
+                conditionConfigEval.requestSet(Component.translatable(
+                        LANG_KEY_PREFIX + ".entry.conditionalPreset.label.conflict",
+                        presetDisplayName(currentConflict.first()),
+                        presetDisplayName(currentConflict.second()),
+                        presetDisplayName(currentConflict.neverApplied())
+                ));
+            } else {
+                conditionConfigEval.requestSet(Component.translatable(
+                        LANG_KEY_PREFIX + ".entry.conditionalPreset.label.valid"
+                ));
+            }
+        }
+    }
+
+    /**
+     * a conflict exists if:
+     * two conditions are equal (class and data is the same)
+     * a condition has a lower priority than an always condition
+     */
+    private ConditionalConflict findConflict() {
+        List<ConditionalPreset> conditionals = config.conditionalPresets;
+        int alwaysIndex = -1;
+        for (int i = 0; i < conditionals.size(); i++) {
+            ConditionalPreset current = conditionals.get(i);
+            PresetCondition currentCondition = conditionOf(current);
+            for (int j = 0; j < i; j++) {
+                if (conditionOf(conditionals.get(j)).equals(currentCondition)) {
+                    return new ConditionalConflict(conditionals.get(j), current, current);
+                }
+            }
+            if (alwaysIndex >= 0) {
+                return new ConditionalConflict(conditionals.get(alwaysIndex), current, current);
+            }
+            if (currentCondition instanceof AlwaysCondition) {
+                alwaysIndex = i;
+            }
+        }
+        return null;
+    }
+
+    private static PresetCondition conditionOf(ConditionalPreset conditional) {
+        return conditional.condition == null ? new AlwaysCondition() : conditional.condition;
+    }
+
+    private String presetDisplayName(ConditionalPreset conditional) {
+        CloudPreset preset = config.findSavedPreset(conditional.presetKey);
+        if (preset == null) {
+            return conditional.presetKey == null
+                    ? Component.translatable(LANG_KEY_PREFIX + ".entry.cloudPreset.untitled").getString()
+                    : conditional.presetKey;
+        }
+        if (preset.title == null || preset.title.isBlank()) {
+            return Component.translatable(LANG_KEY_PREFIX + ".entry.cloudPreset.untitled").getString();
+        }
+        return preset.title;
+    }
+
+    private boolean isConflicting(ConditionalPreset conditional) {
+        return currentConflict != null
+                && (currentConflict.first() == conditional || currentConflict.second() == conditional);
+    }
+
+    private record ConditionalConflict(ConditionalPreset first, ConditionalPreset second,
+                                       ConditionalPreset neverApplied) {
     }
 
     private boolean isConditionOption(Option<?> option) {
@@ -268,7 +342,7 @@ public class CommonGUI {
     }
 
     public boolean isSelectedPreset(CloudPreset preset) {
-        return config.selectedPreset >= 0
+        return preset != null && config.selectedPreset >= 0
                 && config.selectedPreset < config.savedPresets.size()
                 && config.savedPresets.get(config.selectedPreset) == preset;
     }
@@ -408,16 +482,7 @@ public class CommonGUI {
         @Override
         public Component formatValue() {
             CloudPreset preset = preset();
-            Component text;
-            if (preset == null) {
-                text = Component.literal(conditional.presetKey == null ? "" : conditional.presetKey)
-                        .withStyle(style -> style.withColor(ChatFormatting.GRAY).withItalic(true));
-            } else if (preset.title == null || preset.title.isBlank()) {
-                text = Component.translatable(LANG_KEY_PREFIX + ".entry.cloudPreset.untitled")
-                        .withStyle(style -> style.withColor(ChatFormatting.GRAY).withItalic(true));
-            } else {
-                text = Component.literal(preset.title);
-            }
+
             var entries = gui.conditionalPresets.options();
             int index = -1;
             for (int i = 0; i < entries.size(); i++) {
@@ -431,10 +496,24 @@ public class CommonGUI {
                 priority += entries.get(i).pendingValue().condition.getClass().equals(entries.get(i - 1).pendingValue().condition.getClass()) ? 0 : 1;
             }
 
-            text = Component.translatable(LANG_KEY_PREFIX + ".entry.conditionalPresets.position", priority).append(text);
-            if (preset != null && gui.isPendingDeletion(preset)) {
-                text = text.copy().withStyle(style -> style.withStrikethrough(true));
+            MutableComponent text = Component.translatable(LANG_KEY_PREFIX + ".entry.conditionalPreset.label.priority", priority);
+
+            if (preset == null) {
+                text.append(Component.literal(conditional.presetKey == null ? "" : conditional.presetKey))
+                        .withStyle(style -> style.withColor(ChatFormatting.GRAY).withItalic(true));
+            } else if (preset.title == null || preset.title.isBlank()) {
+                text.append(Component.translatable(LANG_KEY_PREFIX + ".entry.cloudPreset.untitled"))
+                        .withStyle(style -> style.withColor(ChatFormatting.GRAY).withItalic(true));
+            } else {
+                text.append(Component.literal(preset.title));
             }
+
+            if (gui.isSelectedPreset(preset))
+                text.append(Component.translatable(LANG_KEY_PREFIX + ".entry.conditionalPreset.label.selected"));
+            if (gui.isConflicting(conditional))
+                text.append(Component.translatable(LANG_KEY_PREFIX + ".entry.conditionalPreset.label.conflicting"));
+            if (preset != null && gui.isPendingDeletion(preset))
+                text.withStyle(style -> style.withStrikethrough(true));
             return text;
         }
 
@@ -460,10 +539,14 @@ public class CommonGUI {
             hovered = isMouseOver(mouseX, mouseY);
             Dimension<Integer> dim = getDimension();
             boolean available = isAvailable();
-            CloudPreset preset = control.preset();
-            boolean selected = preset != null && control.gui.isSelectedPreset(preset);
-            if (selected) drawRainbowGradient(context, dim.x(), dim.y(), dim.xLimit(), dim.yLimit());
-            else drawButtonRect(context, dim.x(), dim.y(), dim.xLimit(), dim.yLimit(), hovered || focused, available);
+            boolean selected = control.gui.isSelectedPreset(control.preset());
+            if (control.gui.isConflicting(control.conditional)) {
+                context.fill(dim.x(), dim.y(), dim.xLimit(), dim.yLimit(), 0x80FF8C00);
+            } else if (selected) {
+                context.fill(dim.x(), dim.y(), dim.xLimit(), dim.yLimit(), 0x8099CCFF);
+            } else {
+                drawButtonRect(context, dim.x(), dim.y(), dim.xLimit(), dim.yLimit(), hovered || focused, available);
+            }
 
             Component title = control.formatValue();
             Component condition = control.formatCondition();
