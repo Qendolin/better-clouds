@@ -66,12 +66,12 @@ public class PresetLoader<T extends AbstractPresetConfig> implements PreparableR
 
     public Map<String, T> defaultPresets() {
         if (presets == null) return Map.of();
-        return Map.copyOf(presets);
+        return new LinkedHashMap<>(presets);
     }
 
     public Map<String, PresetCondition> defaultConditions() {
         if (presetConditions == null) return Map.of();
-        return Map.copyOf(presetConditions);
+        return new LinkedHashMap<>(presetConditions);
     }
 
     @Override
@@ -86,8 +86,8 @@ public class PresetLoader<T extends AbstractPresetConfig> implements PreparableR
 
     private CompletableFuture<LoadedPresets<T>> loadWithConditions(ResourceManager manager, Executor executor) {
         return CompletableFuture.supplyAsync(() -> {
-            Map<String, T> mergedPresets = new HashMap<>();
-            Map<String, PresetCondition> mergedConditions = new HashMap<>();
+            Map<String, T> mergedPresets = new LinkedHashMap<>();
+            Map<String, PresetCondition> mergedConditions = new LinkedHashMap<>();
             for (Resource resource : manager.getResourceStack(resourceId)) {
                 try (BufferedReader reader = resource.openAsReader()) {
                     JsonElement root = JsonParser.parseReader(reader);

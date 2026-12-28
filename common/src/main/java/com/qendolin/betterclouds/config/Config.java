@@ -177,7 +177,7 @@ public class Config {
     }
 
     private CloudPreset activePreset() {
-        for (ConditionalPreset conditional : conditionalPresets.reversed()) {
+        for (ConditionalPreset conditional : conditionalPresets) {
             PresetCondition condition = conditional.condition == null ? new AlwaysCondition() : conditional.condition;
             if (!condition.shouldApply()) continue;
             CloudPreset preset = findSavedPreset(conditional.presetKey);

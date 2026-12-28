@@ -50,6 +50,8 @@ dependencies {
 
     implementation("com.terraformersmc:modmenu:${property("deps.modmenu")}")
     implementation("maven.modrinth:1eAoo2KR:${property("deps.yacl")}")
+    implementation("maven.modrinth:AANobbMI:${property("deps.sodium")}-fabric")
+    implementation("maven.modrinth:YL57xq9U:${property("deps.iris")}-fabric")
 
     compileOnly("maven.modrinth:KJe6y9Eu:${property("deps.fabric_seasons")}")
 

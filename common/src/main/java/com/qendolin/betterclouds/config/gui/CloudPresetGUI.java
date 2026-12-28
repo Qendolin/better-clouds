@@ -27,13 +27,9 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.IdentityHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.stream.IntStream;
 
 import static com.qendolin.betterclouds.config.gui.ConfigGUI.*;
 
@@ -426,6 +422,15 @@ public class CloudPresetGUI {
             } else {
                 text = Component.literal(preset.title);
             }
+            var entries = gui.conditionalPresets.options();
+            int index = IntStream.range(0, entries.size()).filter(ind -> entries.get(ind).pendingValue().equals(conditional)).findFirst().orElse(-1);
+            AtomicReference<Class<? extends PresetCondition>> last = new AtomicReference<>();
+            int priority = IntStream.range(0, index + 1).map(ind -> {
+                var currentConditionType = entries.get(ind).pendingValue().condition.getClass();
+                return currentConditionType.equals(last.getAndSet(currentConditionType)) ? 0 : 1;
+            }).sum();
+
+            text = Component.translatable(LANG_KEY_PREFIX + ".entry.conditionalPresets.position", priority).append(text);
             if (preset != null && gui.isPendingDeletion(preset)) {
                 text = text.copy().withStyle(style -> style.withStrikethrough(true));
             }
