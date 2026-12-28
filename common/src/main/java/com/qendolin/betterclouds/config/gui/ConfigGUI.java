@@ -5,25 +5,20 @@ import com.qendolin.betterclouds.config.Config;
 import com.qendolin.betterclouds.config.ConfigManager;
 import com.qendolin.betterclouds.gui.ConfigScreen;
 import com.qendolin.betterclouds.gui.YACLOptionBuilder;
-import dev.isxander.yacl3.api.ButtonOption;
-import dev.isxander.yacl3.api.ConfigCategory;
-import dev.isxander.yacl3.api.LabelOption;
-import dev.isxander.yacl3.api.ListOption;
-import dev.isxander.yacl3.api.Option;
-import dev.isxander.yacl3.api.OptionGroup;
-import dev.isxander.yacl3.api.OptionDescription;
-import dev.isxander.yacl3.api.YetAnotherConfigLib;
+import dev.isxander.yacl3.api.*;
+import dev.isxander.yacl3.api.controller.ControllerBuilder;
 import dev.isxander.yacl3.gui.controllers.slider.IntegerSliderController;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import java.util.function.*;
 
 public class ConfigGUI {
     public static final String LANG_KEY_PREFIX = BetterCloudsStatic.MODID + ".config";
+    static final List<Option<?>> PRESET_OPTIONS = new ObjectArrayList<>();
     private static final Map<String, Identifier> OPTION_IMAGES = Map.ofEntries(
             Map.entry("colorVariationFactor", optionImage("color_variation")),
             Map.entry("fuzziness", optionImage("fuzziness")),
@@ -49,24 +44,19 @@ public class ConfigGUI {
 
     public static ConfigScreen create(Screen parent) {
         YetAnotherConfigLib yacl = YetAnotherConfigLib.create(ConfigManager.handler(), (defaults, config, builder) -> {
+            PRESET_OPTIONS.clear();
             CommonGUI commonGUI = new CommonGUI(defaults, config);
             AppearanceGUI appearanceGUI = new AppearanceGUI(defaults, config);
             GenerationGUI generationGUI = new GenerationGUI(defaults, config);
             TechnicalGUI technicalGUI = new TechnicalGUI(defaults, config);
-
-            List<Option<?>> presetOptions = new ArrayList<>();
-            collectPresetOptions(presetOptions, commonGUI.category, commonGUI.cloudPresetGUI);
-            collectPresetOptions(presetOptions, appearanceGUI.category, commonGUI.cloudPresetGUI);
-            collectPresetOptions(presetOptions, generationGUI.category, commonGUI.cloudPresetGUI);
-            collectPresetOptions(presetOptions, technicalGUI.category, commonGUI.cloudPresetGUI);
-            commonGUI.cloudPresetGUI.setPresetOptions(presetOptions);
+            commonGUI.syncPresetOptions();
 
             return builder
                     .save(() -> {
-                        commonGUI.cloudPresetGUI.onSave();
+                        commonGUI.onSave();
                         ConfigManager.handler().save();
                     })
-                    .screenInit(screen -> commonGUI.cloudPresetGUI.setConditionVisibilityListener(
+                    .screenInit(screen -> commonGUI.setConditionVisibilityListener(
                             () -> ((ConfigScreen) screen).repositionOptions()))
                     .title(Component.translatable(LANG_KEY_PREFIX + ".title"))
                     .category(commonGUI.category)
@@ -77,31 +67,18 @@ public class ConfigGUI {
         return new ConfigScreen(yacl, parent);
     }
 
-    private static void collectPresetOptions(List<Option<?>> options, ConfigCategory category, CloudPresetGUI presetGUI) {
-        for (OptionGroup group : category.groups()) {
-            if (group == presetGUI.conditionalPresets) {
-                continue;
-            }
-            if (group instanceof ListOption<?> listOption) {
-                options.add(listOption);
-                continue;
-            }
-            for (Option<?> option : group.options()) {
-                if (option instanceof LabelOption || option instanceof ButtonOption) {
-                    continue;
-                }
-                if (option == presetGUI.selectedPreset) {
-                    continue;
-                }
-                if (presetGUI.isGlobalOption(option)) {
-                    continue;
-                }
-                if (option.name().equals(optionLabel("cloudDistance"))) {
-                    continue;
-                }
-                options.add(option);
-            }
-        }
+    static <T> YACLOptionBuilder<T> presetOption(Class<T> typeClass, String key) {
+        return presetOption(typeClass, key, true);
+    }
+
+    static <T> YACLOptionBuilder<T> presetOption(Class<T> typeClass, String key, boolean hasDescription) {
+        return createOption(typeClass, key, hasDescription).onBuild(PRESET_OPTIONS::add);
+    }
+
+    static <T> ListOption.Builder<T> presetListOption(String key) {
+        return new PresetListOptionBuilder<>(ListOption.<T>createBuilder()
+                .name(groupLabel(key))
+                .description(OptionDescription.of(groupDescription(key))));
     }
 
     static <T> YACLOptionBuilder<T> createOption(Class<T> typeClass, String key) {
@@ -177,5 +154,140 @@ public class ConfigGUI {
 
     static Component groupDescription(String key) {
         return Component.translatable(LANG_KEY_PREFIX + ".group." + key + ".description");
+    }
+
+    private static final class PresetListOptionBuilder<T> implements ListOption.Builder<T> {
+        private final ListOption.Builder<T> delegate;
+
+        private PresetListOptionBuilder(ListOption.Builder<T> delegate) {
+            this.delegate = delegate;
+        }
+
+        @Override
+        public ListOption.Builder<T> name(Component name) {
+            delegate.name(name);
+            return this;
+        }
+
+        @Override
+        public ListOption.Builder<T> description(OptionDescription description) {
+            delegate.description(description);
+            return this;
+        }
+
+        @Override
+        public ListOption.Builder<T> initial(Supplier<T> initial) {
+            delegate.initial(initial);
+            return this;
+        }
+
+        @Override
+        public ListOption.Builder<T> initial(T initial) {
+            delegate.initial(initial);
+            return this;
+        }
+
+        @Override
+        public ListOption.Builder<T> controller(Function<Option<T>, ControllerBuilder<T>> controller) {
+            delegate.controller(controller);
+            return this;
+        }
+
+        @Override
+        public ListOption.Builder<T> customController(Function<ListOptionEntry<T>, Controller<T>> control) {
+            delegate.customController(control);
+            return this;
+        }
+
+        @Override
+        public ListOption.Builder<T> state(StateManager<List<T>> stateManager) {
+            delegate.state(stateManager);
+            return this;
+        }
+
+        @Override
+        public ListOption.Builder<T> binding(Binding<List<T>> binding) {
+            delegate.binding(binding);
+            return this;
+        }
+
+        @Override
+        public ListOption.Builder<T> binding(List<T> def, Supplier<List<T>> getter, Consumer<List<T>> setter) {
+            delegate.binding(def, getter, setter);
+            return this;
+        }
+
+        @Override
+        public ListOption.Builder<T> available(boolean available) {
+            delegate.available(available);
+            return this;
+        }
+
+        @Override
+        public ListOption.Builder<T> minimumNumberOfEntries(int minimum) {
+            delegate.minimumNumberOfEntries(minimum);
+            return this;
+        }
+
+        @Override
+        public ListOption.Builder<T> maximumNumberOfEntries(int maximum) {
+            delegate.maximumNumberOfEntries(maximum);
+            return this;
+        }
+
+        @Override
+        public ListOption.Builder<T> insertEntriesAtEnd(boolean insertEntriesAtEnd) {
+            delegate.insertEntriesAtEnd(insertEntriesAtEnd);
+            return this;
+        }
+
+        @Override
+        public ListOption.Builder<T> flag(OptionFlag... flags) {
+            delegate.flag(flags);
+            return this;
+        }
+
+        @Override
+        public ListOption.Builder<T> flags(Collection<OptionFlag> flags) {
+            delegate.flags(flags);
+            return this;
+        }
+
+        @Override
+        public ListOption.Builder<T> collapsed(boolean collapsed) {
+            delegate.collapsed(collapsed);
+            return this;
+        }
+
+        @Override
+        public ListOption.Builder<T> addListener(OptionEventListener<List<T>> listener) {
+            delegate.addListener(listener);
+            return this;
+        }
+
+        @Override
+        public ListOption.Builder<T> addListeners(Collection<OptionEventListener<List<T>>> listeners) {
+            delegate.addListeners(listeners);
+            return this;
+        }
+
+        @Override
+        public ListOption.Builder<T> listener(BiConsumer<Option<List<T>>, List<T>> listener) {
+            delegate.listener(listener);
+            return this;
+        }
+
+        @Override
+        public ListOption.Builder<T> listeners(Collection<BiConsumer<Option<List<T>>, List<T>>> listeners) {
+            delegate.listeners(listeners);
+            return this;
+        }
+
+        @Override
+        public ListOption<T> build() {
+            ListOption<T> option = delegate.build();
+            PRESET_OPTIONS.add(option);
+            return option;
+        }
     }
 }

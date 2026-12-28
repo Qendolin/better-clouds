@@ -25,27 +25,27 @@ public class AppearanceGUI {
                 .group(OptionGroup.createBuilder()
                         .name(groupLabel("appearance.geometry"))
                         .options(List.of(
-                                createOption(float.class, "sizeXZ")
+                                presetOption(float.class, "sizeXZ")
                                         .binding(defaults.preset().sizeXZ, () -> config.selectedCloudPreset().sizeXZ, val -> config.selectedCloudPreset().sizeXZ = val)
                                         .customController(opt -> new FloatSliderController(opt, 2, 64, 1))
                                         .build(),
-                                createOption(float.class, "sizeY")
+                                presetOption(float.class, "sizeY")
                                         .binding(defaults.preset().sizeY, () -> config.selectedCloudPreset().sizeY, val -> config.selectedCloudPreset().sizeY = val)
                                         .customController(opt -> new FloatSliderController(opt, 0, 32, 1))
                                         .build(),
-                                createOption(float.class, "scaleFalloffMin")
+                                presetOption(float.class, "scaleFalloffMin")
                                         .binding(defaults.preset().scaleFalloffMin, () -> config.selectedCloudPreset().scaleFalloffMin, val -> config.selectedCloudPreset().scaleFalloffMin = val)
                                         .customController(opt -> new FloatSliderController(opt, 0, 1, 0.05f, ConfigGUI::formatAsPercent))
                                         .build(),
-                                createOption(float.class, "travelSpeed")
+                                presetOption(float.class, "travelSpeed")
                                         .binding(defaults.preset().travelSpeed, () -> config.selectedCloudPreset().travelSpeed, val -> config.selectedCloudPreset().travelSpeed = val)
                                         .customController(opt -> new FloatSliderController(opt, 0, 0.4f, 0.005f, ConfigGUI::formatAsBlocksPerSecond))
                                         .build(),
-                                createOption(float.class, "windEffectFactor")
+                                presetOption(float.class, "windEffectFactor")
                                         .binding(defaults.preset().windEffectFactor, () -> config.selectedCloudPreset().windEffectFactor, val -> config.selectedCloudPreset().windEffectFactor = val)
                                         .customController(opt -> new FloatSliderController(opt, 0, 1, 0.05f, ConfigGUI::formatAsPercent))
                                         .build(),
-                                createOption(float.class, "windSpeedFactor")
+                                presetOption(float.class, "windSpeedFactor")
                                         .binding(defaults.preset().windSpeedFactor, () -> config.selectedCloudPreset().windSpeedFactor, val -> config.selectedCloudPreset().windSpeedFactor = val)
                                         .customController(opt -> new FloatSliderController(opt, 0, 1, 0.05f, ConfigGUI::formatAsPercent))
                                         .build()
@@ -54,39 +54,39 @@ public class AppearanceGUI {
                 .group(OptionGroup.createBuilder()
                         .name(groupLabel("appearance.color"))
                         .options(List.of(
-                                createOption(float.class, "opacity")
+                                presetOption(float.class, "opacity")
                                         .binding(defaults.preset().opacity, () -> config.selectedCloudPreset().opacity, val -> config.selectedCloudPreset().opacity = val)
                                         .customController(opt -> new FloatSliderController(opt, 0, 1, 0.01f, ConfigGUI::formatAsPercent))
                                         .build(),
-                                createOption(float.class, "opacityFalloff")
+                                presetOption(float.class, "opacityFalloff")
                                         .binding(defaults.preset().opacityFalloff, () -> config.selectedCloudPreset().opacityFalloff, val -> config.selectedCloudPreset().opacityFalloff = val)
                                         .customController(opt -> new FloatSliderController(opt, 0, 3, 0.1f))
                                         .build(),
-                                createOption(boolean.class, "depthTest")
+                                presetOption(boolean.class, "depthTest")
                                         .binding(defaults.preset().depthTest, () -> config.selectedCloudPreset().depthTest, val -> config.selectedCloudPreset().depthTest = val)
                                         .customController(TickBoxController::new)
                                         .build(),
-                                createOption(float.class, "colorVariationFactor")
+                                presetOption(float.class, "colorVariationFactor")
                                         .binding(defaults.preset().colorVariationFactor, () -> config.selectedCloudPreset().colorVariationFactor, val -> config.selectedCloudPreset().colorVariationFactor = val)
                                         .customController(opt -> new FloatSliderController(opt, 0, 1, 0.05f, ConfigGUI::formatAsPercent))
                                         .build(),
-                                createOption(float.class, "gamma")
+                                presetOption(float.class, "gamma")
                                         .binding(defaults.preset().gamma, () -> config.selectedCloudPreset().gamma, val -> config.selectedCloudPreset().gamma = val)
                                         .customController(opt -> new FloatSliderController(opt, -5, 5, 0.01f, ConfigGUI::formatAsTwoDecimals))
                                         .build(),
-                                createOption(float.class, "dayBrightness")
+                                presetOption(float.class, "dayBrightness")
                                         .binding(defaults.preset().dayBrightness, () -> config.selectedCloudPreset().dayBrightness, val -> config.selectedCloudPreset().dayBrightness = val)
                                         .customController(opt -> new FloatSliderController(opt, 0.1f, 4, 0.01f, ConfigGUI::formatAsPercent))
                                         .build(),
-                                createOption(float.class, "nightBrightness")
+                                presetOption(float.class, "nightBrightness")
                                         .binding(defaults.preset().nightBrightness, () -> config.selectedCloudPreset().nightBrightness, val -> config.selectedCloudPreset().nightBrightness = val)
                                         .customController(opt -> new FloatSliderController(opt, 0.1f, 4, 0.01f, ConfigGUI::formatAsPercent))
                                         .build(),
-                                createOption(float.class, "saturation")
+                                presetOption(float.class, "saturation")
                                         .binding(defaults.preset().saturation, () -> config.selectedCloudPreset().saturation, val -> config.selectedCloudPreset().saturation = val)
                                         .customController(opt -> new FloatSliderController(opt, 0, 2, 0.05f, ConfigGUI::formatAsPercent))
                                         .build(),
-                                createOption(Color.class, "topColor")
+                                presetOption(Color.class, "topColor")
                                         .binding(new Color(defaults.preset().topColorRed, defaults.preset().topColorGreen, defaults.preset().topColorBlue), () -> new Color(config.selectedCloudPreset().topColorRed, config.selectedCloudPreset().topColorGreen, config.selectedCloudPreset().topColorBlue), val -> {
                                             config.selectedCloudPreset().topColorRed = val.getRed() / 255f;
                                             config.selectedCloudPreset().topColorGreen = val.getGreen() / 255f;
@@ -94,7 +94,7 @@ public class AppearanceGUI {
                                         })
                                         .customController(ColorController::new)
                                         .build(),
-                                createOption(Color.class, "bottomColor")
+                                presetOption(Color.class, "bottomColor")
                                         .binding(new Color(defaults.preset().bottomColorRed, defaults.preset().bottomColorGreen, defaults.preset().bottomColorBlue), () -> new Color(config.selectedCloudPreset().bottomColorRed, config.selectedCloudPreset().bottomColorGreen, config.selectedCloudPreset().bottomColorBlue), val -> {
                                             config.selectedCloudPreset().bottomColorRed = val.getRed() / 255f;
                                             config.selectedCloudPreset().bottomColorGreen = val.getGreen() / 255f;
@@ -102,7 +102,7 @@ public class AppearanceGUI {
                                         })
                                         .customController(ColorController::new)
                                         .build(),
-                                createOption(float.class, "colorTransitionEnd")
+                                presetOption(float.class, "colorTransitionEnd")
                                         .binding(defaults.preset().colorTransitionEnd, () -> config.selectedCloudPreset().colorTransitionEnd, val -> config.selectedCloudPreset().colorTransitionEnd = val)
                                         .customController(opt -> new FloatSliderController(opt, 0f, 1f, 0.01f, ConfigGUI::formatAsPercent))
                                         .build()
@@ -111,23 +111,23 @@ public class AppearanceGUI {
                 .group(OptionGroup.createBuilder()
                         .name(groupLabel("appearance.sky"))
                         .options(List.of(
-                                createOption(boolean.class, "nearCloudFade")
+                                presetOption(boolean.class, "nearCloudFade")
                                         .binding(defaults.preset().nearCloudFade, () -> config.selectedCloudPreset().nearCloudFade, val -> config.selectedCloudPreset().nearCloudFade = val)
                                         .customController(TickBoxController::new)
                                         .build(),
-                                createOption(boolean.class, "celestialBodyHalo")
+                                presetOption(boolean.class, "celestialBodyHalo")
                                         .binding(defaults.preset().celestialBodyHalo, () -> config.selectedCloudPreset().celestialBodyHalo, val -> config.selectedCloudPreset().celestialBodyHalo = val)
                                         .customController(TickBoxController::new)
                                         .build(),
-                                createOption(float.class, "sunHaloSizeMultiplier")
+                                presetOption(float.class, "sunHaloSizeMultiplier")
                                         .binding(defaults.preset().sunHaloSizeMultiplier, () -> config.selectedCloudPreset().sunHaloSizeMultiplier, val -> config.selectedCloudPreset().sunHaloSizeMultiplier = val)
                                         .customController(opt -> new FloatSliderController(opt, 0.05f, 2, 0.01f, ConfigGUI::formatAsPercent))
                                         .build(),
-                                createOption(float.class, "moonHaloSizeMultiplier")
+                                presetOption(float.class, "moonHaloSizeMultiplier")
                                         .binding(defaults.preset().moonHaloSizeMultiplier, () -> config.selectedCloudPreset().moonHaloSizeMultiplier, val -> config.selectedCloudPreset().moonHaloSizeMultiplier = val)
                                         .customController(opt -> new FloatSliderController(opt, 0.05f, 2, 0.01f, ConfigGUI::formatAsPercent))
                                         .build(),
-                                createOption(int.class, "worldCurvatureSize")
+                                presetOption(int.class, "worldCurvatureSize")
                                         .binding(
                                                 Math.max(WORLD_CURVATURE_VALUES.indexOf(defaults.preset().worldCurvatureSize), 0),
                                                 () -> Math.max(WORLD_CURVATURE_VALUES.indexOf(config.selectedCloudPreset().worldCurvatureSize), 0),

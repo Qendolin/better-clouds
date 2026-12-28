@@ -39,6 +39,13 @@ public interface YACLOptionBuilder<T> {
      */
     YACLOptionBuilder<T> available(boolean available);
 
+    /**
+     * Registers a callback invoked with the built option.
+     *
+     * @param onBuild
+     */
+    YACLOptionBuilder<T> onBuild(@NotNull Consumer<Option<T>> onBuild);
+
     Option<T> build();
 
     /**

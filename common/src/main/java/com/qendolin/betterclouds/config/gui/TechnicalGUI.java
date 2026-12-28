@@ -35,15 +35,15 @@ public class TechnicalGUI {
                 .group(OptionGroup.createBuilder()
                         .name(groupLabel("technical"))
                         .options(List.of(
-                                createOption(boolean.class, "usePersistentBuffers")
+                                presetOption(boolean.class, "usePersistentBuffers")
                                         .binding(defaults.preset().usePersistentBuffers, () -> config.selectedCloudPreset().usePersistentBuffers, val -> config.selectedCloudPreset().usePersistentBuffers = val)
                                         .customController(TickBoxController::new)
                                         .build(),
-                                createOption(boolean.class, "useFrustumCulling")
+                                presetOption(boolean.class, "useFrustumCulling")
                                         .binding(defaults.preset().useFrustumCulling, () -> config.selectedCloudPreset().useFrustumCulling, val -> config.selectedCloudPreset().useFrustumCulling = val)
                                         .customController(TickBoxController::new)
                                         .build(),
-                                createOption(boolean.class, "useSamplerCaching")
+                                presetOption(boolean.class, "useSamplerCaching")
                                         .binding(defaults.preset().useSamplerCaching, () -> config.selectedCloudPreset().useSamplerCaching, val -> config.selectedCloudPreset().useSamplerCaching = val)
                                         .customController(TickBoxController::new)
                                         .build()
@@ -53,15 +53,13 @@ public class TechnicalGUI {
                         .name(groupLabel("technical.shader"))
                         .options(List.of(
                                 LabelOption.create(Component.translatable(LANG_KEY_PREFIX + ".text.shaders")),
-                                createOption(boolean.class, "irisSupport")
+                                presetOption(boolean.class, "irisSupport")
                                         .binding(defaults.preset().irisSupport, () -> config.selectedCloudPreset().irisSupport, val -> config.selectedCloudPreset().irisSupport = val)
                                         .customController(TickBoxController::new)
                                         .build()
                         ))
                         .build())
-                .group(ListOption.<String>createBuilder()
-                        .name(groupLabel("compat.dimensions"))
-                        .description(OptionDescription.of(groupDescription("compat.dimensions")))
+                .group(ConfigGUI.<String>presetListOption("compat.dimensions")
                         // Instant doesn't really work, probably a YACL bug
                         .state(StateManager.createInstant(
                                 defaults.preset().enabledDimensions.stream().map(key -> key.identifier().toString()).toList(),
@@ -77,7 +75,7 @@ public class TechnicalGUI {
                         .collapsed(true)
                         .option(LabelOption.create(optionLabel("sereneSeasons.info")))
                         .options(List.of(
-                                createOption(float.class, "sereneSeasons.transitionDays", true)
+                                presetOption(float.class, "sereneSeasons.transitionDays", true)
                                         .binding(defaultsSerene.transitionDays, () -> config.selectedCloudPreset().sereneSeasonsConfig.transitionDays, val -> config.selectedCloudPreset().sereneSeasonsConfig.transitionDays = val)
                                         .customController(opt -> new FloatFieldController(opt, 0, Float.MAX_VALUE, ConfigGUI::formatAsDays))
                                         .available(SereneSeasonsCompat.isActive())
@@ -100,7 +98,7 @@ public class TechnicalGUI {
     }
 
     private static Option<Float> createSereneCloudinessOption(float defaultValue, Supplier<Float> getter, Consumer<Float> setter, String key) {
-        return createOption(float.class, key, false)
+        return presetOption(float.class, key, false)
                 .binding(defaultValue, getter, setter)
                 .customController(opt -> new FloatSliderController(opt, 0, 2, 0.1f, ConfigGUI::formatAsTimes))
                 .available(SereneSeasonsCompat.isActive())

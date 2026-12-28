@@ -14,6 +14,8 @@ public class YACL36OptionBuilderImpl<T> implements YACLOptionBuilder<T> {
 
     private boolean instant;
     private Binding<T> binding;
+    private Consumer<Option<T>> onBuild = option -> {
+    };
 
     public YACL36OptionBuilderImpl(Option.Builder<T> delegate) {
         this.delegate = delegate;
@@ -48,7 +50,15 @@ public class YACL36OptionBuilderImpl<T> implements YACLOptionBuilder<T> {
         } else {
             delegate.stateManager(StateManager.createSimple(binding));
         }
-        return delegate.build();
+        Option<T> option = delegate.build();
+        onBuild.accept(option);
+        return option;
+    }
+
+    @Override
+    public YACLOptionBuilder<T> onBuild(@NotNull Consumer<Option<T>> onBuild) {
+        this.onBuild = this.onBuild.andThen(onBuild);
+        return this;
     }
 
     @Override
