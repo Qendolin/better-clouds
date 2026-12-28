@@ -140,7 +140,7 @@
   "betterclouds.config.group.compat.sereneSeasons.description" : "Options for interoperability with the mod \"Serene Seasons\"",
   "betterclouds.config.group.condition" : "Condition",
   "betterclouds.config.group.conditionalPresets" : "Conditional Presets",
-  "betterclouds.config.group.conditionalPresets.description" : "Presets that are automatically applied when their condition is met.\n\nConditions are evaluated eagerly from top to bottom, as denoted by the priority values (lower value = higher priority, i.e. P1 has priority over P2). Presets with the same §otype§r of condition (e.g. weather conditions matching different weather types) don't conflict, so they are effectively given the same priority.",
+  "betterclouds.config.group.conditionalPresets.description" : "Presets that are automatically applied when their condition is met.\n\nConditions are evaluated eagerly from top to bottom, as denoted by the priority values (lower value = higher priority, i.e. P1 has priority over P2).\n\nPresets with the same §otype§r of condition (e.g. weather conditions matching different weather types) don't conflict, so they are effectively given the same priority.",
   "betterclouds.config.group.generation.performance" : "Performance",
   "betterclouds.config.group.generation.visual" : "Visual",
   "betterclouds.config.group.noise.builder" : "Noise Builder",

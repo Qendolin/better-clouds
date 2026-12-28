@@ -419,12 +419,17 @@ public class CommonGUI {
                 text = Component.literal(preset.title);
             }
             var entries = gui.conditionalPresets.options();
-            int index = IntStream.range(0, entries.size()).filter(ind -> entries.get(ind).pendingValue().equals(conditional)).findFirst().orElse(-1);
-            AtomicReference<Class<? extends PresetCondition>> last = new AtomicReference<>();
-            int priority = IntStream.range(0, index + 1).map(ind -> {
-                var currentConditionType = entries.get(ind).pendingValue().condition.getClass();
-                return currentConditionType.equals(last.getAndSet(currentConditionType)) ? 0 : 1;
-            }).sum();
+            int index = -1;
+            for (int i = 0; i < entries.size(); i++) {
+                if (entries.get(i).pendingValue().equals(conditional)) {
+                    index = i;
+                    break;
+                }
+            }
+            int priority = 1;
+            for (int i = 1; i < index + 1; i++) {
+                priority += entries.get(i).pendingValue().condition.getClass().equals(entries.get(i - 1).pendingValue().condition.getClass()) ? 0 : 1;
+            }
 
             text = Component.translatable(LANG_KEY_PREFIX + ".entry.conditionalPresets.position", priority).append(text);
             if (preset != null && gui.isPendingDeletion(preset)) {
