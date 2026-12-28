@@ -37,7 +37,8 @@ public class CommonGUI {
                 cloudPresetGUI.presetTitle,
                 cloudPresetGUI.description,
                 cloudPresetGUI.copyPresetButton,
-                cloudPresetGUI.removePresetButton
+                cloudPresetGUI.removePresetButton,
+                cloudPresetGUI.presetConfigEval
         );
         List<Option<?>> conditionGroupOptions = new ArrayList<>(cloudPresetGUI.conditionOptions);
 

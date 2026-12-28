@@ -2,30 +2,26 @@ package com.qendolin.betterclouds.config.gui;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.qendolin.betterclouds.config.Config;
-import com.qendolin.betterclouds.config.condition.AlwaysCondition;
-import com.qendolin.betterclouds.config.condition.PresetCondition;
-import com.qendolin.betterclouds.config.condition.PresetConditions;
-import com.qendolin.betterclouds.config.condition.WeatherCondition;
+import com.qendolin.betterclouds.config.condition.*;
 import com.qendolin.betterclouds.config.preset.CloudPreset;
 import com.qendolin.betterclouds.config.preset.ConditionalPreset;
 import com.qendolin.betterclouds.gui.CustomButtonOption;
 import com.qendolin.betterclouds.gui.SelectDropdownController;
-import com.qendolin.betterclouds.mixin.duck.ListOptionDuck;
-import com.qendolin.betterclouds.mixin.duck.OptionDuck;
-import com.qendolin.betterclouds.mixin.duck.StringControllerDuck;
+import com.qendolin.betterclouds.mixin.duck.*;
 import dev.isxander.yacl3.api.*;
 import dev.isxander.yacl3.api.utils.Dimension;
 import dev.isxander.yacl3.gui.AbstractWidget;
-import dev.isxander.yacl3.gui.utils.GuiUtils;
 import dev.isxander.yacl3.gui.YACLScreen;
 import dev.isxander.yacl3.gui.controllers.ControllerWidget;
 import dev.isxander.yacl3.gui.controllers.string.StringController;
+import dev.isxander.yacl3.gui.utils.GuiUtils;
 import lombok.Setter;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
+import org.jspecify.annotations.NonNull;
 
 import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
@@ -40,9 +36,12 @@ public class CloudPresetGUI {
     public final ButtonOption copyPresetButton;
     public final ButtonOption removePresetButton;
     public final Option<Integer> conditionType;
+    public final LabelOption presetConfigEval;
+
     public final List<Option<?>> conditionDataOptions = new ArrayList<>();
     public final List<Option<?>> conditionOptions = new ArrayList<>();
     public final ListOption<ConditionalPreset> conditionalPresets;
+    public final LabelOption conditionConfigEval;
 
     private final Config config;
     private final List<CloudPreset> presetsToBeDeleted = new ArrayList<>();
@@ -50,7 +49,8 @@ public class CloudPresetGUI {
     private final Map<Option<?>, String> conditionDataTypeIds = new IdentityHashMap<>();
     private final Set<Option<?>> globalOptions = Collections.newSetFromMap(new IdentityHashMap<>());
     @Setter
-    private Runnable conditionVisibilityListener = () -> {};
+    private Runnable conditionVisibilityListener = () -> {
+    };
 
     public CloudPresetGUI(Config defaults, Config config) {
         this.config = config;
@@ -137,6 +137,9 @@ public class CloudPresetGUI {
                 })
                 .build();
 
+        this.presetConfigEval = LabelOption.createBuilder().line(Component.literal("")).build();
+        this.conditionConfigEval = LabelOption.createBuilder().line(Component.literal("")).build();
+
         this.conditionType = createOption(int.class, "conditionType")
                 .binding(PresetConditions.indexOf(defaults.selectedCondition()),
                         () -> PresetConditions.indexOf(config.selectedCondition()),
@@ -158,7 +161,7 @@ public class CloudPresetGUI {
                     refreshConditionalPresets();
                 })
                 .build();
-        conditionOptions.add(conditionType);
+        conditionOptions.addAll(List.of(conditionConfigEval, conditionType));
 
         for (String typeId : PresetConditions.typeIds()) {
             PresetCondition prototype = PresetConditions.create(typeId);
@@ -172,13 +175,16 @@ public class CloudPresetGUI {
         this.conditionalPresets = ListOption.<ConditionalPreset>createBuilder()
                 .name(groupLabel("conditionalPresets"))
                 .description(OptionDescription.of(groupDescription("conditionalPresets")))
-                .state(StateManager.createInstant(
+                .state(StateManager.createSimple(
                         config.conditionalPresets,
                         () -> config.conditionalPresets,
                         p -> config.conditionalPresets = new ArrayList<>(p)
                 ))
                 .initial(this::createConditionalPreset)
-                .listener((option, _) -> option.applyValue())
+                .listener((option, _) -> {
+                    option.applyValue();
+                    evaluateLabels();
+                })
                 .customController(entry -> new ConditionalPresetRowController(this, entry))
                 .collapsed(false)
                 .insertEntriesAtEnd(false)
@@ -187,7 +193,7 @@ public class CloudPresetGUI {
                 .build();
         ListOptionDuck conditionalPresetsDuck = (ListOptionDuck) conditionalPresets;
         conditionalPresetsDuck.betterclouds$setForceExpanded(true);
-        updateNonResponsiveOptions();
+        syncPresetOptions();
     }
 
     public void addGlobalOptions(Option<?>... options) {
@@ -212,7 +218,18 @@ public class CloudPresetGUI {
             }
             presetOptions.add(option);
         }
-        updateNonResponsiveOptions();
+        syncPresetOptions();
+    }
+
+    private void evaluateLabels() {
+        var preset = config.savedPresets.get(config.selectedPreset);
+        presetConfigEval.requestSet(
+                config.conditionalPresetFor(preset) != null ?
+                        preset.equals(config.preset()) ?
+                                Component.translatable(LANG_KEY_PREFIX + ".entry.cloudPreset.label.active") :
+                                Component.translatable(LANG_KEY_PREFIX + ".entry.cloudPreset.label.inactive") :
+                        Component.translatable(LANG_KEY_PREFIX + ".entry.cloudPreset.label.unused")
+        );
     }
 
     private boolean isConditionOption(Option<?> option) {
@@ -284,6 +301,7 @@ public class CloudPresetGUI {
     private void refreshConditionalPresets() {
         if (conditionalPresets == null) return;
         conditionalPresets.requestSet(config.conditionalPresets);
+        evaluateLabels();
     }
 
     private void setPresetDescription() {
@@ -297,10 +315,6 @@ public class CloudPresetGUI {
     }
 
     private void syncPresetOptions() {
-        updateNonResponsiveOptions();
-    }
-
-    private void updateNonResponsiveOptions() {
         CloudPreset current = config.selectedCloudPreset();
         boolean editable = current.editable;
         boolean canEditTitle = editable && !isDefaultPreset(current);
@@ -389,10 +403,6 @@ public class CloudPresetGUI {
             this.gui = gui;
             this.entry = entry;
             this.conditional = entry.pendingValue();
-        }
-
-        public ConditionalPreset conditional() {
-            return conditional;
         }
 
         public CloudPreset preset() {
@@ -491,7 +501,7 @@ public class CloudPresetGUI {
         }
 
         @Override
-        public boolean keyPressed(KeyEvent event) {
+        public boolean keyPressed(@NonNull KeyEvent event) {
             if (!isFocused()) return false;
             return switch (event.key()) {
                 case InputConstants.KEY_RETURN, InputConstants.KEY_SPACE, InputConstants.KEY_NUMPADENTER -> {
