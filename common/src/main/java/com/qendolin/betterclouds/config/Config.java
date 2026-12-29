@@ -1,7 +1,6 @@
 package com.qendolin.betterclouds.config;
 
 import com.google.gson.*;
-import com.qendolin.betterclouds.BetterCloudsStatic;
 import com.qendolin.betterclouds.compat.BigGlobeCompat;
 import com.qendolin.betterclouds.compat.MiddleEarthCompat;
 import com.qendolin.betterclouds.config.condition.AlwaysCondition;
@@ -115,9 +114,8 @@ public class Config {
     @NotNull
     public CloudPreset selectedCloudPreset() {
         if (savedPresets.isEmpty()) {
-            CloudPreset fallback = fallbackPreset();
+            savedPresets.add(fallbackPreset());
             selectedPreset = 0;
-            return fallback;
         }
         selectedPreset = Math.clamp(selectedPreset, 0, savedPresets.size() - 1);
         return savedPresets.get(selectedPreset);
@@ -165,6 +163,10 @@ public class Config {
     }
 
     private CloudPreset activePreset() {
+        if (savedPresets.isEmpty()) {
+            savedPresets.add(fallbackPreset());
+            selectedPreset = 0;
+        }
         for (ConditionalPreset conditional : conditionalPresets) {
             PresetCondition condition = conditional.condition == null ? new AlwaysCondition() : conditional.condition;
             if (!condition.shouldApply()) continue;
@@ -173,7 +175,7 @@ public class Config {
         }
         CloudPreset defaultPreset = findSavedPreset(DEFAULT_PRESET_TITLE);
         if (defaultPreset != null) return defaultPreset;
-        return savedPresets.isEmpty() ? fallbackPreset() : savedPresets.getFirst();
+        return savedPresets.getFirst();
     }
 
     @NotNull
