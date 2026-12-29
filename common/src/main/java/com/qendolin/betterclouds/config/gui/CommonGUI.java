@@ -1,30 +1,20 @@
 package com.qendolin.betterclouds.config.gui;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import com.qendolin.betterclouds.config.Config;
 import com.qendolin.betterclouds.config.condition.*;
+import com.qendolin.betterclouds.config.gui.yacl.ConditionalPresetRowController;
 import com.qendolin.betterclouds.config.preset.CloudPreset;
 import com.qendolin.betterclouds.config.preset.ConditionalPreset;
 import com.qendolin.betterclouds.gui.CustomButtonOption;
 import com.qendolin.betterclouds.gui.SelectDropdownController;
 import com.qendolin.betterclouds.mixin.duck.*;
 import dev.isxander.yacl3.api.*;
-import dev.isxander.yacl3.api.utils.Dimension;
-import dev.isxander.yacl3.gui.AbstractWidget;
-import dev.isxander.yacl3.gui.YACLScreen;
 import dev.isxander.yacl3.gui.controllers.BooleanController;
-import dev.isxander.yacl3.gui.controllers.ControllerWidget;
 import dev.isxander.yacl3.gui.controllers.slider.IntegerSliderController;
 import dev.isxander.yacl3.gui.controllers.string.StringController;
-import dev.isxander.yacl3.gui.utils.GuiUtils;
 import lombok.Setter;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
-import org.jspecify.annotations.NonNull;
 
 import java.util.*;
 
@@ -42,7 +32,7 @@ public class CommonGUI {
     private final LabelOption presetConfigEval;
     private final LabelOption conditionConfigEval;
 
-    private final Config config;
+    public final Config config;
     private final List<CloudPreset> presetsToBeDeleted = new ArrayList<>();
     private final Map<Option<?>, String> conditionDataTypeIds = new IdentityHashMap<>();
     private ConditionalConflict currentConflict;
@@ -232,7 +222,7 @@ public class CommonGUI {
         return conditional.condition == null ? new AlwaysCondition() : conditional.condition;
     }
 
-    private static Component conditionSummary(PresetCondition condition) {
+    public static Component conditionSummary(PresetCondition condition) {
         if (condition instanceof WeatherCondition weather) {
             return Component.translatable(LANG_KEY_PREFIX + ".entry.conditionType.option.weather")
                     .append(": ")
@@ -316,7 +306,7 @@ public class CommonGUI {
         return preset.title;
     }
 
-    private boolean isConflicting(ConditionalPreset conditional) {
+    public boolean isConflicting(ConditionalPreset conditional) {
         return currentConflict != null
                 && (currentConflict.first() == conditional || currentConflict.second() == conditional);
     }
@@ -364,7 +354,7 @@ public class CommonGUI {
         return new ConditionalPreset(preset.title, new WeatherCondition(WeatherCondition.WeatherType.CLEAR));
     }
 
-    private void selectPreset(CloudPreset preset) {
+    public void selectPreset(CloudPreset preset) {
         int index = indexOfPreset(preset);
         if (index < 0) return;
         config.selectedPreset = index;
@@ -413,14 +403,12 @@ public class CommonGUI {
             duplicateTitle = null;
         }
         boolean editable = current.editable;
-        boolean canEditTitle = editable;
         Component controlledMessage = Component.translatable(LANG_KEY_PREFIX + ".message.fieldControlledByCloudPreset");
 
         for (Option<?> option : PRESET_OPTIONS) {
             if (isConditionOption(option)) continue;
             option.forgetPendingValue();
-            boolean available = option == presetTitle ? canEditTitle : editable;
-            option.setAvailable(available);
+            option.setAvailable(editable);
             if (option instanceof ListOption<?> listOption) {
                 ((ListOptionDuck) listOption).betterclouds$setCollapsed(false);
                 continue;
@@ -430,7 +418,7 @@ public class CommonGUI {
         }
 
         if (presetTitle != null) {
-            presetTitle.setAvailable(canEditTitle);
+            presetTitle.setAvailable(editable);
         }
 
         if (conditionType != null) {
@@ -484,149 +472,5 @@ public class CommonGUI {
 
     private record ConditionalConflict(ConditionalPreset first, ConditionalPreset second,
                                        ConditionalPreset neverApplied) {
-    }
-
-    public static class ConditionalPresetRowController implements Controller<ConditionalPreset> {
-        private final CommonGUI gui;
-        private final ListOptionEntry<ConditionalPreset> entry;
-        private final ConditionalPreset conditional;
-
-        public ConditionalPresetRowController(CommonGUI gui, ListOptionEntry<ConditionalPreset> entry) {
-            this.gui = gui;
-            this.entry = entry;
-            this.conditional = entry.pendingValue();
-        }
-
-        public CloudPreset preset() {
-            return gui.config.findSavedPreset(conditional.presetKey);
-        }
-
-        public void select() {
-            CloudPreset preset = preset();
-            if (preset != null) gui.selectPreset(preset);
-        }
-
-        @Override
-        public Option<ConditionalPreset> option() {
-            return entry;
-        }
-
-        @Override
-        public Component formatValue() {
-            CloudPreset preset = preset();
-
-            var entries = gui.conditionalPresets.options();
-            int index = -1;
-            for (int i = 0; i < entries.size(); i++) {
-                if (entries.get(i).pendingValue().equals(conditional)) {
-                    index = i;
-                    break;
-                }
-            }
-            int priority = 1;
-            for (int i = 1; i <= index; i++) {
-                priority += entries.get(i).pendingValue().condition.getClass().equals(entries.get(i - 1).pendingValue().condition.getClass()) ? 0 : 1;
-            }
-
-            MutableComponent text = Component.translatable(LANG_KEY_PREFIX + ".entry.conditionalPreset.label.priority", priority);
-
-            if (preset == null) {
-                text.append(Component.literal(conditional.presetKey == null ? "" : conditional.presetKey))
-                        .withStyle(style -> style.withColor(ChatFormatting.GRAY).withItalic(true));
-            } else if (preset.title == null || preset.title.isBlank()) {
-                text.append(Component.translatable(LANG_KEY_PREFIX + ".entry.cloudPreset.untitled"))
-                        .withStyle(style -> style.withColor(ChatFormatting.GRAY).withItalic(true));
-            } else {
-                text.append(Component.literal(preset.title));
-            }
-
-            if (gui.isSelectedPreset(preset))
-                text.append(Component.translatable(LANG_KEY_PREFIX + ".entry.conditionalPreset.label.selected"));
-            if (gui.isConflicting(conditional))
-                text.append(Component.translatable(LANG_KEY_PREFIX + ".entry.conditionalPreset.label.conflicting"));
-            if (preset != null && gui.isPendingDeletion(preset))
-                text.withStyle(style -> style.withStrikethrough(true));
-            return text;
-        }
-
-        public Component formatCondition() {
-            return conditionSummary(conditional.condition);
-        }
-
-        @Override
-        public AbstractWidget provideWidget(YACLScreen screen, Dimension<Integer> widgetDimension) {
-            return new ConditionalPresetRowWidget(this, screen, widgetDimension);
-        }
-    }
-
-    public static class ConditionalPresetRowWidget extends ControllerWidget<ConditionalPresetRowController> {
-        public ConditionalPresetRowWidget(ConditionalPresetRowController control, YACLScreen screen, Dimension<Integer> dim) {
-            super(control, screen, dim);
-        }
-
-        @Override
-        public void extractRenderState(GuiGraphicsExtractor context) {
-            int mouseX = context.mouseX();
-            int mouseY = context.mouseY();
-            hovered = isMouseOver(mouseX, mouseY);
-            Dimension<Integer> dim = getDimension();
-            boolean available = isAvailable();
-            boolean selected = control.gui.isSelectedPreset(control.preset());
-            if (control.gui.isConflicting(control.conditional)) {
-                context.fill(dim.x(), dim.y(), dim.xLimit(), dim.yLimit(), 0x80FF8C00);
-            } else if (selected) {
-                context.fill(dim.x(), dim.y(), dim.xLimit(), dim.yLimit(), 0x8099CCFF);
-            } else {
-                drawButtonRect(context, dim.x(), dim.y(), dim.xLimit(), dim.yLimit(), hovered || focused, available);
-            }
-
-            Component title = control.formatValue();
-            Component condition = control.formatCondition();
-            int conditionWidth = textRenderer.width(condition);
-            int availableTitleWidth = Math.max(0, dim.width() - getXPadding() * 3 - conditionWidth);
-            String shortenedTitle = GuiUtils.shortenString(title.getString(), textRenderer, availableTitleWidth, "...");
-            Component renderedTitle = Component.literal(shortenedTitle).setStyle(title.getStyle());
-            int textY = getTextY();
-            context.text(textRenderer, renderedTitle, dim.x() + getXPadding(), textY, getValueColor());
-            int conditionX = dim.xLimit() - getXPadding() - conditionWidth;
-            if (conditionX > dim.x() + getXPadding() + textRenderer.width(renderedTitle) + 4) {
-                context.text(textRenderer, condition, conditionX, textY, available ? 0xFFAAAAAA : 0xFF888888);
-            }
-        }
-
-        @Override
-        public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-            if (event.button() != InputConstants.MOUSE_BUTTON_LEFT
-                    || !isAvailable()
-                    || !isMouseOver(event.x(), event.y())) {
-                return false;
-            }
-            playDownSound();
-            control.select();
-            return true;
-        }
-
-        @Override
-        public boolean keyPressed(@NonNull KeyEvent event) {
-            if (!isFocused()) return false;
-            return switch (event.key()) {
-                case InputConstants.KEY_RETURN, InputConstants.KEY_SPACE, InputConstants.KEY_NUMPADENTER -> {
-                    control.select();
-                    yield true;
-                }
-                default -> false;
-            };
-        }
-
-        @Override
-        protected int getHoveredControlWidth() {
-            return 0;
-        }
-
-        @Override
-        public boolean matchesSearch(String query) {
-            return control.formatValue().getString().toLowerCase().contains(query.toLowerCase())
-                    || control.formatCondition().getString().toLowerCase().contains(query.toLowerCase());
-        }
     }
 }
