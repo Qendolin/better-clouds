@@ -21,6 +21,7 @@ public class CloudPreset extends AbstractPresetConfig {
     public static final InstanceCreator<CloudPreset> INSTANCE_CREATOR = _ -> CloudPreset.builder().build();
     public static final String OCTAVE_DELIMITER = ", ";
     public static final Pattern COMMA_REGEX = Pattern.compile("\\s*,\\s*");
+    public static final CloudPreset DEFAULT = INSTANCE_CREATOR.createInstance(null);
     /**
      * Matches the erroneous string in
      * <code>java.lang.NumberFormatException: For input string: "[erroneous string]"</code>

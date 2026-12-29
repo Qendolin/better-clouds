@@ -5,8 +5,7 @@ import com.google.gson.reflect.TypeToken;
 import com.qendolin.betterclouds.BetterCloudsStatic;
 import com.qendolin.betterclouds.config.condition.PresetCondition;
 import com.qendolin.betterclouds.config.condition.PresetConditions;
-import com.qendolin.betterclouds.config.preset.CloudPreset;
-import com.qendolin.betterclouds.config.preset.PresetListSerializer;
+import com.qendolin.betterclouds.config.preset.*;
 import com.qendolin.betterclouds.config.preset.old.NoisePresetConfig;
 import com.qendolin.betterclouds.config.preset.old.ShaderPresetConfig;
 import com.qendolin.betterclouds.platform.ModLoader;
@@ -73,6 +72,7 @@ public class ConfigManager {
                                 .setPrettyPrinting()
                                 .registerTypeAdapter(configClass, instanceCreator)
                                 .registerTypeAdapter(CloudPreset.class, CloudPreset.INSTANCE_CREATOR)
+                                .registerTypeAdapter(CloudPreset.class, CloudPresetSerializer.INSTANCE)
                                 .registerTypeAdapter(ShaderPresetConfig.class, ShaderPresetConfig.INSTANCE_CREATOR)
                                 .registerTypeAdapter(NoisePresetConfig.class, NoisePresetConfig.INSTANCE_CREATOR)
                                 .registerTypeAdapter(ResourceKey.class, registryKeySerializer)
