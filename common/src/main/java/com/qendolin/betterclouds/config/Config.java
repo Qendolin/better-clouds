@@ -58,18 +58,13 @@ public class Config {
     }
 
     public void loadDefaultPresets() {
-        if (PresetLoader.CLOUD.defaultPresets().isEmpty()) {
-            BetterCloudsStatic.getLogger().info("{} not loaded yet, waiting for next resource load", PresetLoader.CLOUD.id);
-            return;
-        }
-
+        loadDefaultConditions();
         loadDefaultPreset(PresetLoader.CLOUD, savedPresets);
         for (CloudPreset preset : savedPresets) {
             if (preset.key == null) {
                 preset.key = preset.title;
             }
         }
-        loadDefaultConditions();
         selectedPreset = Math.clamp(selectedPreset, 0, savedPresets.size() - 1);
     }
 

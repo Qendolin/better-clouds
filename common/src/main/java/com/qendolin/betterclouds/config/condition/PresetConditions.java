@@ -11,6 +11,11 @@ import java.util.function.Supplier;
  */
 public final class PresetConditions {
     private static final Map<String, Entry> TYPES = new LinkedHashMap<>();
+    static {
+        register("always", AlwaysCondition.class, AlwaysCondition::new);
+        register("weather", WeatherCondition.class, WeatherCondition::new);
+    }
+
     public static final PresetConditionAdapter ADAPTER = new PresetConditionAdapter(
             TYPES.entrySet().stream().collect(
                     LinkedHashMap::new,
@@ -18,11 +23,6 @@ public final class PresetConditions {
                     Map::putAll
             )
     );
-
-    static {
-        register("always", AlwaysCondition.class, AlwaysCondition::new);
-        register("weather", WeatherCondition.class, WeatherCondition::new);
-    }
 
     private PresetConditions() {
     }
