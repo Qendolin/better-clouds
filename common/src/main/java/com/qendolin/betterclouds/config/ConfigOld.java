@@ -179,7 +179,7 @@ public class ConfigOld {
         sortNoisePresets(false);
     }
 
-    public <T extends AbstractPresetConfig> void loadDefaultPreset(
+    public <T extends AbstractPresetConfig & KeyedPresetConfig> void loadDefaultPreset(
             PresetLoader<T> loader,
             List<T> presets
     ) {
@@ -187,7 +187,7 @@ public class ConfigOld {
         presets.removeIf(i -> !i.editable);
         presets.addAll(defaults.values());
         HashSet<String> seen = new HashSet<>();
-        presets.removeIf(i -> i.key != null && !seen.add(i.key));
+        presets.removeIf(i -> i.getKey() != null && !seen.add(i.getKey()));
     }
 
     @NotNull
@@ -206,7 +206,7 @@ public class ConfigOld {
         ShaderPresetConfig selected = shaderPreset();
         Comparator<ShaderPresetConfig> comparator = Comparator.
                 <ShaderPresetConfig, Boolean>comparing(preset -> !preset.editable)
-                .thenComparing(preset -> DEFAULT_PRESET_KEY.equals(preset.key))
+                .thenComparing(preset -> DEFAULT_PRESET_KEY.equals(preset.getKey()))
                 .thenComparing(preset -> preset.title);
         presets.sort(comparator);
         if (updateSelectedIndex)
@@ -229,7 +229,7 @@ public class ConfigOld {
         NoisePresetConfig selected = noisePreset();
         Comparator<NoisePresetConfig> comparator = Comparator.
                 <NoisePresetConfig, Boolean>comparing(preset -> !preset.editable)
-                .thenComparing(preset -> !DEFAULT_PRESET_KEY.equals(preset.key))
+                .thenComparing(preset -> !DEFAULT_PRESET_KEY.equals(preset.getKey()))
                 .thenComparing(preset -> preset.title);
         noisePresets.sort(comparator);
 

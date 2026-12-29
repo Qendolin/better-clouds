@@ -91,20 +91,24 @@ public class PresetLoader<T extends AbstractPresetConfig> implements PreparableR
 
                     if (this == CLOUD) {
                         JsonObject rootObject = root != null && root.isJsonObject() ? root.getAsJsonObject() : null;
-                        for (String key : presets.keySet()) {
+                        for (Map.Entry<String, T> entry : presets.entrySet()) {
+                            T preset = entry.getValue();
+                            if (preset == null) continue;
+                            String title = preset.title == null ? "" : preset.title;
                             PresetCondition condition = new AlwaysCondition();
-                            JsonElement presetElement = rootObject != null ? rootObject.get(key) : null;
+                            JsonElement presetElement = rootObject != null ? rootObject.get(entry.getKey()) : null;
                             if (presetElement != null && presetElement.isJsonObject()) {
                                 JsonElement conditionElement = presetElement.getAsJsonObject().get("apply_condition");
                                 if (conditionElement != null && !conditionElement.isJsonNull()) {
                                     condition = GSON.fromJson(conditionElement, PresetCondition.class);
                                 }
                             }
-                            mergedConditions.put(key, condition);
+                            mergedPresets.put(title, preset);
+                            mergedConditions.put(title, condition == null ? new AlwaysCondition() : condition);
                         }
+                    } else {
+                        mergedPresets.putAll(presets);
                     }
-
-                    mergedPresets.putAll(presets);
                 } catch (Exception exception) {
                     try (PackResources source = resource.source()) {
                         BetterCloudsStatic.getLogger().warn(
@@ -122,17 +126,21 @@ public class PresetLoader<T extends AbstractPresetConfig> implements PreparableR
             mergedPresets.values().removeAll(Collections.singleton(null));
             mergedConditions.keySet().removeIf(key -> !mergedPresets.containsKey(key));
 
-            for (Map.Entry<String, T> entry : mergedPresets.entrySet()) {
-                entry.getValue().editable = false;
-                entry.getValue().key = entry.getKey();
-            }
+            if (this != CLOUD) {
+                for (Map.Entry<String, T> entry : mergedPresets.entrySet()) {
+                    entry.getValue().editable = false;
+                    if (entry.getValue() instanceof KeyedPresetConfig keyed) {
+                        keyed.setKey(entry.getKey());
+                    }
+                }
 
-            try {
-                // make default preset editable
-                mergedPresets.get("default").editable = true;
-                BetterCloudsStatic.getLogger().debug("Default preset was loaded");
-            } catch (NullPointerException e) {
-                BetterCloudsStatic.getLogger().warn("No default preset loaded?");
+                try {
+                    // make default preset editable
+                    mergedPresets.get("default").editable = true;
+                    BetterCloudsStatic.getLogger().debug("Default preset was loaded");
+                } catch (NullPointerException e) {
+                    BetterCloudsStatic.getLogger().warn("No default preset loaded?");
+                }
             }
 
             return new LoadedPresets<>(mergedPresets, mergedConditions);

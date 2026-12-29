@@ -21,6 +21,7 @@
   "betterclouds.config.entry.cloudPreset.label.inactive" : "§7This preset is currently inactive but will activate when its condition is met",
   "betterclouds.config.entry.cloudPreset.label.unused" : "§eThis preset is absent from the conditional presets list; if you want it to be used, consider adding it by clicking the + button",
   "betterclouds.config.entry.cloudPreset.label.valid" : "§aPreset is valid, no issues :D",
+  "betterclouds.config.entry.cloudPreset.label.duplicateTitle" : "§cA preset with the title \"%s§c\" already exists",
   "betterclouds.config.entry.cloudPreset.remove" : "Remove Preset",
   "betterclouds.config.entry.cloudPreset.restore" : "Restore Preset",
   "betterclouds.config.entry.cloudPreset.untitled" : "untitled",

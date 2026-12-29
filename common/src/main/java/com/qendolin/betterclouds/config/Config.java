@@ -24,7 +24,7 @@ import java.util.*;
 
 @EqualsAndHashCode
 public class Config {
-    public static final String DEFAULT_PRESET_KEY = "default";
+    public static final String DEFAULT_PRESET_TITLE = "Default";
     public static final InstanceCreator<Config> INSTANCE_CREATOR = _ -> new Config();
     public static final RegistryKeySerializer REGISTRY_KEY_SERIALIZER = new RegistryKeySerializer();
 
@@ -58,20 +58,15 @@ public class Config {
     }
 
     public void loadDefaultPresets() {
-        loadDefaultConditions();
         loadDefaultPreset(PresetLoader.CLOUD, savedPresets);
-        for (CloudPreset preset : savedPresets) {
-            if (preset.key == null) {
-                preset.key = preset.title;
-            }
-        }
+        loadDefaultConditions();
         selectedPreset = Math.clamp(selectedPreset, 0, savedPresets.size() - 1);
     }
 
     private void loadDefaultConditions() {
-        Map<String, CloudPreset> savedByKey = new HashMap<>();
+        Map<String, CloudPreset> savedByTitle = new HashMap<>();
         for (CloudPreset preset : savedPresets) {
-            if (preset.key != null) savedByKey.put(preset.key, preset);
+            if (preset.title != null) savedByTitle.put(preset.title, preset);
         }
 
         Map<String, PresetCondition> defaults = PresetLoader.CLOUD.defaultConditions();
@@ -79,24 +74,24 @@ public class Config {
         HashSet<String> usedKeys = new HashSet<>();
 
         for (Map.Entry<String, PresetCondition> entry : defaults.entrySet()) {
-            String key = entry.getKey();
-            CloudPreset saved = savedByKey.get(key);
+            String title = entry.getKey();
+            CloudPreset saved = savedByTitle.get(title);
             if (saved == null) continue;
-            ConditionalPreset existing = findConditionalPreset(key);
+            ConditionalPreset existing = findConditionalPreset(title);
             if (existing != null && saved.editable) {
                 if (existing.condition == null) existing.condition = entry.getValue().copy();
                 rebuilt.add(existing);
             } else {
                 PresetCondition condition = entry.getValue() == null ? new AlwaysCondition() : entry.getValue().copy();
-                rebuilt.add(new ConditionalPreset(key, condition));
+                rebuilt.add(new ConditionalPreset(title, condition));
             }
-            usedKeys.add(key);
+            usedKeys.add(title);
         }
 
         for (ConditionalPreset conditional : conditionalPresets) {
             if (conditional == null || conditional.presetKey == null) continue;
             if (usedKeys.contains(conditional.presetKey)) continue;
-            CloudPreset saved = savedByKey.get(conditional.presetKey);
+            CloudPreset saved = savedByTitle.get(conditional.presetKey);
             if (saved == null) continue;
             if (conditional.condition == null) conditional.condition = new AlwaysCondition();
             rebuilt.add(conditional);
@@ -114,7 +109,7 @@ public class Config {
         presets.removeIf(preset -> !preset.editable);
         presets.addAll(defaults.values());
         HashSet<String> seen = new HashSet<>();
-        presets.removeIf(preset -> preset.key != null && !seen.add(preset.key));
+        presets.removeIf(preset -> preset.title != null && !seen.add(preset.title));
     }
 
     @NotNull
@@ -128,22 +123,22 @@ public class Config {
         return savedPresets.get(selectedPreset);
     }
 
-    public ConditionalPreset findConditionalPreset(String presetKey) {
-        if (presetKey == null) return null;
+    public ConditionalPreset findConditionalPreset(String presetTitle) {
+        if (presetTitle == null) return null;
         for (ConditionalPreset conditional : conditionalPresets) {
-            if (presetKey.equals(conditional.presetKey)) return conditional;
+            if (presetTitle.equals(conditional.presetKey)) return conditional;
         }
         return null;
     }
 
     public ConditionalPreset conditionalPresetFor(CloudPreset preset) {
-        return preset == null ? null : findConditionalPreset(preset.key);
+        return preset == null ? null : findConditionalPreset(preset.title);
     }
 
-    public CloudPreset findSavedPreset(String presetKey) {
-        if (presetKey == null) return null;
+    public CloudPreset findSavedPreset(String presetTitle) {
+        if (presetTitle == null) return null;
         for (CloudPreset preset : savedPresets) {
-            if (presetKey.equals(preset.key)) return preset;
+            if (presetTitle.equals(preset.title)) return preset;
         }
         return null;
     }
@@ -155,10 +150,9 @@ public class Config {
 
     public void setSelectedCondition(PresetCondition condition) {
         CloudPreset selected = selectedCloudPreset();
-        if (selected.key == null) selected.key = selected.title;
-        ConditionalPreset conditional = findConditionalPreset(selected.key);
+        ConditionalPreset conditional = findConditionalPreset(selected.title);
         if (conditional == null) {
-            conditional = new ConditionalPreset(selected.key, condition);
+            conditional = new ConditionalPreset(selected.title, condition);
             conditionalPresets.add(conditional);
         } else {
             conditional.condition = condition;
@@ -166,7 +160,7 @@ public class Config {
     }
 
     private CloudPreset fallbackPreset() {
-        CloudPreset preset = PresetLoader.CLOUD.defaultPresets().get(DEFAULT_PRESET_KEY);
+        CloudPreset preset = PresetLoader.CLOUD.defaultPresets().get(DEFAULT_PRESET_TITLE);
         return preset != null ? preset : CloudPreset.builder().build();
     }
 
@@ -177,8 +171,9 @@ public class Config {
             CloudPreset preset = findSavedPreset(conditional.presetKey);
             if (preset != null) return preset;
         }
-        CloudPreset defaultPreset = findSavedPreset(DEFAULT_PRESET_KEY);
-        return defaultPreset != null ? defaultPreset : fallbackPreset();
+        CloudPreset defaultPreset = findSavedPreset(DEFAULT_PRESET_TITLE);
+        if (defaultPreset != null) return defaultPreset;
+        return savedPresets.isEmpty() ? fallbackPreset() : savedPresets.getFirst();
     }
 
     @NotNull

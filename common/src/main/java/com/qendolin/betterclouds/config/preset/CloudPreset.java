@@ -164,7 +164,6 @@ public class CloudPreset extends AbstractPresetConfig {
     public CloudPreset copy() {
         CloudPreset copy = toBuilder().build();
         copy.title = title;
-        copy.key = key;
         copy.description = description;
         copy.editable = editable;
         copy.sereneSeasonsConfig = new SereneSeasonsConfig(sereneSeasonsConfig);

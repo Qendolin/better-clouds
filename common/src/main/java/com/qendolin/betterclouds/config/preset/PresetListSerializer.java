@@ -10,7 +10,7 @@ public final class PresetListSerializer<T extends AbstractPresetConfig> implemen
     public JsonElement serialize(List<T> src, Type typeOfSrc, JsonSerializationContext context) {
         JsonArray json = new JsonArray();
         for (T preset : src) {
-            if (preset.key == null || preset.editable) {
+            if (preset.editable || (preset instanceof KeyedPresetConfig keyed && keyed.getKey() == null)) {
                 json.add(context.serialize(preset));
             }
         }

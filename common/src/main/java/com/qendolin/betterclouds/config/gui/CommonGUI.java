@@ -46,6 +46,8 @@ public class CommonGUI {
     private final List<CloudPreset> presetsToBeDeleted = new ArrayList<>();
     private final Map<Option<?>, String> conditionDataTypeIds = new IdentityHashMap<>();
     private ConditionalConflict currentConflict;
+    private CloudPreset duplicateTitlePreset;
+    private String duplicateTitle;
     @Setter
     private Runnable conditionVisibilityListener = () -> {
     };
@@ -132,10 +134,25 @@ public class CommonGUI {
                                 presetTitle = presetOption(String.class, "presetTitle", false)
                                         .binding("", () -> config.selectedCloudPreset().title, val -> {
                                             CloudPreset current = config.selectedCloudPreset();
-                                            if (current.editable && !isDefaultPreset(current)) {
-                                                current.title = val;
+                                            if (!current.editable || val == null) return;
+                                            if (hasDuplicateTitle(current, val)) {
+                                                duplicateTitlePreset = current;
+                                                duplicateTitle = val;
                                                 evaluateLabels();
+                                                return;
                                             }
+                                            duplicateTitlePreset = null;
+                                            duplicateTitle = null;
+                                            String oldTitle = current.title;
+                                            current.title = val;
+                                            if (oldTitle != null && !oldTitle.equals(val)) {
+                                                for (ConditionalPreset conditional : config.conditionalPresets) {
+                                                    if (oldTitle.equals(conditional.presetKey)) {
+                                                        conditional.presetKey = val;
+                                                    }
+                                                }
+                                            }
+                                            evaluateLabels();
                                         })
                                         .customController(StringController::new)
                                         .build(),
@@ -159,7 +176,7 @@ public class CommonGUI {
                                                 PresetCondition condition = sourceConditional.condition == null
                                                         ? new AlwaysCondition()
                                                         : sourceConditional.condition.copy();
-                                                config.conditionalPresets.add(new ConditionalPreset(preset.key, condition));
+                                                config.conditionalPresets.add(new ConditionalPreset(preset.title, condition));
                                             }
                                             selectPreset(preset);
                                             refreshConditionalPresets();
@@ -170,7 +187,7 @@ public class CommonGUI {
                                         .available(config.savedPresets.size() > 1)
                                         .action((_, option) -> {
                                             CloudPreset current = config.selectedCloudPreset();
-                                            if (config.savedPresets.size() <= 1 || !current.editable || isDefaultPreset(current)) {
+                                            if (config.savedPresets.size() <= 1 || !current.editable) {
                                                 option.setAvailable(false);
                                                 return;
                                             }
@@ -227,13 +244,20 @@ public class CommonGUI {
     private void evaluateLabels() {
         if (presetConfigEval != null) {
             var preset = config.savedPresets.get(config.selectedPreset);
-            presetConfigEval.requestSet(
-                    config.conditionalPresetFor(preset) != null ?
-                            preset.equals(config.preset()) ?
-                                    Component.translatable(LANG_KEY_PREFIX + ".entry.cloudPreset.label.active") :
-                                    Component.translatable(LANG_KEY_PREFIX + ".entry.cloudPreset.label.inactive") :
-                            Component.translatable(LANG_KEY_PREFIX + ".entry.cloudPreset.label.unused")
-            );
+            if (preset == duplicateTitlePreset && duplicateTitle != null) {
+                presetConfigEval.requestSet(Component.translatable(
+                        LANG_KEY_PREFIX + ".entry.cloudPreset.label.duplicateTitle",
+                        duplicateTitle
+                ));
+            } else {
+                presetConfigEval.requestSet(
+                        config.conditionalPresetFor(preset) != null ?
+                                preset.equals(config.preset()) ?
+                                        Component.translatable(LANG_KEY_PREFIX + ".entry.cloudPreset.label.active") :
+                                        Component.translatable(LANG_KEY_PREFIX + ".entry.cloudPreset.label.inactive") :
+                                Component.translatable(LANG_KEY_PREFIX + ".entry.cloudPreset.label.unused")
+                );
+            }
         }
 
         if (conditionConfigEval != null) {
@@ -301,8 +325,12 @@ public class CommonGUI {
         return option == conditionType || conditionDataTypeIds.containsKey(option);
     }
 
-    private boolean isDefaultPreset(CloudPreset preset) {
-        return Config.DEFAULT_PRESET_KEY.equals(preset.key);
+    private boolean hasDuplicateTitle(CloudPreset preset, String title) {
+        for (CloudPreset candidate : config.savedPresets) {
+            if (candidate == preset) continue;
+            if (title.equals(candidate.title)) return true;
+        }
+        return false;
     }
 
     private int indexOfPreset(CloudPreset preset) {
@@ -325,7 +353,6 @@ public class CommonGUI {
         CloudPreset preset = source.copy();
         preset.title = Component.translatable(LANG_KEY_PREFIX + ".entry.cloudPreset.copyOf", source.title).getString();
         preset.markAsCopy();
-        preset.key = preset.title;
         return preset;
     }
 
@@ -334,7 +361,7 @@ public class CommonGUI {
         CloudPreset preset = copySavedPreset(source);
         config.savedPresets.addFirst(preset);
         selectPreset(preset);
-        return new ConditionalPreset(preset.key, new WeatherCondition(WeatherCondition.WeatherType.CLEAR));
+        return new ConditionalPreset(preset.title, new WeatherCondition(WeatherCondition.WeatherType.CLEAR));
     }
 
     private void selectPreset(CloudPreset preset) {
@@ -381,8 +408,12 @@ public class CommonGUI {
 
     void syncPresetOptions() {
         CloudPreset current = config.selectedCloudPreset();
+        if (current != duplicateTitlePreset) {
+            duplicateTitlePreset = null;
+            duplicateTitle = null;
+        }
         boolean editable = current.editable;
-        boolean canEditTitle = editable && !isDefaultPreset(current);
+        boolean canEditTitle = editable;
         Component controlledMessage = Component.translatable(LANG_KEY_PREFIX + ".message.fieldControlledByCloudPreset");
 
         for (Option<?> option : PRESET_OPTIONS) {
@@ -425,8 +456,9 @@ public class CommonGUI {
         }
 
         if (removePresetButton != null) {
-            removePresetButton.setAvailable(editable && !isDefaultPreset(current) && config.savedPresets.size() > 1);
+            removePresetButton.setAvailable(editable && config.savedPresets.size() > 1);
         }
+        evaluateLabels();
     }
 
     public void onSave() {
@@ -434,13 +466,13 @@ public class CommonGUI {
             return;
         }
 
-        Set<String> deletedKeys = new java.util.HashSet<>();
+        Set<String> deletedTitles = new java.util.HashSet<>();
         for (CloudPreset preset : presetsToBeDeleted) {
-            if (preset.key != null) deletedKeys.add(preset.key);
+            if (preset.title != null) deletedTitles.add(preset.title);
         }
         CloudPreset currentPreset = config.savedPresets.isEmpty() ? null : config.selectedCloudPreset();
         config.savedPresets.removeIf(preset -> containsPreset(presetsToBeDeleted, preset));
-        config.conditionalPresets.removeIf(conditional -> conditional.presetKey != null && deletedKeys.contains(conditional.presetKey));
+        config.conditionalPresets.removeIf(conditional -> conditional.presetKey != null && deletedTitles.contains(conditional.presetKey));
         presetsToBeDeleted.clear();
         if (currentPreset != null && !config.savedPresets.isEmpty()) {
             int index = indexOfPreset(currentPreset);
