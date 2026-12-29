@@ -1,12 +1,18 @@
 package com.qendolin.betterclouds.config.gui;
 
 import com.qendolin.betterclouds.BetterCloudsStatic;
+import com.qendolin.betterclouds.config.Config;
 import com.qendolin.betterclouds.config.ConfigManager;
+import com.qendolin.betterclouds.config.condition.AlwaysCondition;
+import com.qendolin.betterclouds.config.preset.CloudPreset;
+import com.qendolin.betterclouds.config.preset.CloudPresetSerializer;
 import com.qendolin.betterclouds.gui.ConfigScreen;
 import com.qendolin.betterclouds.gui.YACLOptionBuilder;
+import com.qendolin.betterclouds.mixin.duck.OptionDuck;
 import dev.isxander.yacl3.api.*;
 import dev.isxander.yacl3.api.controller.ControllerBuilder;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -71,7 +77,21 @@ public class ConfigGUI {
     }
 
     static <T> YACLOptionBuilder<T> presetOption(Class<T> typeClass, String key, boolean hasDescription) {
-        return createOption(typeClass, key, hasDescription).onBuild(PRESET_OPTIONS::add);
+        return createOption(typeClass, key, hasDescription).onBuild(option -> {
+            PRESET_OPTIONS.add(option);
+            ((OptionDuck) option).betterclouds$setColorSupplier(() -> presetOptionColor(option));
+        });
+    }
+
+    private static <T> ChatFormatting presetOptionColor(Option<T> option) {
+        Config config = ConfigManager.instance();
+        if (config.selectedCondition() instanceof AlwaysCondition) return null;
+        CloudPreset selected = config.selectedCloudPreset();
+        CloudPreset defaults = CloudPresetSerializer.defaultsFor(config, selected);
+        if (defaults == null) return null;
+        T value = config.withPreset(selected, () -> option.binding().getValue());
+        T defaultValue = config.withPreset(defaults, () -> option.binding().getValue());
+        return Objects.equals(value, defaultValue) ? ChatFormatting.GRAY : ChatFormatting.YELLOW;
     }
 
     static <T> ListOption.Builder<T> presetListOption(String key) {

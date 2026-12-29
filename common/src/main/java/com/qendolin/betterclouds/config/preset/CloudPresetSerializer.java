@@ -15,11 +15,20 @@ public final class CloudPresetSerializer implements JsonSerializer<CloudPreset> 
     private CloudPresetSerializer() {
     }
 
+    public static CloudPreset defaultPreset(Config config) {
+        if (config.conditionalPresets.isEmpty()) return null;
+        return config.findSavedPreset(config.conditionalPresets.getLast().presetKey);
+    }
+
+    public static CloudPreset defaultsFor(Config config, CloudPreset src) {
+        CloudPreset defaultPreset = defaultPreset(config);
+        return src != null && src.equals(defaultPreset) ? CloudPreset.DEFAULT : defaultPreset;
+    }
+
     @Override
     public JsonElement serialize(CloudPreset src, Type typeOfSrc, JsonSerializationContext context) {
-        CloudPreset defaultPreset = ConfigManager.instance().findSavedPreset(ConfigManager.instance().conditionalPresets.getLast().presetKey);
         JsonObject object = DELEGATE.toJsonTree(src, typeOfSrc).getAsJsonObject();
-        JsonObject defaults = DELEGATE.toJsonTree(src.equals(defaultPreset) ? CloudPreset.DEFAULT : defaultPreset).getAsJsonObject();
+        JsonObject defaults = DELEGATE.toJsonTree(defaultsFor(ConfigManager.instance(), src)).getAsJsonObject();
 
         object.entrySet().removeIf(e -> e.getValue().equals(defaults.get(e.getKey())));
         return object;

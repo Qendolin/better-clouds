@@ -20,6 +20,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.lang.reflect.Type;
 import java.util.*;
+import java.util.function.Supplier;
 
 @EqualsAndHashCode
 public class Config {
@@ -48,6 +49,11 @@ public class Config {
 
     @EqualsAndHashCode.Exclude
     private CloudPreset interpolatedPreset = null;
+    /**
+     * this is a hack to use YACL's StateManager getters to compare a cloud preset's value to another
+     * */
+    @EqualsAndHashCode.Exclude
+    private transient CloudPreset presetOverride = null;
 
     public static List<ResourceKey<DimensionType>> getDefaultDimensions() {
         return List.of(
@@ -111,8 +117,19 @@ public class Config {
         presets.removeIf(preset -> preset.title != null && !seen.add(preset.title));
     }
 
+    public <T> T withPreset(CloudPreset preset, Supplier<T> action) {
+        CloudPreset previous = presetOverride;
+        presetOverride = preset;
+        try {
+            return action.get();
+        } finally {
+            presetOverride = previous;
+        }
+    }
+
     @NotNull
     public CloudPreset selectedCloudPreset() {
+        if (presetOverride != null) return presetOverride;
         if (savedPresets.isEmpty()) {
             savedPresets.add(fallbackPreset());
             selectedPreset = 0;

@@ -47,6 +47,7 @@ public class CommonGUI {
 
         OptionGroup.Builder conditionGroup = OptionGroup.createBuilder()
                 .name(groupLabel("condition"))
+                .option(conditionConfigEval = LabelOption.createBuilder().line(Component.literal("")).build())
                 .option(conditionType = createOption(int.class, "conditionType")
                         .binding(PresetConditions.indexOf(defaults.selectedCondition()),
                                 () -> PresetConditions.indexOf(config.selectedCondition()),
@@ -67,8 +68,7 @@ public class CommonGUI {
                             syncPresetOptions();
                             refreshConditionalPresets();
                         })
-                        .build())
-                .option(conditionConfigEval = LabelOption.createBuilder().line(Component.literal("")).build());
+                        .build());
 
         for (String typeId : PresetConditions.typeIds()) {
             Optional.ofNullable(PresetConditions.create(typeId).getOptionGUI(config)).ifPresent(option -> {
