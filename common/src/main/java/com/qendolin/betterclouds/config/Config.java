@@ -6,6 +6,7 @@ import com.qendolin.betterclouds.compat.MiddleEarthCompat;
 import com.qendolin.betterclouds.config.condition.AlwaysCondition;
 import com.qendolin.betterclouds.config.condition.PresetCondition;
 import com.qendolin.betterclouds.config.preset.*;
+import dev.isxander.yacl3.api.Binding;
 import dev.isxander.yacl3.api.NameableEnum;
 import dev.isxander.yacl3.config.v2.api.SerialEntry;
 import lombok.EqualsAndHashCode;
@@ -119,6 +120,10 @@ public class Config {
         presets.removeIf(preset -> preset.title != null && !seen.add(preset.title));
     }
 
+    /**
+     * this is a hack to use YACL's StateManager getters to compare the value of an option in a cloud preset's to another
+     * arbitrarily without using a direct reference to the cloud preset's field
+     * */
     public <T> T withPreset(CloudPreset preset, Supplier<T> action) {
         CloudPreset previous = presetOverride;
         presetOverride = preset;
@@ -126,6 +131,34 @@ public class Config {
             return action.get();
         } finally {
             presetOverride = previous;
+        }
+    }
+
+    /**
+     * stupid hack: to ensure that unchanged options in conditional presets stay unchanged,
+     * default preset changes are propagated up to conditional presets so that unchanged
+     * values remain the same
+     * <br><br>
+     * the main issue with this approach is that if the new default value matches a conditional
+     * preset's old modified value, the modified value will become unmodified and be overridden on
+     * next default value change
+     * <br><br>
+     * the fix for this is to manually keep track of whether the value is set or not,
+     * but this is hell to implement
+     * */
+    public <T> void propagateDefaultPresetChange(Binding<T> binding, T previousValue, T newValue) {
+        CloudPreset defaultPreset = CloudPresetSerializer.defaultPreset(this);
+        if (defaultPreset == null || selectedCloudPreset() != defaultPreset) return;
+        if (Objects.equals(previousValue, newValue)) return;
+
+        for (CloudPreset preset : savedPresets) {
+            if (preset == defaultPreset) continue;
+            T value = withPreset(preset, binding::getValue);
+            if (!Objects.equals(value, previousValue)) continue;
+            withPreset(preset, () -> {
+                binding.setValue(newValue);
+                return null;
+            });
         }
     }
 

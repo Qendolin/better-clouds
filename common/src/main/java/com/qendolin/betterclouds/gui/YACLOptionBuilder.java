@@ -112,6 +112,14 @@ public interface YACLOptionBuilder<T> {
     YACLOptionBuilder<T> binding(T def, @NotNull Supplier<T> getter, @NotNull Consumer<T> setter);
 
     /**
+     * Wraps the binding used by the built option.
+     *
+     * @param decorator transforms the binding before it is given to the state manager
+     * @see Binding
+     */
+    YACLOptionBuilder<T> decorateBinding(UnaryOperator<Binding<T>> decorator);
+
+    /**
      * Adds a flag to the option.
      * Upon applying changes, all flags are executed.
      * {@link Option#flags()}

@@ -60,12 +60,11 @@ public class TechnicalGUI {
                         ))
                         .build())
                 .group(ConfigGUI.<String>presetListOption("compat.dimensions")
-                        // Instant doesn't really work, probably a YACL bug
-                        .state(StateManager.createInstant(
+                        .binding(
                                 defaults.preset().enabledDimensions.stream().map(key -> key.identifier().toString()).toList(),
                                 () -> config.selectedCloudPreset().enabledDimensions.stream().map(key -> key.identifier().toString()).toList(),
                                 this::setValues
-                        ))
+                        )
                         .listener((option, _) -> option.applyValue())
                         .controller(StringControllerBuilder::create)
                         .initial(BuiltinDimensionTypes.OVERWORLD.identifier().toString()).build())

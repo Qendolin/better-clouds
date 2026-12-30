@@ -14,6 +14,7 @@ public class YACL36OptionBuilderImpl<T> implements YACLOptionBuilder<T> {
 
     private boolean instant;
     private Binding<T> binding;
+    private Function<Binding<T>, Binding<T>> bindingDecorator = Function.identity();
     private Consumer<Option<T>> onBuild = option -> {
     };
 
@@ -41,14 +42,15 @@ public class YACL36OptionBuilderImpl<T> implements YACLOptionBuilder<T> {
 
     @Override
     public Option<T> build() {
+        Binding<T> effectiveBinding = binding == null ? null : bindingDecorator.apply(binding);
         if (instant) {
-            if (binding == null) {
+            if (effectiveBinding == null) {
                 throw new IllegalStateException("Cannot build option with instant when binding is not set");
             }
 
-            delegate.stateManager(StateManager.createInstant(binding));
+            delegate.stateManager(StateManager.createInstant(effectiveBinding));
         } else {
-            delegate.stateManager(StateManager.createSimple(binding));
+            delegate.stateManager(StateManager.createSimple(effectiveBinding));
         }
         Option<T> option = delegate.build();
         onBuild.accept(option);
@@ -105,6 +107,12 @@ public class YACL36OptionBuilderImpl<T> implements YACLOptionBuilder<T> {
     @Override
     public YACLOptionBuilder<T> binding(@NotNull T def, @NotNull Supplier<@NotNull T> getter, @NotNull Consumer<@NotNull T> setter) {
         binding(Binding.generic(def, getter, setter));
+        return this;
+    }
+
+    @Override
+    public YACLOptionBuilder<T> decorateBinding(UnaryOperator<Binding<T>> decorator) {
+        this.bindingDecorator = this.bindingDecorator.andThen(decorator);
         return this;
     }
 

@@ -34,7 +34,7 @@ public class GenerationGUI {
                 ))
                 .build();
         ListOption<String> noiseBuilder = ConfigGUI.<String>presetListOption("noise.builder")
-                .state(StateManager.createSimple(
+                .binding(
                         defaults.preset().octavesToStringList(),
                         () -> config.selectedCloudPreset().octavesToStringList(),
                         l -> configInvalidLabel.requestSet(Component.translatable(
@@ -42,7 +42,7 @@ public class GenerationGUI {
                                         "betterclouds.config.entry.noiseOctaves.label.invalid",
                                 formatLastException()
                         ))
-                ))
+                )
                 .listener((option, _) -> option.applyValue())
                 .controller(StringControllerBuilder::create)
                 .collapsed(false)
