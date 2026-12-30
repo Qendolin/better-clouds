@@ -71,11 +71,12 @@ public class CommonGUI {
                         .build());
 
         for (String typeId : PresetConditions.typeIds()) {
-            Optional.ofNullable(PresetConditions.create(typeId).getOptionGUI(config)).ifPresent(option -> {
-                conditionDataTypeIds.put(option, typeId);
-                option.addListener((_, _) -> evaluateLabels());
-                conditionGroup.option(option);
-            });
+            Option<?> option = PresetConditions.create(typeId).getOptionGUI(config);
+            if (option == null) continue;
+
+            conditionDataTypeIds.put(option, typeId);
+            option.addEventListener((_, _) -> evaluateLabels());
+            conditionGroup.option(option);
         }
 
         final Component removeButtonRemoveText = Component.translatable(LANG_KEY_PREFIX + ".entry.cloudPreset.remove");
