@@ -72,7 +72,7 @@ public class WeatherCondition implements PresetCondition {
     }
 
     public enum WeatherType implements NameableEnum {
-        CLEAR, RAIN, THUNDER;
+        CLEAR, RAIN, SNOW, THUNDER;
 
         @Override
         public Component getDisplayName() {

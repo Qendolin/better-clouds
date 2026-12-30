@@ -42,11 +42,10 @@ public class ConfigV2 {
     @SerialEntry
     public int selectedPreset = 0;
 
-    /**
-     * Transition duration in ticks (0 - 200, i.e. 0 - 10 seconds).
-     */
     @SerialEntry
     public int transitionTime = 100;
+    @SerialEntry
+    public int transitionCooldown = 200;
 
     @EqualsAndHashCode.Exclude
     private CloudPreset interpolatedPreset = null;
@@ -57,6 +56,11 @@ public class ConfigV2 {
      * */
     @EqualsAndHashCode.Exclude
     private transient CloudPreset presetOverride = null;
+
+    @EqualsAndHashCode.Exclude
+    private int transitionCooldownTimer = 0;
+    @EqualsAndHashCode.Exclude
+    private CloudPreset lastActivePreset = null;
 
     public static List<ResourceKey<DimensionType>> getDefaultDimensions() {
         return List.of(
@@ -250,7 +254,12 @@ public class ConfigV2 {
     }
 
     public void tickPreset() {
-        ConfigTransition.approach(interpolatedPreset, activePreset(), transitionTime);
+        if (lastActivePreset != null) ConfigTransition.approach(interpolatedPreset, lastActivePreset, transitionTime);
+        if (transitionCooldownTimer-- > 0) return;
+        var ap = activePreset();
+        if (lastActivePreset == null) interpolatedPreset = ap.copy();
+        if (!ap.equals(lastActivePreset)) transitionCooldownTimer = transitionCooldown;
+        lastActivePreset = ap;
     }
 
     public enum TimeSource implements NameableEnum {

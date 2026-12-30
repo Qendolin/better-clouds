@@ -21,11 +21,12 @@ public abstract class MinecraftMixin {
     @Shadow
     @Nullable
     public ClientLevel level;
-    @Shadow
-    private long clientTickCount;
 
     @Shadow
     public abstract ResourceManager getResourceManager();
+
+    @Shadow
+    private long clientTickCount;
 
     @Inject(
             method = "renderFrame(Z)V",
@@ -39,7 +40,6 @@ public abstract class MinecraftMixin {
     private void afterTick(CallbackInfo ci) {
         // maybe switch to accessor? this is kinda cursed but it produces the minimal amount of code change
         CloudRenderCoordinator.instance.clientTicks = clientTickCount;
-        if (level != null) ConfigManager.instance().tickPreset();
     }
 
     @Inject(at = @At("TAIL"), method = "onResourceLoadFinished(Lnet/minecraft/client/GameLoadCookie;)V")

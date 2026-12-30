@@ -96,6 +96,10 @@ public class CommonGUI {
                                 createOption(int.class, "transitionTime")
                                         .binding(defaults.transitionTime, () -> config.transitionTime, val -> config.transitionTime = Math.clamp(val, 0, 200))
                                         .customController(opt -> new IntegerSliderController(opt, 0, 200, 2, ConfigGUI::formatAsSeconds))
+                                        .build(),
+                                createOption(int.class, "transitionCooldown")
+                                        .binding(defaults.transitionCooldown, () -> config.transitionCooldown, val -> config.transitionCooldown = Math.clamp(val, 0, 6000))
+                                        .customController(opt -> new IntegerSliderController(opt, 0, 2000, 2, ConfigGUI::formatAsSeconds))
                                         .build()
                         ))
                         .build())

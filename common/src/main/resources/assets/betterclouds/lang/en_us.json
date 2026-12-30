@@ -51,6 +51,8 @@
   "betterclouds.config.entry.conditionalPreset.label.conflicting" : " §7(§oconflicting§r§7)§r",
   "betterclouds.config.entry.conditionalPreset.label.priority" : "§7(P%s)§r ",
   "betterclouds.config.entry.conditionalPreset.label.selected" : " §7(§oselected§r§7)§r",
+  "betterclouds.config.entry.transitionCooldown" : "Transition Cooldown",
+  "betterclouds.config.entry.transitionCooldown.description" : "The minimum time until the active preset can change again",
   "betterclouds.config.entry.conditionalPreset.label.valid" : "§aConfig looks good",
   "betterclouds.config.entry.dayBrightness" : "Day Brightness",
   "betterclouds.config.entry.dayBrightness.description" : "The brightness during daytime",

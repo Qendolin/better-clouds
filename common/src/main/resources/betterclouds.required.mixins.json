@@ -9,12 +9,12 @@
     "FrontendRenderPassAccessor", "yacl.LabelOptionMixin"
   ],
   "client" : [
-    "AtmosphericFogEnvironmentMixin", "CloudRendererMixin", "CloudSettingMixin", "GameRendererAccessor",
-    "GameRendererMixin", "LevelRendererMixin", "MinecraftMixin", "RenderSystemMixin", "TabNavigationWidgetMixin",
-    "WorldMixin", "yacl.AbstractWidgetMixin", "yacl.CategoryTabMixin", "yacl.ControllerWidgetMixin",
-    "yacl.ListOptionMixin",
-    "yacl.OptionEntryMixin", "yacl.OptionListWidgetMixin", "yacl.OptionMixin", "yacl.PopupControllerScreenAccessor",
-    "yacl.ScrollableNavigationBarMixin", "yacl.StringControllerMixin"
+    "AtmosphericFogEnvironmentMixin", "ClientLevelMixin", "CloudRendererMixin", "CloudSettingMixin",
+    "GameRendererAccessor", "GameRendererMixin", "LevelMixin", "LevelRendererMixin", "MinecraftMixin",
+    "RenderSystemMixin", "TabNavigationWidgetMixin", "yacl.AbstractWidgetMixin", "yacl.CategoryTabMixin",
+    "yacl.ControllerWidgetMixin", "yacl.ListOptionMixin", "yacl.OptionEntryMixin", "yacl.OptionListWidgetMixin",
+    "yacl.OptionMixin", "yacl.PopupControllerScreenAccessor", "yacl.ScrollableNavigationBarMixin",
+    "yacl.StringControllerMixin"
   ],
   "injectors" : {
     "defaultRequire" : 1

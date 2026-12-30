@@ -5,6 +5,7 @@ import com.qendolin.betterclouds.*;
 import com.qendolin.betterclouds.compat.IrisCompat;
 import com.qendolin.betterclouds.config.ConfigManager;
 import com.qendolin.betterclouds.rendering.blaze3d.Blaze3DRenderer;
+import lombok.Getter;
 import net.minecraft.client.CloudStatus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -25,6 +26,7 @@ import static com.qendolin.betterclouds.compat.ProfilerWrapper.getProfiler;
 public class CloudRenderCoordinator {
     public static final CloudRenderCoordinator instance = new CloudRenderCoordinator();
     private final Vector3d tempVector = new Vector3d();
+    @Getter
     public CloudRenderer renderer;
     public Matrix4f capturedViewMat;
     public Matrix4f capturedProjMat;
@@ -36,10 +38,6 @@ public class CloudRenderCoordinator {
 
     public void initialize() {
         renderer = new Blaze3DRenderer();
-    }
-
-    public CloudRenderer getRenderer() {
-        return renderer;
     }
 
     public void captureMatrices(Matrix4f viewMatrix, Matrix4f projectionMatrix) {
