@@ -28,7 +28,7 @@ public final class CloudPresetSerializer implements JsonSerializer<CloudPreset> 
     @Override
     public JsonElement serialize(CloudPreset src, Type typeOfSrc, JsonSerializationContext context) {
         JsonObject object = DELEGATE.toJsonTree(src, typeOfSrc).getAsJsonObject();
-        JsonObject defaults = DELEGATE.toJsonTree(defaultsFor(ConfigManager.instance(), src)).getAsJsonObject();
+        JsonObject defaults = DELEGATE.toJsonTree(CloudPreset.DEFAULT).getAsJsonObject();
 
         object.entrySet().removeIf(e -> e.getValue().equals(defaults.get(e.getKey())));
         return object;
