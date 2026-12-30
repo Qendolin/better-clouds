@@ -107,6 +107,7 @@ public class ConfigManager {
 
         if (tryMigrateV1Config()) return;
 
+        File file = CONFIG_PATH.apply(VERSION).toFile();
         try {
             config.load();
             MigrationsV2.migrate(config.instance());
@@ -115,7 +116,6 @@ public class ConfigManager {
             BetterCloudsStatic.getLogger().error("Failed to load config", e);
         }
 
-        File file = CONFIG_PATH.apply(VERSION).toFile();
         if (file.exists() && file.isFile()) {
             String backupName = FilenameUtils.getBaseName(file.getName()) +
                     "-backup-" + new SimpleDateFormat("yyyyMMdd-HHmmss").format(new Date()) +

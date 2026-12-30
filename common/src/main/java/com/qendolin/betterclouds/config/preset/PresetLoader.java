@@ -154,9 +154,6 @@ public class PresetLoader<T extends AbstractPresetConfig> implements PreparableR
     private CompletableFuture<Void> apply(LoadedPresets<T> data) {
         presets = data.presets();
         presetConditions = data.conditions();
-        if (ConfigManager.isInitialized()) {
-            ConfigManager.instance().loadDefaultPresets();
-        }
         return CompletableFuture.completedFuture(null);
     }
 

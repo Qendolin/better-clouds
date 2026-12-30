@@ -271,7 +271,8 @@ public class CommonGUI {
             } else {
                 text = Component.translatable(LANG_KEY_PREFIX + ".entry.conditionalPreset.label.valid");
             }
-            if (!(config.findConditionalPreset(preset.title).condition instanceof AlwaysCondition)) {
+            ConditionalPreset conditional = config.findConditionalPreset(preset.title);
+            if (conditional != null && !(conditional.condition instanceof AlwaysCondition)) {
                 text.append(Component.translatable(LANG_KEY_PREFIX + ".entry.conditionalPreset.label.conditionalMessage"));
             }
 

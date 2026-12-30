@@ -62,9 +62,13 @@ public class ConfigV2 {
         return List.of(
                 BuiltinDimensionTypes.OVERWORLD,
                 BigGlobeCompat.DIMENSION_KEY,
-                MiddleEarthCompat.DIMENSION_KEY);
+                MiddleEarthCompat.DIMENSION_KEY
+        );
     }
 
+    /**
+     * This method is now only called on freshly created configs
+     * */
     public void loadDefaultPresets() {
         loadDefaultPreset(PresetLoader.CLOUD, savedPresets);
         loadDefaultConditions();
@@ -215,8 +219,8 @@ public class ConfigV2 {
     }
 
     private CloudPreset activePreset() {
-        if (savedPresets.isEmpty()) {
-            savedPresets.add(fallbackPreset());
+        if (savedPresets.isEmpty() || conditionalPresets.isEmpty()) {
+            loadDefaultPresets();
             selectedPreset = 0;
         }
         for (ConditionalPreset conditional : conditionalPresets) {

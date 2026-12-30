@@ -5,9 +5,25 @@ import com.qendolin.betterclouds.config.ConfigV2;
 import com.qendolin.betterclouds.config.preset.CloudPreset;
 import com.qendolin.betterclouds.config.preset.old.ShaderPresetConfig;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
+
 public class MigrationsV2 {
-    public static void migrate(ConfigV2 ignoredConfig) {
-        // no migrations yet
+    private static final List<Consumer<ConfigV2>> MIGRATIONS = new ArrayList<>();
+
+    static {
+        MIGRATIONS.add(ConfigV2::loadDefaultPresets);
+    }
+
+    public static void migrate(ConfigV2 config) {
+        try {
+            while (config.migrationVersion < MIGRATIONS.size()) {
+                MIGRATIONS.get(config.migrationVersion++).accept(config);
+            }
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to migrate config at version " + config.migrationVersion, e);
+        }
     }
 
     public static void applyConfigV1(ConfigV1 configV1) {

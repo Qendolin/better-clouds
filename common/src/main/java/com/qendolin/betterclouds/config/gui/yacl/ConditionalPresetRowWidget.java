@@ -24,13 +24,10 @@ public class ConditionalPresetRowWidget extends ControllerWidget<ConditionalPres
         Dimension<Integer> dim = getDimension();
         boolean available = isAvailable();
         boolean selected = control.gui.isSelectedPreset(control.preset());
-        if (control.gui.isConflicting(control.conditional)) {
-            context.fill(dim.x(), dim.y(), dim.xLimit(), dim.yLimit(), 0x80FF8C00);
-        } else if (selected) {
-            context.fill(dim.x(), dim.y(), dim.xLimit(), dim.yLimit(), 0x8099CCFF);
-        } else {
-            drawButtonRect(context, dim.x(), dim.y(), dim.xLimit(), dim.yLimit(), hovered || focused, available);
-        }
+        boolean conflicting = control.gui.isConflicting(control.conditional);
+        if (conflicting) context.fill(dim.x(), dim.y(), dim.xLimit(), dim.yLimit(), 0x80FF8C00);
+        if (selected) context.fill(dim.x(), dim.y(), dim.xLimit(), dim.yLimit(), 0x8099CCFF);
+        if (!conflicting && !selected) drawButtonRect(context, dim.x(), dim.y(), dim.xLimit(), dim.yLimit(), hovered || focused, available);
 
         Component title = control.formatValue();
         Component condition = control.formatCondition();
