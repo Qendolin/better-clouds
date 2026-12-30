@@ -14,6 +14,7 @@ import dev.isxander.yacl3.gui.controllers.slider.IntegerSliderController;
 import dev.isxander.yacl3.gui.controllers.string.StringController;
 import lombok.Setter;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 
 import java.util.*;
@@ -240,13 +241,18 @@ public class CommonGUI {
                         LANG_KEY_PREFIX + ".entry.cloudPreset.label.duplicateTitle",
                         duplicateTitle
                 ));
-            } else {
+            } else if (Minecraft.getInstance().level != null) {
                 presetConfigEval.requestSet(
                         config.conditionalPresetFor(preset) != null ?
                                 preset.equals(config.preset()) ?
                                         Component.translatable(LANG_KEY_PREFIX + ".entry.cloudPreset.label.active") :
                                         Component.translatable(LANG_KEY_PREFIX + ".entry.cloudPreset.label.inactive") :
                                 Component.translatable(LANG_KEY_PREFIX + ".entry.cloudPreset.label.unused")
+                );
+            } else {
+                presetConfigEval.requestSet(config.conditionalPresetFor(preset) != null ?
+                        Component.literal("") :
+                        Component.translatable(LANG_KEY_PREFIX + ".entry.cloudPreset.label.unused")
                 );
             }
         }
