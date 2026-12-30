@@ -5,8 +5,6 @@ import dev.isxander.yacl3.api.Option;
 import net.minecraft.network.chat.Component;
 
 public interface PresetCondition {
-    boolean shouldApply();
-
     PresetCondition copy();
 
     Option<?> getOptionGUI(ConfigV2 config);

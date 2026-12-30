@@ -11,7 +11,7 @@ import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
 
 @EqualsAndHashCode
-public class WeatherCondition implements PresetCondition {
+public class WeatherCondition implements PresetCondition, WorldDependentCondition {
     public WeatherType weatherType;
 
     public WeatherCondition() {

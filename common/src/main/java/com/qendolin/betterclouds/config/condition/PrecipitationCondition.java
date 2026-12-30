@@ -9,7 +9,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 
 @EqualsAndHashCode
-public class PrecipitationCondition implements PresetCondition {
+public class PrecipitationCondition implements PresetCondition, PositionDependentCondition {
     public boolean hasPrecipitation;
 
     public PrecipitationCondition() {
@@ -21,12 +21,10 @@ public class PrecipitationCondition implements PresetCondition {
     }
 
     @Override
-    public boolean shouldApply() {
+    public boolean shouldApply(int x, int y, int z) {
         var level = Minecraft.getInstance().level;
         if (level == null) return false;
-        var ce = Minecraft.getInstance().getCameraEntity();
-        if (ce == null) return false;
-        return hasPrecipitation == level.getBiome(ce.blockPosition()).value().hasPrecipitation();
+        return hasPrecipitation == level.getBiome(x, y, z).value().hasPrecipitation();
     }
 
     @Override

@@ -5,7 +5,7 @@ import dev.isxander.yacl3.api.Option;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
 
-public class AlwaysCondition implements PresetCondition {
+public class AlwaysCondition implements PresetCondition, WorldDependentCondition {
     @Override
     public boolean shouldApply() {
         return true;

@@ -3,8 +3,7 @@ package com.qendolin.betterclouds.config;
 import com.google.gson.*;
 import com.qendolin.betterclouds.compat.BigGlobeCompat;
 import com.qendolin.betterclouds.compat.MiddleEarthCompat;
-import com.qendolin.betterclouds.config.condition.AlwaysCondition;
-import com.qendolin.betterclouds.config.condition.PresetCondition;
+import com.qendolin.betterclouds.config.condition.*;
 import com.qendolin.betterclouds.config.preset.*;
 import dev.isxander.yacl3.api.Binding;
 import dev.isxander.yacl3.api.NameableEnum;
@@ -229,7 +228,7 @@ public class ConfigV2 {
         }
         for (ConditionalPreset conditional : conditionalPresets) {
             PresetCondition condition = conditional.condition == null ? new AlwaysCondition() : conditional.condition;
-            if (!condition.shouldApply()) continue;
+            if (!(condition instanceof WorldDependentCondition w && w.shouldApply())) continue;
             CloudPreset preset = findSavedPreset(conditional.presetKey);
             if (preset != null) return preset;
         }
