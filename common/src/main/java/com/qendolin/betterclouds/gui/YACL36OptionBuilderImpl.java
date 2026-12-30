@@ -15,7 +15,7 @@ public class YACL36OptionBuilderImpl<T> implements YACLOptionBuilder<T> {
     private boolean instant;
     private Binding<T> binding;
     private Function<Binding<T>, Binding<T>> bindingDecorator = Function.identity();
-    private Consumer<Option<T>> onBuild = option -> {
+    private Consumer<Option<T>> onBuild = _ -> {
     };
 
     public YACL36OptionBuilderImpl(Option.Builder<T> delegate) {

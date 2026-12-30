@@ -163,7 +163,7 @@ public class CommonGUI {
                                         .action((_, _) -> {
                                             CloudPreset source = config.selectedCloudPreset();
                                             ConditionalPreset sourceConditional = config.conditionalPresetFor(source);
-                                            CloudPreset preset = copySavedPreset(source);
+                                            CloudPreset preset = duplicateSavedPreset(source);
                                             config.savedPresets.addFirst(preset);
                                             if (sourceConditional != null) {
                                                 PresetCondition condition = sourceConditional.condition == null
@@ -351,7 +351,7 @@ public class CommonGUI {
         return false;
     }
 
-    private CloudPreset copySavedPreset(CloudPreset source) {
+    private CloudPreset duplicateSavedPreset(CloudPreset source) {
         CloudPreset preset = source.copy();
         preset.title = Component.translatable(LANG_KEY_PREFIX + ".entry.cloudPreset.copyOf", source.title).getString();
         preset.markAsCopy();
@@ -359,11 +359,9 @@ public class CommonGUI {
     }
 
     private ConditionalPreset createConditionalPreset() {
-        CloudPreset source = config.selectedCloudPreset();
-        CloudPreset preset = copySavedPreset(source);
-        config.savedPresets.addFirst(preset);
+        CloudPreset preset = config.selectedCloudPreset().copy();
         selectPreset(preset);
-        return new ConditionalPreset(preset.title, new WeatherCondition(WeatherCondition.WeatherType.CLEAR));
+        return Optional.ofNullable(config.findConditionalPreset(preset.title)).orElseGet(() -> new ConditionalPreset(preset.title, new AlwaysCondition()));
     }
 
     public void selectPreset(CloudPreset preset) {
