@@ -16,6 +16,7 @@ import lombok.Setter;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 
 import java.util.*;
 
@@ -234,8 +235,8 @@ public class CommonGUI {
     }
 
     private void evaluateLabels() {
+        var preset = config.savedPresets.get(config.selectedPreset);
         if (presetConfigEval != null) {
-            var preset = config.savedPresets.get(config.selectedPreset);
             if (preset == duplicateTitlePreset && duplicateTitle != null) {
                 presetConfigEval.requestSet(Component.translatable(
                         LANG_KEY_PREFIX + ".entry.cloudPreset.label.duplicateTitle",
@@ -259,18 +260,22 @@ public class CommonGUI {
 
         if (conditionConfigEval != null) {
             currentConflict = findConflict();
+            MutableComponent text;
             if (currentConflict != null) {
-                conditionConfigEval.requestSet(Component.translatable(
+                text = Component.translatable(
                         LANG_KEY_PREFIX + ".entry.conditionalPreset.label.conflict",
                         presetDisplayName(currentConflict.first()),
                         presetDisplayName(currentConflict.second()),
                         presetDisplayName(currentConflict.neverApplied())
-                ));
+                );
             } else {
-                conditionConfigEval.requestSet(Component.translatable(
-                        LANG_KEY_PREFIX + ".entry.conditionalPreset.label.valid"
-                ));
+                text = Component.translatable(LANG_KEY_PREFIX + ".entry.conditionalPreset.label.valid");
             }
+            if (!(config.findConditionalPreset(preset.title).condition instanceof AlwaysCondition)) {
+                text.append(Component.translatable(LANG_KEY_PREFIX + ".entry.conditionalPreset.label.conditionalMessage"));
+            }
+
+            conditionConfigEval.requestSet(text);
         }
     }
 
