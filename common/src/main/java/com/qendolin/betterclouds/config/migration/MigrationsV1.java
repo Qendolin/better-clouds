@@ -1,4 +1,4 @@
-package com.qendolin.betterclouds.config;
+package com.qendolin.betterclouds.config.migration;
 
 import com.qendolin.betterclouds.compat.BigGlobeCompat;
 import com.qendolin.betterclouds.compat.MiddleEarthCompat;
@@ -7,9 +7,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
-public class Migrations {
-
-    private static final List<Consumer<ConfigOld>> MIGRATIONS = new ArrayList<>();
+public class MigrationsV1 {
+    private static final List<Consumer<ConfigV1>> MIGRATIONS = new ArrayList<>();
 
     static {
         MIGRATIONS.add(config -> {
@@ -39,7 +38,7 @@ public class Migrations {
         });
     }
 
-    public static void migrate(ConfigOld config) {
+    public static void migrate(ConfigV1 config) {
         try {
             while (config.migrationVersion < MIGRATIONS.size()) {
                 MIGRATIONS.get(config.migrationVersion++).accept(config);

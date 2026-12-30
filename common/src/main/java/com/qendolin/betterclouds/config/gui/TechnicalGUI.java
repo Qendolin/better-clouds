@@ -1,7 +1,7 @@
 package com.qendolin.betterclouds.config.gui;
 
 import com.qendolin.betterclouds.compat.SereneSeasonsCompat;
-import com.qendolin.betterclouds.config.Config;
+import com.qendolin.betterclouds.config.ConfigV2;
 import com.qendolin.betterclouds.config.preset.SereneSeasonsConfig;
 import dev.isxander.yacl3.api.*;
 import dev.isxander.yacl3.api.controller.StringControllerBuilder;
@@ -23,9 +23,9 @@ import static com.qendolin.betterclouds.config.gui.ConfigGUI.*;
 
 public class TechnicalGUI {
     public final ConfigCategory category;
-    private final Config config;
+    private final ConfigV2 config;
 
-    public TechnicalGUI(Config defaults, Config config) {
+    public TechnicalGUI(ConfigV2 defaults, ConfigV2 config) {
         this.config = config;
 
         SereneSeasonsConfig defaultsSerene = defaults.preset().sereneSeasonsConfig;

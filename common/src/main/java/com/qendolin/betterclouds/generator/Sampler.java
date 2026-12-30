@@ -1,7 +1,7 @@
 package com.qendolin.betterclouds.generator;
 
 import com.qendolin.betterclouds.config.ConfigManager;
-import com.qendolin.betterclouds.config.ConfigOld;
+import com.qendolin.betterclouds.config.migration.ConfigV1;
 import com.qendolin.betterclouds.config.preset.CloudPreset;
 import lombok.Getter;
 import net.minecraft.util.Mth;
@@ -62,7 +62,7 @@ public class Sampler {
         WorldgenRandom random = new WorldgenRandom(new LegacyRandomSource(seed));
         WorldgenRandom regionRandom = new WorldgenRandom(new LegacyRandomSource(random.nextInt()));
 
-        ConfigOld options = new ConfigOld();
+        ConfigV1 options = new ConfigV1();
         options.noisePreset().octaves = Arrays.asList(
                 Arrays.asList(-1, 0, 1, 2),
                 Arrays.asList(-2, -1, 0, 1, 2),

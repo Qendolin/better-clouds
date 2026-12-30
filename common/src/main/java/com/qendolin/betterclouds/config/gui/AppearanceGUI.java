@@ -1,6 +1,6 @@
 package com.qendolin.betterclouds.config.gui;
 
-import com.qendolin.betterclouds.config.Config;
+import com.qendolin.betterclouds.config.ConfigV2;
 import dev.isxander.yacl3.api.ConfigCategory;
 import dev.isxander.yacl3.api.OptionGroup;
 import dev.isxander.yacl3.gui.controllers.ColorController;
@@ -19,7 +19,7 @@ public class AppearanceGUI {
 
     public final ConfigCategory category;
 
-    public AppearanceGUI(Config defaults, Config config) {
+    public AppearanceGUI(ConfigV2 defaults, ConfigV2 config) {
         category = ConfigCategory.createBuilder()
                 .name(categoryLabel("appearance"))
                 .group(OptionGroup.createBuilder()

@@ -1,6 +1,6 @@
 package com.qendolin.betterclouds.config.gui;
 
-import com.qendolin.betterclouds.config.Config;
+import com.qendolin.betterclouds.config.ConfigV2;
 import com.qendolin.betterclouds.config.preset.CloudPreset;
 import com.qendolin.betterclouds.mixin.duck.ListOptionDuck;
 import com.qendolin.betterclouds.mixin.runtime.SimpleOptionAccessor;
@@ -22,7 +22,7 @@ public class GenerationGUI {
     public final ConfigCategory category;
     public Component configLabelString = Component.translatable("betterclouds.config.entry.noiseOctaves.label.valid", "");
 
-    public GenerationGUI(Config defaults, Config config) {
+    public GenerationGUI(ConfigV2 defaults, ConfigV2 config) {
         final Supplier<Options> options = () -> Minecraft.getInstance().options;
         int defaultDistance = ((SimpleOptionAccessor) (Object) options.get().cloudRange()).getInitialValue();
 
@@ -81,9 +81,9 @@ public class GenerationGUI {
                                         .binding(defaults.preset().yOffset, () -> config.selectedCloudPreset().yOffset, val -> config.selectedCloudPreset().yOffset = val)
                                         .customController(opt -> new FloatSliderController(opt, -384, 256, 8))
                                         .build(),
-                                presetOption(Config.TimeSource.class, "timeSource")
+                                presetOption(ConfigV2.TimeSource.class, "timeSource")
                                         .binding(defaults.preset().timeSource, () -> config.selectedCloudPreset().timeSource, val -> config.selectedCloudPreset().timeSource = val)
-                                        .customController(opt -> new EnumController<>(opt, Config.TimeSource.class))
+                                        .customController(opt -> new EnumController<>(opt, ConfigV2.TimeSource.class))
                                         .build(),
                                 presetOption(float.class, "bottomSparsity")
                                         .binding(defaults.preset().bottomSparsity, () -> config.selectedCloudPreset().bottomSparsity, val -> config.selectedCloudPreset().bottomSparsity = val)

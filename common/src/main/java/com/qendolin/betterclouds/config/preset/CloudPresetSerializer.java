@@ -1,8 +1,7 @@
 package com.qendolin.betterclouds.config.preset;
 
 import com.google.gson.*;
-import com.qendolin.betterclouds.config.Config;
-import com.qendolin.betterclouds.config.ConfigManager;
+import com.qendolin.betterclouds.config.ConfigV2;
 
 import java.lang.reflect.Type;
 
@@ -15,12 +14,12 @@ public final class CloudPresetSerializer implements JsonSerializer<CloudPreset> 
     private CloudPresetSerializer() {
     }
 
-    public static CloudPreset defaultPreset(Config config) {
+    public static CloudPreset defaultPreset(ConfigV2 config) {
         if (config.conditionalPresets.isEmpty()) return null;
         return config.findSavedPreset(config.conditionalPresets.getLast().presetKey);
     }
 
-    public static CloudPreset defaultsFor(Config config, CloudPreset src) {
+    public static CloudPreset defaultsFor(ConfigV2 config, CloudPreset src) {
         CloudPreset defaultPreset = defaultPreset(config);
         return src != null && src.equals(defaultPreset) ? CloudPreset.DEFAULT : defaultPreset;
     }

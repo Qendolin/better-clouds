@@ -1,7 +1,7 @@
 package com.qendolin.betterclouds.config.gui;
 
 import com.qendolin.betterclouds.BetterCloudsStatic;
-import com.qendolin.betterclouds.config.Config;
+import com.qendolin.betterclouds.config.ConfigV2;
 import com.qendolin.betterclouds.config.ConfigManager;
 import com.qendolin.betterclouds.config.condition.AlwaysCondition;
 import com.qendolin.betterclouds.config.preset.CloudPreset;
@@ -91,7 +91,7 @@ public class ConfigGUI {
         return new Binding<>() {
             @Override
             public void setValue(T value) {
-                Config config = ConfigManager.instance();
+                ConfigV2 config = ConfigManager.instance();
                 T previous = delegate.getValue();
                 delegate.setValue(value);
                 config.propagateDefaultPresetChange(delegate, previous, value);
@@ -110,7 +110,7 @@ public class ConfigGUI {
     }
 
     private static <T> ChatFormatting presetOptionColor(Option<T> option) {
-        Config config = ConfigManager.instance();
+        ConfigV2 config = ConfigManager.instance();
         CloudPreset selected = config.selectedCloudPreset();
         CloudPreset defaults = CloudPresetSerializer.defaultsFor(config, selected);
         if (defaults == null) return null;

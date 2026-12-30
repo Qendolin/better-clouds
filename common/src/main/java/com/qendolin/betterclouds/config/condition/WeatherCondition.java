@@ -1,6 +1,6 @@
 package com.qendolin.betterclouds.config.condition;
 
-import com.qendolin.betterclouds.config.Config;
+import com.qendolin.betterclouds.config.ConfigV2;
 import com.qendolin.betterclouds.mixin.provider.CloudinessProvider;
 import dev.isxander.yacl3.api.*;
 import dev.isxander.yacl3.gui.controllers.cycling.EnumController;
@@ -41,7 +41,7 @@ public class WeatherCondition implements PresetCondition {
     }
 
     @Override
-    public @Nullable Option<?> getOptionGUI(Config config) {
+    public @Nullable Option<?> getOptionGUI(ConfigV2 config) {
         return Option.<WeatherType>createBuilder()
                 .name(Component.translatable("betterclouds.config.entry.conditionData.weather"))
                 .description(OptionDescription.of(

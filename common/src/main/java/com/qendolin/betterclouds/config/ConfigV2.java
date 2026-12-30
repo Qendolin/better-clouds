@@ -24,9 +24,9 @@ import java.util.*;
 import java.util.function.Supplier;
 
 @EqualsAndHashCode
-public class Config {
+public class ConfigV2 {
     public static final String DEFAULT_PRESET_TITLE = "Default";
-    public static final InstanceCreator<Config> INSTANCE_CREATOR = _ -> new Config();
+    public static final InstanceCreator<ConfigV2> INSTANCE_CREATOR = _ -> new ConfigV2();
     public static final RegistryKeySerializer REGISTRY_KEY_SERIALIZER = new RegistryKeySerializer();
 
     @SerialEntry
@@ -259,7 +259,7 @@ public class Config {
     }
 
     public static class RegistryKeySerializer implements JsonSerializer<ResourceKey<DimensionType>>, JsonDeserializer<ResourceKey<DimensionType>> {
-        RegistryKeySerializer() {
+        public RegistryKeySerializer() {
         }
 
         @Override

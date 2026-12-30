@@ -1,7 +1,8 @@
-package com.qendolin.betterclouds.config;
+package com.qendolin.betterclouds.config.migration;
 
 import com.google.gson.InstanceCreator;
 import com.qendolin.betterclouds.BetterCloudsStatic;
+import com.qendolin.betterclouds.config.ConfigV2;
 import com.qendolin.betterclouds.config.preset.*;
 import com.qendolin.betterclouds.config.preset.old.NoisePresetConfig;
 import com.qendolin.betterclouds.config.preset.old.ShaderPresetConfig;
@@ -16,10 +17,9 @@ import org.jetbrains.annotations.NotNull;
 import java.util.*;
 
 @EqualsAndHashCode
-public class ConfigOld {
+public class ConfigV1 {
     public static final String DEFAULT_PRESET_KEY = "default";
-    public static final InstanceCreator<ConfigOld> INSTANCE_CREATOR = _ -> new ConfigOld();
-    public static final Config.RegistryKeySerializer REGISTRY_KEY_SERIALIZER = new Config.RegistryKeySerializer();
+    public static final InstanceCreator<ConfigV1> INSTANCE_CREATOR = _ -> new ConfigV1();
 
     static {
         PreLaunchGuard.check();
@@ -82,7 +82,7 @@ public class ConfigOld {
     @SerialEntry
     public float fogEndFactor = 1f;
     @SerialEntry
-    public Config.TimeSource timeSource = Config.TimeSource.WORLD;
+    public ConfigV2.TimeSource timeSource = ConfigV2.TimeSource.WORLD;
     @SerialEntry
     public boolean usePersistentBuffers = true;
     @SerialEntry
@@ -100,16 +100,16 @@ public class ConfigOld {
     @SerialEntry
     public int selectedNoisePreset = 0;
     @SerialEntry
-    public List<ResourceKey<DimensionType>> enabledDimensions = new ArrayList<>(Config.getDefaultDimensions());
+    public List<ResourceKey<DimensionType>> enabledDimensions = new ArrayList<>(ConfigV2.getDefaultDimensions());
     @SerialEntry
     public boolean cloudsDisabledMessageEnabled = true;
 
     @SuppressWarnings("unused")
-    public ConfigOld() {
+    public ConfigV1() {
     }
 
     @SuppressWarnings("CopyConstructorMissesField")
-    public ConfigOld(ConfigOld other) {
+    public ConfigV1(ConfigV1 other) {
         this.presets.addAll(other.presets.stream().map(ShaderPresetConfig::new).toList());
         this.noisePresets.addAll(other.noisePresets.stream().map(NoisePresetConfig::new).toList());
         this.sereneSeasonsConfig.transitionDays = other.sereneSeasonsConfig.transitionDays;

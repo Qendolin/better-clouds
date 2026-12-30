@@ -2,7 +2,7 @@ package com.qendolin.betterclouds.config.preset;
 
 import com.google.gson.InstanceCreator;
 import com.qendolin.betterclouds.BetterCloudsStatic;
-import com.qendolin.betterclouds.config.Config;
+import com.qendolin.betterclouds.config.ConfigV2;
 import com.qendolin.betterclouds.generator.Sampler;
 import lombok.*;
 import net.minecraft.client.Minecraft;
@@ -75,7 +75,7 @@ public class CloudPreset extends AbstractPresetConfig {
     @Builder.Default
     public float scaleFalloffMin = 0.25f;
     @Builder.Default
-    public Config.TimeSource timeSource = Config.TimeSource.WORLD;
+    public ConfigV2.TimeSource timeSource = ConfigV2.TimeSource.WORLD;
     @Builder.Default
     public boolean usePersistentBuffers = true;
     @Builder.Default
@@ -89,7 +89,7 @@ public class CloudPreset extends AbstractPresetConfig {
     @Builder.Default
     public boolean depthTest = false;
     @Builder.Default
-    public List<ResourceKey<DimensionType>> enabledDimensions = new ArrayList<>(Config.getDefaultDimensions());
+    public List<ResourceKey<DimensionType>> enabledDimensions = new ArrayList<>(ConfigV2.getDefaultDimensions());
     @Builder.Default
     public boolean cloudsDisabledMessageEnabled = true;
 

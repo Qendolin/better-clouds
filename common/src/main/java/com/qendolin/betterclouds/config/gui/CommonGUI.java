@@ -1,6 +1,6 @@
 package com.qendolin.betterclouds.config.gui;
 
-import com.qendolin.betterclouds.config.Config;
+import com.qendolin.betterclouds.config.ConfigV2;
 import com.qendolin.betterclouds.config.condition.*;
 import com.qendolin.betterclouds.config.gui.yacl.ConditionalPresetRowController;
 import com.qendolin.betterclouds.config.preset.CloudPreset;
@@ -34,7 +34,7 @@ public class CommonGUI {
     private final LabelOption presetConfigEval;
     private final LabelOption conditionConfigEval;
 
-    public final Config config;
+    public final ConfigV2 config;
     private final List<CloudPreset> presetsToBeDeleted = new ArrayList<>();
     private final Map<Option<?>, String> conditionDataTypeIds = new IdentityHashMap<>();
     private ConditionalConflict currentConflict;
@@ -44,7 +44,7 @@ public class CommonGUI {
     private Runnable conditionVisibilityListener = () -> {
     };
 
-    public CommonGUI(Config defaults, Config config) {
+    public CommonGUI(ConfigV2 defaults, ConfigV2 config) {
         this.config = config;
 
         OptionGroup.Builder conditionGroup = OptionGroup.createBuilder()
