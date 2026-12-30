@@ -2,6 +2,7 @@ package com.qendolin.betterclouds.config.condition;
 
 import com.qendolin.betterclouds.config.ConfigV2;
 import dev.isxander.yacl3.api.Option;
+import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
 
 public class AlwaysCondition implements PresetCondition {
@@ -18,6 +19,11 @@ public class AlwaysCondition implements PresetCondition {
     @Override
     public @Nullable Option<?> getOptionGUI(ConfigV2 config) {
         return null;
+    }
+
+    @Override
+    public Component summary() {
+        return Component.translatable("betterclouds.config.entry.conditionType.option.always");
     }
 
     @Override

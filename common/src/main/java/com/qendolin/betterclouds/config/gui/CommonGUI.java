@@ -225,15 +225,6 @@ public class CommonGUI {
         return conditional.condition == null ? new AlwaysCondition() : conditional.condition;
     }
 
-    public static Component conditionSummary(PresetCondition condition) {
-        if (condition instanceof WeatherCondition weather) {
-            return Component.translatable(LANG_KEY_PREFIX + ".entry.conditionType.option.weather")
-                    .append(": ")
-                    .append(weather.weatherType.getDisplayName());
-        }
-        return Component.translatable(LANG_KEY_PREFIX + ".entry.conditionType.option.always");
-    }
-
     private void evaluateLabels() {
         var preset = config.savedPresets.get(config.selectedPreset);
         if (presetConfigEval != null) {

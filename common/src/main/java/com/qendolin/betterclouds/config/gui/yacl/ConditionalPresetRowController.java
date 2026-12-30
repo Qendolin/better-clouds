@@ -77,7 +77,7 @@ public class ConditionalPresetRowController implements Controller<ConditionalPre
     }
 
     public Component formatCondition() {
-        return CommonGUI.conditionSummary(conditional.condition);
+        return conditional.condition.summary();
     }
 
     @Override

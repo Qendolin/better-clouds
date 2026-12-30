@@ -62,8 +62,13 @@ public class WeatherCondition implements PresetCondition {
                             }
                         })
                 .customController(option -> new EnumController<>(option, WeatherType.class))
-                .listener((option, _) -> option.applyValue())
+                .addListener((option, _) -> option.applyValue())
                 .build();
+    }
+
+    @Override
+    public Component summary() {
+        return weatherType.getDisplayName();
     }
 
     public enum WeatherType implements NameableEnum {

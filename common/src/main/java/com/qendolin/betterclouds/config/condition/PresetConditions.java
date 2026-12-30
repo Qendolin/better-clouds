@@ -14,6 +14,7 @@ public final class PresetConditions {
     static {
         register("always", AlwaysCondition.class, AlwaysCondition::new);
         register("weather", WeatherCondition.class, WeatherCondition::new);
+        register("precipitation", PrecipitationCondition.class, PrecipitationCondition::new);
     }
 
     public static final PresetConditionAdapter ADAPTER = new PresetConditionAdapter(
