@@ -49,8 +49,10 @@ public class Config {
 
     @EqualsAndHashCode.Exclude
     private CloudPreset interpolatedPreset = null;
+
     /**
-     * this is a hack to use YACL's StateManager getters to compare a cloud preset's value to another
+     * this is a hack to use YACL's StateManager getters to compare the value of an option in a cloud preset's to another
+     * arbitrarily without using a direct reference to the cloud preset's field
      * */
     @EqualsAndHashCode.Exclude
     private transient CloudPreset presetOverride = null;
