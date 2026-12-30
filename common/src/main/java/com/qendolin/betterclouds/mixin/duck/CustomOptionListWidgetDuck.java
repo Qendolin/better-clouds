@@ -1,8 +1,5 @@
 package com.qendolin.betterclouds.mixin.duck;
 
-public interface CustomOptionListWidgetDuck {
-
-    void betterclouds$applyOverride();
-
+public interface CustomOptionListWidgetDuck extends SetOverrideDuck {
     void betterclouds$repositionEntries();
 }

@@ -50,6 +50,7 @@ public class ConfigGUI {
     public static ConfigScreen create(Screen parent) {
         YetAnotherConfigLib yacl = YetAnotherConfigLib.create(ConfigManager.handler(), (defaults, config, builder) -> {
             PRESET_OPTIONS.clear();
+            defaults.loadDefaultPresets();
             CommonGUI commonGUI = new CommonGUI(defaults, config);
             AppearanceGUI appearanceGUI = new AppearanceGUI(defaults, config);
             GenerationGUI generationGUI = new GenerationGUI(defaults, config);

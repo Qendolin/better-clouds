@@ -237,6 +237,7 @@ public class CommonGUI {
     private void evaluateLabels() {
         var preset = config.savedPresets.get(config.selectedPreset);
         if (presetConfigEval != null) {
+            ((SetOverrideDuck) presetConfigEval).betterclouds$applyOverride();
             if (preset == duplicateTitlePreset && duplicateTitle != null) {
                 presetConfigEval.requestSet(Component.translatable(
                         LANG_KEY_PREFIX + ".entry.cloudPreset.label.duplicateTitle",
@@ -259,6 +260,7 @@ public class CommonGUI {
         }
 
         if (conditionConfigEval != null) {
+            ((SetOverrideDuck) conditionConfigEval).betterclouds$applyOverride();
             currentConflict = findConflict();
             MutableComponent text;
             if (currentConflict != null) {
