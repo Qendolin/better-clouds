@@ -7,6 +7,7 @@ import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.qendolin.betterclouds.compat.DhCompat;
 import com.qendolin.betterclouds.config.ConfigManager;
 import com.qendolin.betterclouds.config.gui.ConfigGUI;
+import com.qendolin.betterclouds.config.preset.CloudPreset;
 import com.qendolin.betterclouds.renderdoc.*;
 import com.qendolin.betterclouds.rendering.CloudRenderCoordinator;
 import com.qendolin.betterclouds.rendering.CloudRenderer;
@@ -85,8 +86,10 @@ public class Commands {
                             var key = entry.unwrapKey().orElse(null);
                             if (key == null)
                                 return 0;
-                            if (!ConfigManager.preset().enabledDimensions.contains(key)) {
-                                ConfigManager.preset().enabledDimensions.add(key);
+                            for (CloudPreset p : ConfigManager.instance().savedPresets) {
+                                if (!p.enabledDimensions.contains(key)) {
+                                    p.enabledDimensions.add(key);
+                                }
                             }
                             ConfigManager.handler().save();
                             ChatUtil.debugChatMessage("dimensionAdded", key.identifier().toString());
@@ -100,7 +103,9 @@ public class Commands {
                             var key = entry.unwrapKey().orElse(null);
                             if (key == null)
                                 return 0;
-                            ConfigManager.preset().enabledDimensions.remove(key);
+                            for (CloudPreset p : ConfigManager.instance().savedPresets) {
+                                p.enabledDimensions.remove(key);
+                            }
                             ConfigManager.handler().save();
                             ChatUtil.debugChatMessage("dimensionRemoved", key.identifier().toString());
                             return 1;
