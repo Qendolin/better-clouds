@@ -1,6 +1,7 @@
 package com.qendolin.betterclouds.config.gui;
 
 import com.qendolin.betterclouds.compat.SereneSeasonsCompat;
+import com.qendolin.betterclouds.config.ActiveConfig;
 import com.qendolin.betterclouds.config.ConfigV2;
 import com.qendolin.betterclouds.config.preset.SereneSeasonsConfig;
 import dev.isxander.yacl3.api.*;
@@ -28,7 +29,7 @@ public class TechnicalGUI {
     public TechnicalGUI(ConfigV2 defaults, ConfigV2 config) {
         this.config = config;
 
-        SereneSeasonsConfig defaultsSerene = defaults.preset().sereneSeasonsConfig;
+        SereneSeasonsConfig defaultsSerene = defaults.firstPreset().sereneSeasonsConfig;
 
         category = ConfigCategory.createBuilder()
                 .name(categoryLabel("technical"))
@@ -36,15 +37,15 @@ public class TechnicalGUI {
                         .name(groupLabel("technical"))
                         .options(List.of(
                                 presetOption(boolean.class, "usePersistentBuffers")
-                                        .binding(defaults.preset().usePersistentBuffers, () -> config.selectedCloudPreset().usePersistentBuffers, val -> config.selectedCloudPreset().usePersistentBuffers = val)
+                                        .binding(defaults.firstPreset().usePersistentBuffers, () -> config.selectedCloudPreset().usePersistentBuffers, val -> config.selectedCloudPreset().usePersistentBuffers = val)
                                         .customController(TickBoxController::new)
                                         .build(),
                                 presetOption(boolean.class, "useFrustumCulling")
-                                        .binding(defaults.preset().useFrustumCulling, () -> config.selectedCloudPreset().useFrustumCulling, val -> config.selectedCloudPreset().useFrustumCulling = val)
+                                        .binding(defaults.firstPreset().useFrustumCulling, () -> config.selectedCloudPreset().useFrustumCulling, val -> config.selectedCloudPreset().useFrustumCulling = val)
                                         .customController(TickBoxController::new)
                                         .build(),
                                 presetOption(boolean.class, "useSamplerCaching")
-                                        .binding(defaults.preset().useSamplerCaching, () -> config.selectedCloudPreset().useSamplerCaching, val -> config.selectedCloudPreset().useSamplerCaching = val)
+                                        .binding(defaults.firstPreset().useSamplerCaching, () -> config.selectedCloudPreset().useSamplerCaching, val -> config.selectedCloudPreset().useSamplerCaching = val)
                                         .customController(TickBoxController::new)
                                         .build()
                         ))
@@ -54,14 +55,14 @@ public class TechnicalGUI {
                         .options(List.of(
                                 LabelOption.create(Component.translatable(LANG_KEY_PREFIX + ".text.shaders")),
                                 presetOption(boolean.class, "irisSupport")
-                                        .binding(defaults.preset().irisSupport, () -> config.selectedCloudPreset().irisSupport, val -> config.selectedCloudPreset().irisSupport = val)
+                                        .binding(defaults.firstPreset().irisSupport, () -> config.selectedCloudPreset().irisSupport, val -> config.selectedCloudPreset().irisSupport = val)
                                         .customController(TickBoxController::new)
                                         .build()
                         ))
                         .build())
                 .group(ConfigGUI.<String>presetListOption("compat.dimensions")
                         .binding(
-                                defaults.preset().enabledDimensions.stream().map(key -> key.identifier().toString()).toList(),
+                                defaults.firstPreset().enabledDimensions.stream().map(key -> key.identifier().toString()).toList(),
                                 () -> config.selectedCloudPreset().enabledDimensions.stream().map(key -> key.identifier().toString()).toList(),
                                 this::setValues
                         )

@@ -64,6 +64,10 @@ public abstract class CloudRenderer implements AutoCloseable {
         generator = new ChunkedGenerator(getWorldSeed());
     }
 
+    public void regenerateClouds() {
+        generator.regenerate();
+    }
+
     public @NonNull PrepareResult checkAndPrepare(Matrix4f viewMat, Matrix4f projMat, long cloudTicks, long clientTicks, float tickDelta, Vector3d cam, Frustum frustum, FogData fogData) {
         if (!Objects.equals(level, client.level))
             setLevel(client.level);

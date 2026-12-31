@@ -182,6 +182,7 @@
   "betterclouds.message.distantHorizonsDisablingMessage" : "\n\n§7Using Distant Horizons? Distant Horizons automatically disables vanilla clouds to render their own. This can be turned off in Advanced Options > Graphics > Override Vanilla Settings.§r",
   "betterclouds.message.generic.disable" : "Click here to disable this message",
   "betterclouds.message.generic.error" : "An error occurred: %s",
+  "betterclouds.message.regeneratingClouds" : "Regenerating clouds...",
   "betterclouds.message.reloadingConfig" : "Reloading config...",
   "betterclouds.message.renderdoc.capture.failure" : "RenderDoc capture unsuccessful.",
   "betterclouds.message.renderdoc.capture.success" : "Saved RenderDoc capture at %s",

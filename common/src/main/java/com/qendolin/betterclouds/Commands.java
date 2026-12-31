@@ -8,6 +8,8 @@ import com.qendolin.betterclouds.compat.DhCompat;
 import com.qendolin.betterclouds.config.ConfigManager;
 import com.qendolin.betterclouds.config.gui.ConfigGUI;
 import com.qendolin.betterclouds.renderdoc.*;
+import com.qendolin.betterclouds.rendering.CloudRenderCoordinator;
+import com.qendolin.betterclouds.rendering.CloudRenderer;
 import com.qendolin.betterclouds.util.ChatUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -103,6 +105,15 @@ public class Commands {
                             ChatUtil.debugChatMessage("dimensionRemoved", key.identifier().toString());
                             return 1;
                         })));
+        dispatcher.register(literal(BetterCloudsStatic.MODID + ":generator")
+                .then(literal("regenerate").executes(_ -> {
+                    CloudRenderer renderer = CloudRenderCoordinator.instance.renderer;
+                    if (renderer == null)
+                        return 0;
+                    renderer.regenerateClouds();
+                    ChatUtil.debugChatMessage("regeneratingClouds");
+                    return 1;
+                })));
         dispatcher.register(literal(BetterCloudsStatic.MODID + ":debug")
                 .then(renderdocCommands()));
     }

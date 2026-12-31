@@ -51,7 +51,7 @@ public class ConfigManager {
     }
 
     public static CloudPreset preset() {
-        return config.instance().preset();
+        return ActiveConfig.preset();
     }
 
     public static boolean isInitialized() {

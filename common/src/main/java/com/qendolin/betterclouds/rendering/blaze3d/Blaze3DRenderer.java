@@ -389,7 +389,7 @@ public class Blaze3DRenderer extends CloudRenderer {
     }
 
     private CloudPreset getGeneratorConfig() {
-        CloudPreset config = generator.config();
+        CloudPreset config = generator.preset();
         if (config != null) return config;
         return ConfigManager.preset();
     }

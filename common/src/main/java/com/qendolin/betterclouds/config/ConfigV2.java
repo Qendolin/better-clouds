@@ -46,20 +46,12 @@ public class ConfigV2 {
     @SerialEntry
     public int transitionCooldown = 200;
 
-    @EqualsAndHashCode.Exclude
-    private CloudPreset interpolatedPreset = null;
-
     /**
      * this is a hack to use YACL's StateManager getters to compare the value of an option in a cloud preset's to another
      * arbitrarily without using a direct reference to the cloud preset's field
      * */
     @EqualsAndHashCode.Exclude
     private transient CloudPreset presetOverride = null;
-
-    @EqualsAndHashCode.Exclude
-    private int transitionCooldownTimer = 0;
-    @EqualsAndHashCode.Exclude
-    private CloudPreset lastActivePreset = null;
 
     public static List<ResourceKey<DimensionType>> getDefaultDimensions() {
         return List.of(
@@ -114,6 +106,10 @@ public class ConfigV2 {
         }
 
         conditionalPresets = rebuilt;
+    }
+
+    public CloudPreset firstPreset() {
+        return savedPresets.getFirst();
     }
 
     public <T extends AbstractPresetConfig> void loadDefaultPreset(
@@ -216,49 +212,9 @@ public class ConfigV2 {
         }
     }
 
-    private CloudPreset fallbackPreset() {
+    CloudPreset fallbackPreset() {
         CloudPreset preset = PresetLoader.CLOUD.defaultPresets().get(DEFAULT_PRESET_TITLE);
         return preset != null ? preset : CloudPreset.builder().build();
-    }
-
-    private CloudPreset activePreset() {
-        if (savedPresets.isEmpty() || conditionalPresets.isEmpty()) {
-            loadDefaultPresets();
-            selectedPreset = 0;
-        }
-        for (ConditionalPreset conditional : conditionalPresets) {
-            PresetCondition condition = conditional.condition == null ? new AlwaysCondition() : conditional.condition;
-            if (!(condition instanceof WorldDependentCondition w && w.shouldApply())) continue;
-            CloudPreset preset = findSavedPreset(conditional.presetKey);
-            if (preset != null) return preset;
-        }
-        CloudPreset defaultPreset = findSavedPreset(DEFAULT_PRESET_TITLE);
-        if (defaultPreset != null) return defaultPreset;
-        return savedPresets.getFirst();
-    }
-
-    @NotNull
-    public CloudPreset preset() {
-        if (savedPresets.isEmpty()) {
-            if (interpolatedPreset == null) {
-                interpolatedPreset = fallbackPreset().copy();
-            }
-            return interpolatedPreset;
-        }
-        if (interpolatedPreset == null) {
-            interpolatedPreset = activePreset().copy();
-            return interpolatedPreset;
-        }
-        return interpolatedPreset;
-    }
-
-    public void tickPreset() {
-        if (lastActivePreset != null) ConfigTransition.approach(interpolatedPreset, lastActivePreset, transitionTime);
-        if (transitionCooldownTimer-- > 0) return;
-        var ap = activePreset();
-        if (lastActivePreset == null) interpolatedPreset = ap.copy();
-        if (!ap.equals(lastActivePreset)) transitionCooldownTimer = transitionCooldown;
-        lastActivePreset = ap;
     }
 
     public enum TimeSource implements NameableEnum {

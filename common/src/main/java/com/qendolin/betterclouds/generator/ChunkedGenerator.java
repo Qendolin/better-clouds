@@ -1,8 +1,10 @@
 package com.qendolin.betterclouds.generator;
 
 import com.qendolin.betterclouds.BetterCloudsStatic;
+import com.qendolin.betterclouds.config.ActiveConfig;
 import com.qendolin.betterclouds.config.ConfigManager;
 import com.qendolin.betterclouds.config.preset.CloudPreset;
+import com.qendolin.betterclouds.rendering.CloudRenderCoordinator;
 import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.util.Mth;
@@ -94,7 +96,7 @@ public class ChunkedGenerator implements AutoCloseable {
         return swappedTask.chunkZ() * swappedTask.options().chunkSize - cameraZ + originZ;
     }
 
-    public synchronized CloudPreset config() {
+    public synchronized CloudPreset preset() {
         if (swappedTask == null) return null;
         return swappedTask.preset;
     }
@@ -105,6 +107,11 @@ public class ChunkedGenerator implements AutoCloseable {
 
     @Override
     public void close() {
+        clear();
+    }
+
+    public synchronized void regenerate() {
+        queueCacheClear = true;
         clear();
     }
 
@@ -152,7 +159,7 @@ public class ChunkedGenerator implements AutoCloseable {
         }
 
         if (updateGeometry) {
-            queuedTask = new Task(chunkX, chunkZ, preset.copy(), this);
+            queuedTask = new Task(chunkX, chunkZ, camera, preset.copy(), this);
         }
     }
 
@@ -228,7 +235,8 @@ public class ChunkedGenerator implements AutoCloseable {
         private final int id;
         private final int chunkX;
         private final int chunkZ;
-        private final CloudPreset preset;
+        private final Vector3d camera;
+        private CloudPreset preset;
         private final ChunkedGenerator generator;
         private final AtomicBoolean ran = new AtomicBoolean();
         private final AtomicBoolean cancelled = new AtomicBoolean();
@@ -238,7 +246,8 @@ public class ChunkedGenerator implements AutoCloseable {
 
         private long startTime;
 
-        public Task(int chunkX, int chunkZ, CloudPreset preset, ChunkedGenerator generator) {
+        public Task(int chunkX, int chunkZ, Vector3d camera, CloudPreset preset, ChunkedGenerator generator) {
+            this.camera = camera;
             this.id = nextId.getAndIncrement();
             this.chunkX = chunkX;
             this.chunkZ = chunkZ;
@@ -319,7 +328,7 @@ public class ChunkedGenerator implements AutoCloseable {
             int chunkMin = Math.floorDiv(gridMin, chunkSize) * chunkSize;
             int chunkMax = Math.ceilDiv(gridMax, chunkSize) * chunkSize;
 
-            // global/world sample-grid origin of this task's origin chunk
+            // relative global/world sample-grid origin of this task's origin chunk
             int gridOriginX = Mth.floor((chunkX * chunkSize) / spacing);
             int gridOriginZ = Mth.floor((chunkZ * chunkSize) / spacing);
 
@@ -411,6 +420,12 @@ public class ChunkedGenerator implements AutoCloseable {
                     // global/world block coordinates sampled from the cloud noise field
                     int sampleX = Mth.floor(globalGridX * spacing);
                     int sampleZ = Mth.floor(globalGridZ * spacing);
+
+//                    preset = ActiveConfig.positionBasedPreset(
+//                            (int) (gridX + camera.x),
+//                            (int) CloudRenderCoordinator.instance.renderer.getCloudHeight(),
+//                            (int) (gridZ + camera.z)
+//                    );
 
                     float value = generator.sampler.sample(sampleX, sampleZ, preset.cloudiness, preset.fuzziness, preset.samplingScale);
                     if (value <= 0) continue;

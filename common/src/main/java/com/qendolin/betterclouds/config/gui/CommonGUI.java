@@ -1,5 +1,6 @@
 package com.qendolin.betterclouds.config.gui;
 
+import com.qendolin.betterclouds.config.ActiveConfig;
 import com.qendolin.betterclouds.config.ConfigV2;
 import com.qendolin.betterclouds.config.condition.*;
 import com.qendolin.betterclouds.config.gui.yacl.ConditionalPresetRowController;
@@ -241,7 +242,7 @@ public class CommonGUI {
             } else if (Minecraft.getInstance().level != null) {
                 presetConfigEval.requestSet(
                         config.conditionalPresetFor(preset) != null ?
-                                preset.equals(config.preset()) ?
+                                preset.equals(ActiveConfig.preset()) ?
                                         Component.translatable(LANG_KEY_PREFIX + ".entry.cloudPreset.label.active") :
                                         Component.translatable(LANG_KEY_PREFIX + ".entry.cloudPreset.label.inactive") :
                                 Component.translatable(LANG_KEY_PREFIX + ".entry.cloudPreset.label.unused")
