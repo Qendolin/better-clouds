@@ -7,7 +7,7 @@ import org.spongepowered.asm.mixin.*;
 
 
 @Mixin(value = Level.class, priority = 900)
-public abstract class WorldMixin implements WorldDuck {
+public abstract class LevelMixin implements WorldDuck {
 
     @Shadow
     protected float oRainLevel;

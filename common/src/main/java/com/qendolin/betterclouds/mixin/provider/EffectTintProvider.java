@@ -17,10 +17,10 @@ public abstract class EffectTintProvider {
     public static final Vector3f Y = new Vector3f(0.299f, 0.587f, 0.114f);
 
     public static Vector3f getEffectTint(Minecraft client, FogData fog, float tickDelta, Vector3d cameraPos) {
+        Vector3f cloudColor = new Vector3f(1, 1, 1);
         if (client.level == null || client.player == null)
-            return new Vector3f(1.0f, 1.0f, 1.0f);
+            return cloudColor;
 
-        Vector3f cloudColor = getCloudsColor(client.level, tickDelta, cameraPos);
         gammaToLinear(cloudColor);
 
         float cloudBaseLuma = cloudColor.dot(Y);
@@ -68,26 +68,6 @@ public abstract class EffectTintProvider {
                 Mth.sqrt(chroma.z * cry.z),
                 Mth.square(Mth.sqrt(luma) + Mth.sqrt(cry.w)) / 4
         );
-    }
-
-    public static Vector3f getCloudsColor(ClientLevel world, float tickDelta, Vector3d cameraPos) {
-        final Vector3f Y = new Vector3f(0.299f, 0.587f, 0.114f);
-
-        // this is from ClientWorld#getCloudsColor
-        Vector3f color = new Vector3f(1.0f);
-        float rain = world.getRainLevel(tickDelta);
-        color.lerp(new Vector3f(color.dot(Y) * 0.6f), rain * 0.95f);
-
-        float sky = getSunAngleDegrees(world, cameraPos) / 360.0f;
-
-        float sun = Mth.cos(sky * (float) (Math.PI * 2)) * 2.0F + 0.5F;
-        sun = java.lang.Math.clamp(sun, 0.0F, 1.0F);
-        color.mul(sun * 0.9f + 0.1f, sun * 0.9f + 0.1f, sun * 0.85f + 0.15f);
-
-        float thunder = world.getThunderLevel(tickDelta);
-        color.lerp(new Vector3f(color.dot(Y) * 0.2f), thunder * 0.95f);
-
-        return color;
     }
 
     public static void gammaToLinear(Vector3f color) {

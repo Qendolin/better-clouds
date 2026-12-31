@@ -1,7 +1,9 @@
 package com.qendolin.betterclouds.generator;
 
-import com.qendolin.betterclouds.config.Config;
 import com.qendolin.betterclouds.config.ConfigManager;
+import com.qendolin.betterclouds.config.migration.ConfigV1;
+import com.qendolin.betterclouds.config.preset.CloudPreset;
+import lombok.Getter;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
@@ -14,7 +16,7 @@ import java.util.List;
 public class Sampler {
     /**
      * -1, 0, 1, 2     - Default with frequent clumps of clouds<br>
-     * -3, -1, 0, 1, 2 - Pretty big, sparse fields of clouds and fields of clear sky, maybe too big for 32 Chunks of render distance<br>
+     * -2, -1, 0, 1, 2 - Pretty big, sparse fields of clouds and fields of clear sky, maybe too big for 32 Chunks of render distance<br>
      * -2, 0, 1, 2     - Medium heaps of clouds with fields of clear sky, no problem for 32 Chunks<br>
      * 0, 1, 2         - Many spots of small clouds with some medium holes of clear sky<br>
      *
@@ -23,14 +25,16 @@ public class Sampler {
     @SuppressWarnings("unchecked")
     public static final List<Integer>[] OCTAVE_OPTIONS = new List[] {
             List.of(-1, 0, 1, 2),
-            List.of(-3, -1, 0, 1, 2),
+            List.of(-2, -1, 0, 1, 2),
             List.of(-2, 0, 1, 2),
             List.of(0, 1, 2)
     };
 
     public static final float REGION_SIZE = 2048;
     public static final float BASE_FUZZINESS = 0.9f;
+    static int SAMPLE_CALLS = 0;
 
+    @Getter
     private final long seed;
 
     private final SimplexNoise regionNoise;
@@ -42,11 +46,11 @@ public class Sampler {
         WorldgenRandom regionRandom = new WorldgenRandom(new LegacyRandomSource(random.nextInt()));
         this.seed = seed;
 
-        Config options = ConfigManager.instance();
+        CloudPreset options = ConfigManager.preset();
 
         regionNoise = new SimplexNoise(regionRandom);
         coverageNoise = new SimplexNoise(random);
-        detailNoises = options.noisePreset().octaves
+        detailNoises = options.noiseOctaves
                 .stream().map(octave -> createDetailNoise(random, octave)).toList();
     }
 
@@ -58,10 +62,10 @@ public class Sampler {
         WorldgenRandom random = new WorldgenRandom(new LegacyRandomSource(seed));
         WorldgenRandom regionRandom = new WorldgenRandom(new LegacyRandomSource(random.nextInt()));
 
-        Config options = new Config();
+        ConfigV1 options = new ConfigV1();
         options.noisePreset().octaves = Arrays.asList(
                 Arrays.asList(-1, 0, 1, 2),
-                Arrays.asList(-3, -1, 0, 1, 2),
+                Arrays.asList(-2, -1, 0, 1, 2),
                 Arrays.asList(-2, 0, 1, 2),
                 Arrays.asList(0, 1, 2)
         );
@@ -114,10 +118,6 @@ public class Sampler {
         return f - 1;
     }
 
-    public long getSeed() {
-        return seed;
-    }
-
     public float randomOffsetX(int x, int z, int pass) {
         return hashToFloat(seed, 'S', x, z, 'X', pass);
     }
@@ -127,6 +127,7 @@ public class Sampler {
     }
 
     public float sample(int x, int z, float cloudiness, float fuzziness, float scale) {
+        SAMPLE_CALLS++;
         double value;
 
         // TODO: A vanilla like cloud distribution is not possible with this function

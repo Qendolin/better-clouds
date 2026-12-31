@@ -31,7 +31,7 @@ public class ConfigScreen extends YACLScreen {
         }
         tabNavigationBar = new CustomScrollableNavigationBar(this.width, tabManager, config.categories()
                 .stream()
-                .<dev.isxander.yacl3.gui.tab.TabExt>map(category -> {
+                .map(category -> {
                     if (category instanceof PlaceholderCategory placeholder)
                         return new PlaceholderTab(placeholder, this);
                     var tab = new CategoryTab(this, category, tabArea);
@@ -44,6 +44,14 @@ public class ConfigScreen extends YACLScreen {
         addRenderableWidget(tabNavigationBar);
 
         config.initConsumer().accept(this);
+    }
+
+    public void repositionOptions() {
+        for (var tab : tabNavigationBar.getTabs()) {
+            if (tab instanceof CustomCategoryTabDuck duck) {
+                duck.betterclouds$repositionOptions();
+            }
+        }
     }
 
     public boolean pendingChanges() {

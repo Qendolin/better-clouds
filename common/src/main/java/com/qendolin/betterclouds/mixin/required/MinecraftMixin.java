@@ -1,11 +1,14 @@
 package com.qendolin.betterclouds.mixin.required;
 
 import com.qendolin.betterclouds.BetterClouds;
+import com.qendolin.betterclouds.config.ConfigManager;
 import com.qendolin.betterclouds.renderdoc.CaptureManager;
 import com.qendolin.betterclouds.rendering.CloudRenderCoordinator;
 import net.minecraft.client.GameLoadCookie;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.server.packs.resources.ResourceManager;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -16,10 +19,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class MinecraftMixin {
 
     @Shadow
-    private long clientTickCount;
+    @Nullable
+    public ClientLevel level;
 
     @Shadow
     public abstract ResourceManager getResourceManager();
+
+    @Shadow
+    private long clientTickCount;
 
     @Inject(
             method = "renderFrame(Z)V",

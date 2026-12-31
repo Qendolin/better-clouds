@@ -16,7 +16,7 @@ public abstract class CloudSettingMixin {
     @SuppressWarnings("UnresolvedMixinReference")
     @WrapMethod(method = { "getCloudStatus", "method_1632", "m_92174_" }, remap = false)
     private CloudStatus overrideCloudRenderMode(Operation<CloudStatus> original) {
-        if (BetterClouds.isEnabled() && ConfigManager.instance().cloudOverride) {
+        if (BetterClouds.isEnabled() && ConfigManager.preset().cloudOverride) {
             return cloudStatus.get();
         }
         return original.call();

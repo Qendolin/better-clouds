@@ -1,8 +1,10 @@
 package com.qendolin.betterclouds.generator;
 
 import com.qendolin.betterclouds.BetterCloudsStatic;
-import com.qendolin.betterclouds.config.Config;
+import com.qendolin.betterclouds.config.ActiveConfig;
 import com.qendolin.betterclouds.config.ConfigManager;
+import com.qendolin.betterclouds.config.preset.CloudPreset;
+import com.qendolin.betterclouds.rendering.CloudRenderCoordinator;
 import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.util.Mth;
@@ -20,10 +22,10 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 public class ChunkedGenerator implements AutoCloseable {
     private final long seed;
+    private final DummyCache pointCache;
     public boolean queueCacheClear = false;
     private ObjectArrayList<Point> readPoints = new ObjectArrayList<>(), writePoints = new ObjectArrayList<>();
     private Sampler sampler;
-    private final DummyCache pointCache;
     private double originX, originZ;
     private long lastCloudTicks, lastClientTicks;
     private float lastTickIncrement = 1;
@@ -39,13 +41,7 @@ public class ChunkedGenerator implements AutoCloseable {
         sampler = new Sampler(seed);
         this.seed = seed;
 
-        Config options = ConfigManager.instance();
-
-        // ChunkedGenerator#Task#run uses -floor(dist / spacing) for gridMin and ceil(dist / spacing) for gridMax
-        // so the correct math is to ceil half of the grid width and multiply by two *after* the ceil call
-        int halfGridWidth = (int) Math.ceil(options.blockDistance() / options.spacing / options.chunkSize);
-        int defaultCapacity = halfGridWidth * halfGridWidth * 4;    // = pow(halfGridWidth * 2, 2)
-        pointCache = options.useSamplerCaching ? new ChunkCache(defaultCapacity) : new DummyCache();
+        pointCache = ConfigManager.preset().useSamplerCaching ? new ChunkCache(getMaxChunkCount()) : new DummyCache();
     }
 
     private static int floorCloudChunk(double coord, int chunkSize) {
@@ -81,6 +77,15 @@ public class ChunkedGenerator implements AutoCloseable {
         return originZ;
     }
 
+    public int getMaxChunkCount() {
+        CloudPreset options = ConfigManager.preset();
+
+        // ChunkedGenerator#Task#run uses -floor(dist / spacing) for gridMin and ceil(dist / spacing) for gridMax
+        // so the correct math is to ceil half of the grid width and multiply by two *after* the ceil call
+        int halfGridWidth = (int) Math.ceil(options.blockDistance() / options.spacing / options.chunkSize);
+        return halfGridWidth * halfGridWidth * 4;    // = pow(halfGridWidth * 2, 2)
+    }
+
     public synchronized double renderOriginX(double cameraX) {
         if (swappedTask == null) return 0;
         return swappedTask.chunkX() * swappedTask.options().chunkSize - cameraX + originX;
@@ -91,9 +96,9 @@ public class ChunkedGenerator implements AutoCloseable {
         return swappedTask.chunkZ() * swappedTask.options().chunkSize - cameraZ + originZ;
     }
 
-    public synchronized Config config() {
+    public synchronized CloudPreset preset() {
         if (swappedTask == null) return null;
-        return swappedTask.options;
+        return swappedTask.preset;
     }
 
     public synchronized boolean generating() {
@@ -102,6 +107,11 @@ public class ChunkedGenerator implements AutoCloseable {
 
     @Override
     public void close() {
+        clear();
+    }
+
+    public synchronized void regenerate() {
+        queueCacheClear = true;
         clear();
     }
 
@@ -118,9 +128,9 @@ public class ChunkedGenerator implements AutoCloseable {
         writePoints.clear();
     }
 
-    public synchronized void update(Vector3d camera, long cloudTicks, long clientTicks, float tickDelta, Config options, float cloudiness) {
-        originX = RandomPath.getPathX(cloudTicks, tickDelta * lastTickIncrement, options.travelSpeed);
-        originZ = RandomPath.getPathZ(cloudTicks, tickDelta * lastTickIncrement, options.travelSpeed);
+    public synchronized void update(Vector3d camera, long cloudTicks, long clientTicks, float tickDelta, CloudPreset preset) {
+        originX = RandomPath.getPathX(cloudTicks, tickDelta * lastTickIncrement, preset.travelSpeed);
+        originZ = RandomPath.getPathZ(cloudTicks, tickDelta * lastTickIncrement, preset.travelSpeed);
 
         if (clientTicks != lastClientTicks) {
             lastTickIncrement = cloudTicks - lastCloudTicks;
@@ -131,8 +141,8 @@ public class ChunkedGenerator implements AutoCloseable {
         double worldOriginX = camera.x - this.originX;
         double worldOriginZ = camera.z - this.originZ;
 
-        int chunkX = floorCloudChunk(worldOriginX, options.chunkSize);
-        int chunkZ = floorCloudChunk(worldOriginZ, options.chunkSize);
+        int chunkX = floorCloudChunk(worldOriginX, preset.chunkSize);
+        int chunkZ = floorCloudChunk(worldOriginZ, preset.chunkSize);
 
         boolean updateGeometry;
         if (queuedTask != null || runningTask != null || completedTask != null) {
@@ -140,23 +150,16 @@ public class ChunkedGenerator implements AutoCloseable {
             int prevChunkX = prevTask.chunkX();
             int prevChunkZ = prevTask.chunkZ();
             boolean chunkChanged = Math.abs(prevChunkX - chunkX) + Math.abs(prevChunkZ - chunkZ) > 2;
-            boolean optionsChanged = !options.equals(prevTask.options);
-            float prevCloudiness = prevTask.cloudiness();
-            boolean cloudinessChanged = Math.ceil(cloudiness * 100) != Math.ceil(prevCloudiness * 100);
-
-            if (optionsChanged || cloudinessChanged) {
-                BetterCloudsStatic.getLogger().debug((optionsChanged ? "Configuration" : "Cloudiness") + " changed, updating geometry");
-                BetterCloudsStatic.getLogger().debug("Old config: {}, New config: {}", prevTask.options, options);
-                queueCacheClear = true;
-            }
-            updateGeometry = chunkChanged || optionsChanged || cloudinessChanged;
+            boolean optionsChanged = GeneratorParams.paramsChanged();
+            if (optionsChanged) queueCacheClear = true;
+            updateGeometry = chunkChanged || optionsChanged;
         } else {
             BetterCloudsStatic.getLogger().info("No tasks, updating geometry");
             updateGeometry = true;
         }
 
         if (updateGeometry) {
-            queuedTask = new Task(chunkX, chunkZ, new Config(options), cloudiness, this);
+            queuedTask = new Task(chunkX, chunkZ, camera, preset.copy(), this);
         }
     }
 
@@ -232,8 +235,8 @@ public class ChunkedGenerator implements AutoCloseable {
         private final int id;
         private final int chunkX;
         private final int chunkZ;
-        private final Config options;
-        private final float cloudiness;
+        private final Vector3d camera;
+        private CloudPreset preset;
         private final ChunkedGenerator generator;
         private final AtomicBoolean ran = new AtomicBoolean();
         private final AtomicBoolean cancelled = new AtomicBoolean();
@@ -243,12 +246,12 @@ public class ChunkedGenerator implements AutoCloseable {
 
         private long startTime;
 
-        public Task(int chunkX, int chunkZ, Config options, float cloudiness, ChunkedGenerator generator) {
+        public Task(int chunkX, int chunkZ, Vector3d camera, CloudPreset preset, ChunkedGenerator generator) {
+            this.camera = camera;
             this.id = nextId.getAndIncrement();
             this.chunkX = chunkX;
             this.chunkZ = chunkZ;
-            this.options = options;
-            this.cloudiness = cloudiness;
+            this.preset = preset;
             this.generator = generator;
         }
 
@@ -284,12 +287,8 @@ public class ChunkedGenerator implements AutoCloseable {
             return chunkZ;
         }
 
-        public Config options() {
-            return options;
-        }
-
-        public float cloudiness() {
-            return cloudiness;
+        public CloudPreset options() {
+            return preset;
         }
 
         public List<ChunkIndex> chunks() {
@@ -315,10 +314,11 @@ public class ChunkedGenerator implements AutoCloseable {
                 if (ran.getAndSet(true) || cancelled.get()) return;
             }
             startTime = Util.getMillis();
+            Sampler.SAMPLE_CALLS = 0;
 
-            int distance = options.blockDistance();
-            float spacing = options.spacing;
-            int chunkSize = options.chunkSize;
+            int distance = preset.blockDistance();
+            float spacing = preset.spacing;
+            int chunkSize = preset.chunkSize;
 
             // relative sample-grid range centered around this task's origin chunk
             int gridMin = -Mth.floor(distance / spacing);
@@ -328,7 +328,7 @@ public class ChunkedGenerator implements AutoCloseable {
             int chunkMin = Math.floorDiv(gridMin, chunkSize) * chunkSize;
             int chunkMax = Math.ceilDiv(gridMax, chunkSize) * chunkSize;
 
-            // global/world sample-grid origin of this task's origin chunk
+            // relative global/world sample-grid origin of this task's origin chunk
             int gridOriginX = Mth.floor((chunkX * chunkSize) / spacing);
             int gridOriginZ = Mth.floor((chunkZ * chunkSize) / spacing);
 
@@ -385,6 +385,8 @@ public class ChunkedGenerator implements AutoCloseable {
 
             generator.pointCache.swap();
             completed.set(true);
+
+            BetterCloudsStatic.getLogger().debug("Sampler called {} times", Sampler.SAMPLE_CALLS);
         }
 
         private @NonNull SamplePoints genSamplePoints(
@@ -396,8 +398,8 @@ public class ChunkedGenerator implements AutoCloseable {
             // Relative sample-grid bounds for this chunk, clipped to the task range
             int chunkGridMinX = Math.max(chunkX, gridMin);
             int chunkGridMinZ = Math.max(chunkZ, gridMin);
-            int chunkGridMaxX = Math.min(chunkX + options.chunkSize, gridMax);
-            int chunkGridMaxZ = Math.min(chunkZ + options.chunkSize, gridMax);
+            int chunkGridMaxX = Math.min(chunkX + preset.chunkSize, gridMax);
+            int chunkGridMaxZ = Math.min(chunkZ + preset.chunkSize, gridMax);
 
             // global/world sample-grid chunk position for a stable cache key:
             // chunkX + gridOriginX, chunkZ + gridOriginZ.
@@ -412,33 +414,39 @@ public class ChunkedGenerator implements AutoCloseable {
                     int globalGridX = gridX + gridOriginX;
                     int globalGridZ = gridZ + gridOriginZ;
 
-                    if (options.sparsity > 0 && Sampler.hashToFloat(generator.sampler.getSeed(), 'G', globalGridX, globalGridZ) < options.sparsity)
+                    if (preset.sparsity > 0 && Sampler.hashToFloat(generator.sampler.getSeed(), 'G', globalGridX, globalGridZ) < preset.sparsity)
                         continue;
 
                     // global/world block coordinates sampled from the cloud noise field
                     int sampleX = Mth.floor(globalGridX * spacing);
                     int sampleZ = Mth.floor(globalGridZ * spacing);
 
-                    float value = generator.sampler.sample(sampleX, sampleZ, cloudiness, options.fuzziness, options.samplingScale);
+//                    preset = ActiveConfig.positionBasedPreset(
+//                            (int) (gridX + camera.x),
+//                            (int) CloudRenderCoordinator.instance.renderer.getCloudHeight(),
+//                            (int) (gridZ + camera.z)
+//                    );
+
+                    float value = generator.sampler.sample(sampleX, sampleZ, preset.cloudiness, preset.fuzziness, preset.samplingScale);
                     if (value <= 0) continue;
 
                     for (int pass = 0; pass <= 1; pass++) {
-                        float cloudHeight = value * value * options.yRange;
+                        float cloudHeight = value * value * preset.yRange;
 
                         // the second pass is used to "fill the cloud void" as described in https://github.com/Qendolin/better-clouds/issues/262
                         // so the cube is placed below the normal cloud y range, like this:
                         if (pass == 1) cloudHeight *= -0.3f;
 
                         // global/world block coordinates for cached sample points
-                        float x = sampleX + generator.sampler.randomOffsetX(sampleX, sampleZ, pass) * options.randomPlacement * spacing;
+                        float x = sampleX + generator.sampler.randomOffsetX(sampleX, sampleZ, pass) * preset.randomPlacement * spacing;
                         float y = cloudHeight;
-                        float z = sampleZ + generator.sampler.randomOffsetZ(sampleX, sampleZ, pass) * options.randomPlacement * spacing;
+                        float z = sampleZ + generator.sampler.randomOffsetZ(sampleX, sampleZ, pass) * preset.randomPlacement * spacing;
 
                         AABB pointAABB = new AABB(x, y, z, x, y, z);
                         bounds = bounds != null ? bounds.minmax(pointAABB) : pointAABB;
                         points.add(pointAABB);
 
-                        if (value < 1 - options.bottomSparsity)
+                        if (value < 1 - preset.bottomSparsity)
                             break;
                     }
                 }

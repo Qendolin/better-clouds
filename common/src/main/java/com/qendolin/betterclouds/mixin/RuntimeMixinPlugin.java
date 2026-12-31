@@ -1,6 +1,5 @@
 package com.qendolin.betterclouds.mixin;
 
-import com.qendolin.betterclouds.BetterCloudsStatic;
 import com.qendolin.betterclouds.platform.ModLoader;
 
 import java.util.ArrayList;

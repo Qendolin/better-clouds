@@ -1,7 +1,9 @@
-package com.qendolin.betterclouds.config.compat;
+package com.qendolin.betterclouds.config.preset;
 
 import dev.isxander.yacl3.config.v2.api.SerialEntry;
+import lombok.EqualsAndHashCode;
 
+@EqualsAndHashCode
 public class SereneSeasonsConfig {
 
     @SerialEntry

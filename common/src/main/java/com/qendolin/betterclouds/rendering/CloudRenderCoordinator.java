@@ -5,6 +5,7 @@ import com.qendolin.betterclouds.*;
 import com.qendolin.betterclouds.compat.IrisCompat;
 import com.qendolin.betterclouds.config.ConfigManager;
 import com.qendolin.betterclouds.rendering.blaze3d.Blaze3DRenderer;
+import lombok.Getter;
 import net.minecraft.client.CloudStatus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -25,6 +26,7 @@ import static com.qendolin.betterclouds.compat.ProfilerWrapper.getProfiler;
 public class CloudRenderCoordinator {
     public static final CloudRenderCoordinator instance = new CloudRenderCoordinator();
     private final Vector3d tempVector = new Vector3d();
+    @Getter
     public CloudRenderer renderer;
     public Matrix4f capturedViewMat;
     public Matrix4f capturedProjMat;
@@ -36,10 +38,6 @@ public class CloudRenderCoordinator {
 
     public void initialize() {
         renderer = new Blaze3DRenderer();
-    }
-
-    public CloudRenderer getRenderer() {
-        return renderer;
     }
 
     public void captureMatrices(Matrix4f viewMatrix, Matrix4f projectionMatrix) {
@@ -55,7 +53,7 @@ public class CloudRenderCoordinator {
 
     public void checkState(OptionsRenderState optionsRenderState) {
         if (sentCloudsDisabledMessage || !optionsRenderState.cloudStatus.equals(CloudStatus.OFF) ||
-                IrisCompat.instance.isShadersEnabled() || !ConfigManager.instance().cloudsDisabledMessageEnabled)
+                IrisCompat.instance.isShadersEnabled() || !ConfigManager.preset().cloudsDisabledMessageEnabled)
             return;
         Commands.sendCloudsDisabledMessage();
         sentCloudsDisabledMessage = true;
@@ -90,7 +88,7 @@ public class CloudRenderCoordinator {
         Vector3d cam = tempVector.set(camX, camY, camZ);
 
         long trueCloudTicks = Math.floorMod(
-                ConfigManager.instance().getCloudTicks(Minecraft.getInstance(), clientTicks),
+                ConfigManager.preset().getCloudTicks(clientTicks),
                 Integer.MAX_VALUE       // arbitrary value that is well before the generation precision loss
         );
         long clampedCloudTicks = Math.floorMod(trueCloudTicks, CloudRenderer.CLOUD_TIME_PERIOD_TICKS);
@@ -130,7 +128,7 @@ public class CloudRenderCoordinator {
 
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null) return false;
-        if (!ConfigManager.instance().enabledDimensions.contains(level.dimensionTypeRegistration().unwrapKey().orElse(null)))
+        if (!ConfigManager.preset().enabledDimensions.contains(level.dimensionTypeRegistration().unwrapKey().orElse(null)))
             return false;
 
         return BetterClouds.isEnabled();

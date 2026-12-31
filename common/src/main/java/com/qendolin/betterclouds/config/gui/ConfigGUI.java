@@ -1,29 +1,29 @@
 package com.qendolin.betterclouds.config.gui;
 
 import com.qendolin.betterclouds.BetterCloudsStatic;
-import com.qendolin.betterclouds.config.Config;
+import com.qendolin.betterclouds.config.ConfigV2;
 import com.qendolin.betterclouds.config.ConfigManager;
-import com.qendolin.betterclouds.gui.*;
-import com.qendolin.betterclouds.mixin.runtime.SimpleOptionAccessor;
-import com.qendolin.betterclouds.util.Tuple;
+import com.qendolin.betterclouds.config.condition.AlwaysCondition;
+import com.qendolin.betterclouds.config.preset.CloudPreset;
+import com.qendolin.betterclouds.config.preset.CloudPresetSerializer;
+import com.qendolin.betterclouds.gui.ConfigScreen;
+import com.qendolin.betterclouds.gui.YACLOptionBuilder;
+import com.qendolin.betterclouds.mixin.duck.OptionDuck;
 import dev.isxander.yacl3.api.*;
-import dev.isxander.yacl3.gui.controllers.BooleanController;
-import dev.isxander.yacl3.gui.controllers.TickBoxController;
-import dev.isxander.yacl3.gui.controllers.cycling.EnumController;
-import dev.isxander.yacl3.gui.controllers.slider.FloatSliderController;
-import dev.isxander.yacl3.gui.controllers.slider.IntegerSliderController;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.Options;
+import dev.isxander.yacl3.api.controller.ControllerBuilder;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
+import org.jspecify.annotations.NonNull;
 
 import java.util.*;
-import java.util.function.Supplier;
+import java.util.function.*;
 
 public class ConfigGUI {
     public static final String LANG_KEY_PREFIX = BetterCloudsStatic.MODID + ".config";
+    static final List<Option<?>> PRESET_OPTIONS = new ObjectArrayList<>();
     private static final Map<String, Identifier> OPTION_IMAGES = Map.ofEntries(
             Map.entry("colorVariationFactor", optionImage("color_variation")),
             Map.entry("fuzziness", optionImage("fuzziness")),
@@ -47,335 +47,85 @@ public class ConfigGUI {
             Map.entry("yRange", optionImage("y_range"))
     );
 
-    public final ShaderPresetGUI shaderPresetGUI;
-    public final NoisePresetGUI noisePresetGUI;
-    public final SereneSeasonsGUI sereneSeasonsCompatGUI;
-    public final DimensionsGUI dimensionsGUI;
+    public static ConfigScreen create(Screen parent) {
+        YetAnotherConfigLib yacl = YetAnotherConfigLib.create(ConfigManager.handler(), (defaults, config, builder) -> {
+            PRESET_OPTIONS.clear();
+            defaults.loadDefaultPresets();
+            CommonGUI commonGUI = new CommonGUI(defaults, config);
+            AppearanceGUI appearanceGUI = new AppearanceGUI(defaults, config);
+            GenerationGUI generationGUI = new GenerationGUI(defaults, config);
+            TechnicalGUI technicalGUI = new TechnicalGUI(defaults, config);
+            commonGUI.syncPresetOptions();
 
-    public final Option<Integer> chunkSize;
-    public final Option<Integer> distance;
-    public final Option<Float> fuzziness;
-    public final Option<Float> spacing;
-    public final Option<Float> sparsity;
-    public final Option<Float> randomPlacement;
-    public final Option<Float> yRange;
-    public final Option<Float> yOffset;
-    public final Option<Config.TimeSource> timeSource;
-    public final Option<Float> bottomSparsity;
-    public final Option<Float> samplingScale;
-    public final Option<Float> sizeXZ;
-    public final Option<Float> sizeY;
-    public final Option<Float> scaleFalloffMin;
-    public final Option<Float> travelSpeed;
-    public final Option<Float> windEffectFactor;
-    public final Option<Float> windSpeedFactor;
-    public final Option<Float> colorVariationFactor;
-    public final Option<Boolean> celestialBodyHalo;
-    public final Option<Float> sunHaloSizeMultiplier;
-    public final Option<Float> moonHaloSizeMultiplier;
-    public final Option<Boolean> nearCloudFade;
-
-    public final Option<Boolean> enabled;
-    public final Option<Boolean> depthTest;
-    public final Option<Float> fogRangeFactor;
-    public final Option<Float> fogDensityFactor;
-    public final Option<Float> fogEndFactor;
-    public final Option<Boolean> usePersistentBuffers;
-    public final Option<Boolean> useFrustumCulling;
-    public final Option<Boolean> useSamplerCaching;
-
-    public final List<Tuple<ConfigCategory.Builder, List<Tuple<OptionGroup.Builder, List<Option<?>>>>>> categories = new ArrayList<>();
-    public final Map<ConfigCategory.Builder, Tuple<Integer, ListOption<?>>> listOptions = new HashMap<>();
-
-    public final List<Tuple<OptionGroup.Builder, List<Option<?>>>> commonCategory = new ArrayList<>();
-    public final List<Tuple<OptionGroup.Builder, List<Option<?>>>> generationCategory = new ArrayList<>();
-    public final List<Tuple<OptionGroup.Builder, List<Option<?>>>> appearanceCategory = new ArrayList<>();
-    public final List<Tuple<OptionGroup.Builder, List<Option<?>>>> performanceCategory = new ArrayList<>();
-    public final List<Tuple<OptionGroup.Builder, List<Option<?>>>> compatCategory = new ArrayList<>();
-
-    public final List<Option<?>> commonGenerationGroup = new ArrayList<>();
-    public final List<Option<?>> commonAppearanceGroup = new ArrayList<>();
-    public final List<Option<?>> generationVisualGroup = new ArrayList<>();
-    public final List<Option<?>> generationPerformanceGroup = new ArrayList<>();
-    public final List<Option<?>> appearanceGeometryGroup = new ArrayList<>();
-    public final List<Option<?>> appearanceVisibilityGroup = new ArrayList<>();
-    public final List<Option<?>> appearanceColorGroup = new ArrayList<>();
-    public final List<Option<?>> appearanceSkyGroup = new ArrayList<>();
-    public final List<Option<?>> performanceGenerationGroup = new ArrayList<>();
-    public final List<Option<?>> performanceTechnicalGroup = new ArrayList<>();
-    private final Config config;
-
-    public ConfigGUI(Config defaults, Config config) {
-        this.config = config;
-
-        shaderPresetGUI = new ShaderPresetGUI(defaults, config);
-        noisePresetGUI = new NoisePresetGUI(defaults, config);
-        sereneSeasonsCompatGUI = new SereneSeasonsGUI(defaults.sereneSeasonsConfig, config.sereneSeasonsConfig);
-        dimensionsGUI = new DimensionsGUI(defaults, config);
-
-        this.chunkSize = createOption(int.class, "chunkSize")
-                .binding(defaults.chunkSize, () -> config.chunkSize, val -> config.chunkSize = val)
-                .customController(opt -> new IntegerSliderController(opt, 16, 128, 8))
-                .build();
-        final Supplier<Options> options = () -> Minecraft.getInstance().options;
-        int defaultDistance = ((SimpleOptionAccessor) (Object) options.get().cloudRange()).getInitialValue();
-        this.distance = createOption(int.class, "cloudDistance")
-                .instant(true)
-                .binding(defaultDistance,
-                        () -> options.get().cloudRange().get(), val -> options.get().cloudRange().set(val))
-                .customController(opt -> new IntegerSliderController(opt, 1, Math.max(defaultDistance, 128), 1, ConfigGUI::formatAsChunks))
-                .build();
-        this.fuzziness = createOption(float.class, "fuzziness")
-                .binding(defaults.fuzziness, () -> config.fuzziness, val -> config.fuzziness = val)
-                .customController(opt -> new FloatSliderController(opt, 0, 1, 0.01f, ConfigGUI::formatAsPercent))
-                .build();
-        this.spacing = createOption(float.class, "spacing")
-                .binding(defaults.spacing, () -> config.spacing, val -> config.spacing = val)
-                .customController(opt -> new FloatSliderController(opt, 2, 64, 0.25f))
-                .build();
-        this.sparsity = createOption(float.class, "sparsity")
-                .binding(defaults.sparsity, () -> config.sparsity, val -> config.sparsity = val)
-                .customController(opt -> new FloatSliderController(opt, 0, 1, 0.01f, ConfigGUI::formatAsPercent))
-                .build();
-        this.randomPlacement = createOption(float.class, "randomPlacement")
-                .binding(defaults.randomPlacement, () -> config.randomPlacement, val -> config.randomPlacement = val)
-                .customController(opt -> new FloatSliderController(opt, 0, 1, 0.01f, ConfigGUI::formatAsPercent))
-                .build();
-        this.yRange = createOption(float.class, "yRange")
-                .binding(defaults.yRange, () -> config.yRange, val -> config.yRange = val)
-                .customController(opt -> new FloatSliderController(opt, 0, 265, 1))
-                .build();
-        this.yOffset = createOption(float.class, "yOffset")
-                .binding(defaults.yOffset, () -> config.yOffset, val -> config.yOffset = val)
-                .customController(opt -> new FloatSliderController(opt, -384, 256, 8))
-                .build();
-        this.timeSource = createOption(Config.TimeSource.class, "timeSource")
-                .binding(defaults.timeSource, () -> config.timeSource, val -> config.timeSource = val)
-                .customController(opt -> new EnumController<>(opt, Config.TimeSource.class))
-                .build();
-        this.bottomSparsity = createOption(float.class, "bottomSparsity")
-                .binding(defaults.bottomSparsity, () -> config.bottomSparsity, val -> config.bottomSparsity = val)
-                .customController(opt -> new FloatSliderController(opt, 0f, 1f, 0.01f, ConfigGUI::formatAsPercent))
-                .build();
-        this.samplingScale = createOption(float.class, "samplingScale")
-                .binding(defaults.samplingScale, () -> config.samplingScale, val -> config.samplingScale = val)
-                .customController(opt -> new FloatSliderController(opt, 0.25f, 4, 0.01f, ConfigGUI::formatAsTimes))
-                .build();
-        this.sizeXZ = createOption(float.class, "sizeXZ")
-                .binding(defaults.sizeXZ, () -> config.sizeXZ, val -> config.sizeXZ = val)
-                .customController(opt -> new FloatSliderController(opt, 2, 64, 1))
-                .build();
-        this.sizeY = createOption(float.class, "sizeY")
-                .binding(defaults.sizeY, () -> config.sizeY, val -> config.sizeY = val)
-                .customController(opt -> new FloatSliderController(opt, 0, 32, 1))
-                .build();
-        this.scaleFalloffMin = createOption(float.class, "scaleFalloffMin")
-                .binding(defaults.scaleFalloffMin, () -> config.scaleFalloffMin, val -> config.scaleFalloffMin = val)
-                .customController(opt -> new FloatSliderController(opt, 0, 1, 0.05f, ConfigGUI::formatAsPercent))
-                .build();
-        this.travelSpeed = createOption(float.class, "travelSpeed")
-                .binding(defaults.travelSpeed, () -> config.travelSpeed, val -> config.travelSpeed = val)
-                .customController(opt -> new FloatSliderController(opt, 0, 0.4f, 0.005f, ConfigGUI::formatAsBlocksPerSecond))
-                .build();
-        this.windEffectFactor = createOption(float.class, "windEffectFactor")
-                .binding(defaults.windEffectFactor, () -> config.windEffectFactor, val -> config.windEffectFactor = val)
-                .customController(opt -> new FloatSliderController(opt, 0, 1, 0.05f, ConfigGUI::formatAsPercent))
-                .build();
-        this.windSpeedFactor = createOption(float.class, "windSpeedFactor")
-                .binding(defaults.windSpeedFactor, () -> config.windSpeedFactor, val -> config.windSpeedFactor = val)
-                .customController(opt -> new FloatSliderController(opt, 0, 1, 0.05f, ConfigGUI::formatAsPercent))
-                .build();
-        this.colorVariationFactor = createOption(float.class, "colorVariationFactor")
-                .binding(defaults.colorVariationFactor, () -> config.colorVariationFactor, val -> config.colorVariationFactor = val)
-                .customController(opt -> new FloatSliderController(opt, 0, 1, 0.05f, ConfigGUI::formatAsPercent))
-                .build();
-        this.celestialBodyHalo = createOption(boolean.class, "celestialBodyHalo")
-                .binding(defaults.celestialBodyHalo, () -> config.celestialBodyHalo, val -> config.celestialBodyHalo = val)
-                .customController(TickBoxController::new)
-                .build();
-        this.sunHaloSizeMultiplier = createOption(float.class, "sunHaloSizeMultiplier")
-                .binding(defaults.sunHaloSizeMultiplier, () -> config.sunHaloSizeMultiplier, val -> config.sunHaloSizeMultiplier = val)
-                .customController(opt -> new FloatSliderController(opt, 0.05f, 2, 0.01f, ConfigGUI::formatAsPercent))
-                .build();
-        this.moonHaloSizeMultiplier = createOption(float.class, "moonHaloSizeMultiplier")
-                .binding(defaults.moonHaloSizeMultiplier, () -> config.moonHaloSizeMultiplier, val -> config.moonHaloSizeMultiplier = val)
-                .customController(opt -> new FloatSliderController(opt, 0.05f, 2, 0.01f, ConfigGUI::formatAsPercent))
-                .build();
-        this.nearCloudFade = createOption(boolean.class, "nearCloudFade")
-                .binding(defaults.nearCloudFade, () -> config.nearCloudFade, val -> config.nearCloudFade = val)
-                .customController(TickBoxController::new)
-                .build();
-        this.enabled = createOption(boolean.class, "enabled")
-                .binding(defaults.enabled, () -> config.enabled, val -> config.enabled = val)
-                .customController(opt -> new BooleanController(opt, val -> Component.translatable(LANG_KEY_PREFIX + ".entry.enabled." + val), false))
-                .build();
-        this.depthTest = createOption(boolean.class, "depthTest")
-                .binding(defaults.depthTest, () -> config.depthTest, val -> config.depthTest = val)
-                .customController(TickBoxController::new)
-                .build();
-        this.fogRangeFactor = createOption(float.class, "fogRangeFactor")
-                .binding(defaults.fogRangeFactor, () -> config.fogRangeFactor, val -> config.fogRangeFactor = val)
-                .customController(opt -> new FloatSliderController(opt, 0.1f, 8.0f, 0.1f, ConfigGUI::formatAsTimes))
-                .build();
-        this.fogDensityFactor = createOption(float.class, "fogDensityFactor")
-                .binding(defaults.fogDensityFactor, () -> config.fogDensityFactor, val -> config.fogDensityFactor = val)
-                .customController(opt -> new FloatSliderController(opt, 0.1f, 8.0f, 0.1f, ConfigGUI::formatAsTimes))
-                .build();
-        this.fogEndFactor = createOption(float.class, "fogEndFactor")
-                .binding(defaults.fogEndFactor, () -> config.fogEndFactor, val -> config.fogEndFactor = val)
-                .customController(opt -> new FloatSliderController(opt, 0.1f, 8.0f, 0.1f, ConfigGUI::formatAsTimes))
-                .build();
-        this.usePersistentBuffers = createOption(boolean.class, "usePersistentBuffers")
-                .binding(defaults.usePersistentBuffers, () -> config.usePersistentBuffers, val -> config.usePersistentBuffers = val)
-                .customController(TickBoxController::new)
-                .build();
-        this.useFrustumCulling = createOption(boolean.class, "useFrustumCulling")
-                .binding(defaults.useFrustumCulling, () -> config.useFrustumCulling, val -> config.useFrustumCulling = val)
-                .customController(TickBoxController::new)
-                .build();
-        this.useSamplerCaching = createOption(boolean.class, "useSamplerCaching")
-                .binding(defaults.useSamplerCaching, () -> config.useSamplerCaching, val -> config.useSamplerCaching = val)
-                .customController(TickBoxController::new)
-                .build();
-
-        categories.add(new Tuple<>(ConfigCategory.createBuilder()
-                .name(categoryLabel("common")), commonCategory));
-
-        commonCategory.add(new Tuple<>(OptionGroup.createBuilder()
-                .name(groupLabel("common.appearance")), commonAppearanceGroup));
-        commonAppearanceGroup.addAll(List.of(
-                enabled,
-                shaderPresetGUI.opacity,
-                shaderPresetGUI.opacityFactor
-        ));
-
-        commonCategory.add(new Tuple<>(OptionGroup.createBuilder()
-                .name(groupLabel("common.generation")), commonGenerationGroup));
-        commonGenerationGroup.addAll(List.of(
-                sizeXZ,
-                sizeY,
-                spacing,
-                samplingScale,
-                distance
-        ));
-
-        commonCategory.add(new Tuple<>(OptionGroup.createBuilder()
-                .name(groupLabel("common.shaders")), shaderPresetGUI.commonShadersGroup));
-
-        categories.add(new Tuple<>(ConfigCategory.createBuilder()
-                .name(categoryLabel("generation")), generationCategory));
-
-        generationCategory.add(new Tuple<>(OptionGroup.createBuilder()
-                .name(groupLabel("generation.visual")), generationVisualGroup));
-        generationVisualGroup.addAll(List.of(
-                randomPlacement,
-                fuzziness,
-                sparsity,
-                yRange,
-                yOffset,
-                timeSource,
-                bottomSparsity,
-                spacing,
-                samplingScale
-        ));
-
-        generationCategory.add(new Tuple<>(OptionGroup.createBuilder()
-                .name(groupLabel("generation.performance")), generationPerformanceGroup));
-        generationPerformanceGroup.addAll(List.of(
-                distance,
-                chunkSize
-        ));
-
-        categories.add(new Tuple<>(ConfigCategory.createBuilder()
-                .name(categoryLabel("appearance")), appearanceCategory));
-
-        appearanceCategory.add(new Tuple<>(OptionGroup.createBuilder()
-                .name(groupLabel("appearance.geometry")), appearanceGeometryGroup));
-        appearanceGeometryGroup.addAll(List.of(
-                sizeXZ,
-                sizeY,
-                scaleFalloffMin,
-                travelSpeed,
-                windEffectFactor,
-                windSpeedFactor
-        ));
-
-        appearanceCategory.add(new Tuple<>(OptionGroup.createBuilder()
-                .name(groupLabel("appearance.visibility")), appearanceVisibilityGroup));
-        appearanceVisibilityGroup.addAll(List.of(
-                enabled,
-                shaderPresetGUI.opacity,
-                shaderPresetGUI.opacityFactor,
-                shaderPresetGUI.opacityExponent,
-                depthTest,
-                fogRangeFactor,
-                fogDensityFactor,
-                fogEndFactor
-        ));
-
-        appearanceCategory.add(new Tuple<>(OptionGroup.createBuilder()
-                .name(groupLabel("appearance.color")), appearanceColorGroup));
-        appearanceColorGroup.addAll(List.of(
-                colorVariationFactor,
-                shaderPresetGUI.gamma,
-                shaderPresetGUI.dayBrightness,
-                shaderPresetGUI.nightBrightness,
-                shaderPresetGUI.saturation,
-                shaderPresetGUI.topColor,
-                shaderPresetGUI.bottomColor,
-                shaderPresetGUI.colorTransitionEnd
-        ));
-
-        appearanceCategory.add(new Tuple<>(OptionGroup.createBuilder()
-                .name(groupLabel("appearance.sky")), appearanceSkyGroup));
-        appearanceSkyGroup.addAll(List.of(
-                nearCloudFade,
-                celestialBodyHalo,
-                sunHaloSizeMultiplier,
-                moonHaloSizeMultiplier
-        ));
-
-        categories.add(new Tuple<>(ConfigCategory.createBuilder()
-                .name(categoryLabel("performance")), performanceCategory));
-
-        performanceCategory.add(new Tuple<>(OptionGroup.createBuilder()
-                .name(groupLabel("performance.generation")), performanceGenerationGroup));
-        performanceGenerationGroup.addAll(List.of(
-                spacing,
-                chunkSize,
-                distance,
-                sparsity,
-                fuzziness
-        ));
-
-        performanceCategory.add(new Tuple<>(OptionGroup.createBuilder()
-                .name(groupLabel("performance.technical")), performanceTechnicalGroup));
-        performanceTechnicalGroup.addAll(List.of(usePersistentBuffers, useFrustumCulling, useSamplerCaching));
-
-        categories.add(new Tuple<>(ConfigCategory.createBuilder()
-                .name(categoryLabel("shaders")), shaderPresetGUI.shadersCategory));
-
-        ConfigCategory.Builder builder = ConfigCategory.createBuilder().name(categoryLabel("noise"));
-        categories.add(new Tuple<>(builder, noisePresetGUI.noiseCategory));
-
-        listOptions.put(builder, new Tuple<>(1, noisePresetGUI.noiseBuilder));
-
-        categories.add(new Tuple<>(ConfigCategory.createBuilder()
-                .name(categoryLabel("compat")), compatCategory));
-
-        compatCategory.add(new Tuple<>(new OptionGroupBuilderWrapper(dimensionsGUI.compatDimensionsListGroup),
-                List.of()));
-
-        compatCategory.add(new Tuple<>(OptionGroup.createBuilder()
-                .name(groupLabel("compat.sereneSeasons"))
-                .description(OptionDescription.of(groupDescription("compat.sereneSeasons")))
-                .collapsed(true), sereneSeasonsCompatGUI.compatSereneSeasonsGroup));
+            return builder
+                    .save(() -> {
+                        commonGUI.onSave();
+                        ConfigManager.handler().save();
+                    })
+                    .screenInit(screen -> commonGUI.setConditionVisibilityListener(
+                            () -> ((ConfigScreen) screen).repositionOptions()))
+                    .title(Component.translatable(LANG_KEY_PREFIX + ".title"))
+                    .category(commonGUI.category)
+                    .category(appearanceGUI.category)
+                    .category(generationGUI.category)
+                    .category(technicalGUI.category);
+        });
+        return new ConfigScreen(yacl, parent);
     }
 
-    public static ConfigScreen create(Screen parent) {
-        YetAnotherConfigLib yacl = YetAnotherConfigLib.create(ConfigManager.handler(),
-                (defaults, config, builder) -> new ConfigGUI(defaults, config).assemble(builder));
-        return new ConfigScreen(yacl, parent);
+    static <T> YACLOptionBuilder<T> presetOption(Class<T> typeClass, String key) {
+        return presetOption(typeClass, key, true);
+    }
+
+    static <T> YACLOptionBuilder<T> presetOption(Class<T> typeClass, String key, boolean hasDescription) {
+        YACLOptionBuilder<T> builder = createOption(typeClass, key, hasDescription);
+        if (!"presetTitle".equals(key)) {
+            builder.decorateBinding(ConfigGUI::wrapPresetBinding);
+        }
+        return builder.onBuild(option -> {
+            PRESET_OPTIONS.add(option);
+            ((OptionDuck) option).betterclouds$setColorSupplier(() -> presetOptionColor(option));
+        });
+    }
+
+    private static <T> Binding<T> wrapPresetBinding(Binding<T> delegate) {
+        return new Binding<>() {
+            @Override
+            public void setValue(T value) {
+                ConfigV2 config = ConfigManager.instance();
+                T previous = delegate.getValue();
+                delegate.setValue(value);
+                config.propagateDefaultPresetChange(delegate, previous, value);
+            }
+
+            @Override
+            public T getValue() {
+                return delegate.getValue();
+            }
+
+            @Override
+            public T defaultValue() {
+                return delegate.defaultValue();
+            }
+        };
+    }
+
+    private static <T> ChatFormatting presetOptionColor(Option<T> option) {
+        ConfigV2 config = ConfigManager.instance();
+        CloudPreset selected = config.selectedCloudPreset();
+        CloudPreset defaults = CloudPresetSerializer.defaultsFor(config, selected);
+        if (defaults == null) return null;
+        T value = config.withPreset(selected, () -> option.binding().getValue());
+        T defaultValue = config.withPreset(defaults, () -> option.binding().getValue());
+        return Objects.equals(value, defaultValue) ?
+                (config.selectedCondition() instanceof AlwaysCondition) ? null : ChatFormatting.GRAY
+                : ChatFormatting.YELLOW;
+    }
+
+    static <T> ListOption.Builder<T> presetListOption(String key) {
+        return new PresetListOptionBuilder<>(ListOption.<T>createBuilder()
+                .name(groupLabel(key))
+                .description(OptionDescription.of(groupDescription(key))));
     }
 
     static <T> YACLOptionBuilder<T> createOption(Class<T> typeClass, String key) {
@@ -395,6 +145,10 @@ public class ConfigGUI {
             builder.description(description.build());
         }
         return builder;
+    }
+
+    static Component formatAsSeconds(int ticks) {
+        return Component.translatable(LANG_KEY_PREFIX + ".unit.seconds", String.format("%.1f", ticks / 20f));
     }
 
     static Component formatAsBlocksPerSecond(float value) {
@@ -449,36 +203,133 @@ public class ConfigGUI {
         return Component.translatable(LANG_KEY_PREFIX + ".group." + key + ".description");
     }
 
-    public YetAnotherConfigLib.Builder assemble(YetAnotherConfigLib.Builder builder) {
-        builder.save(() -> {
-                    shaderPresetGUI.onSave();
-                    noisePresetGUI.onSave();
-                    config.selectedPreset = java.lang.Math.clamp(config.selectedPreset, 0, config.presets.size());
-                    config.sortShaderPresets();
-                    config.selectedNoisePreset = java.lang.Math.clamp(config.selectedNoisePreset, 0, config.noisePresets.size());
-                    config.sortNoisePresets();
-                    ConfigManager.handler().save();
-                })
-                .title(Component.translatable(LANG_KEY_PREFIX + ".title"));
+    private record PresetListOptionBuilder<T>(ListOption.Builder<T> delegate) implements ListOption.Builder<T> {
 
-        for (Tuple<ConfigCategory.Builder, List<Tuple<OptionGroup.Builder, List<Option<?>>>>> categoryPair : categories) {
-            ConfigCategory.Builder categoryBuilder = categoryPair.getA();
-            int listInsertInd = listOptions.containsKey(categoryBuilder) ? listOptions.get(categoryBuilder).getA() : -1;
-
-            int i = 0;
-            for (Tuple<OptionGroup.Builder, List<Option<?>>> groupPair : categoryPair.getB()) {
-                if (i++ == listInsertInd) {
-                    categoryBuilder.group(listOptions.get(categoryBuilder).getB());
-                    i++;
-                }
-                OptionGroup.Builder groupBuilder = groupPair.getA();
-                if (!groupPair.getB().isEmpty())
-                    groupBuilder.options(groupPair.getB());
-                categoryBuilder.group(groupBuilder.build());
-            }
-            builder.category(categoryBuilder.build());
+        @Override
+        public ListOption.Builder<T> name(@NonNull Component name) {
+            delegate.name(name);
+            return this;
         }
 
-        return builder;
+        @Override
+        public ListOption.Builder<T> description(@NonNull OptionDescription description) {
+            delegate.description(description);
+            return this;
+        }
+
+        @Override
+        public ListOption.Builder<T> initial(@NonNull Supplier<T> initial) {
+            delegate.initial(initial);
+            return this;
+        }
+
+        @Override
+        public ListOption.Builder<T> initial(@NonNull T initial) {
+            delegate.initial(initial);
+            return this;
+        }
+
+        @Override
+        public ListOption.Builder<T> controller(@NonNull Function<Option<T>, ControllerBuilder<T>> controller) {
+            delegate.controller(controller);
+            return this;
+        }
+
+        @Override
+        public ListOption.Builder<T> customController(@NonNull Function<ListOptionEntry<T>, Controller<T>> control) {
+            delegate.customController(control);
+            return this;
+        }
+
+        @Override
+        public ListOption.Builder<T> state(@NonNull StateManager<List<T>> stateManager) {
+            delegate.state(stateManager);
+            return this;
+        }
+
+        @Override
+        public ListOption.Builder<T> binding(@NonNull Binding<List<T>> binding) {
+            delegate.binding(wrapPresetBinding(binding));
+            return this;
+        }
+
+        @Override
+        public ListOption.Builder<T> binding(@NonNull List<T> def, @NonNull Supplier<List<T>> getter, @NonNull Consumer<List<T>> setter) {
+            delegate.binding(wrapPresetBinding(Binding.generic(def, getter, setter)));
+            return this;
+        }
+
+        @Override
+        public ListOption.Builder<T> available(boolean available) {
+            delegate.available(available);
+            return this;
+        }
+
+        @Override
+        public ListOption.Builder<T> minimumNumberOfEntries(int minimum) {
+            delegate.minimumNumberOfEntries(minimum);
+            return this;
+        }
+
+        @Override
+        public ListOption.Builder<T> maximumNumberOfEntries(int maximum) {
+            delegate.maximumNumberOfEntries(maximum);
+            return this;
+        }
+
+        @Override
+        public ListOption.Builder<T> insertEntriesAtEnd(boolean insertEntriesAtEnd) {
+            delegate.insertEntriesAtEnd(insertEntriesAtEnd);
+            return this;
+        }
+
+        @Override
+        public ListOption.Builder<T> flag(OptionFlag... flags) {
+            delegate.flag(flags);
+            return this;
+        }
+
+        @Override
+        public ListOption.Builder<T> flags(@NonNull Collection<OptionFlag> flags) {
+            delegate.flags(flags);
+            return this;
+        }
+
+        @Override
+        public ListOption.Builder<T> collapsed(boolean collapsed) {
+            delegate.collapsed(collapsed);
+            return this;
+        }
+
+        @Override
+        public ListOption.Builder<T> addListener(@NonNull OptionEventListener<List<T>> listener) {
+            delegate.addListener(listener);
+            return this;
+        }
+
+        @Override
+        public ListOption.Builder<T> addListeners(@NonNull Collection<OptionEventListener<List<T>>> listeners) {
+            delegate.addListeners(listeners);
+            return this;
+        }
+
+        @Override
+        public ListOption.Builder<T> listener(@NonNull BiConsumer<Option<List<T>>, List<T>> listener) {
+            delegate.listener(listener);
+            return this;
+        }
+
+        @Override
+        public ListOption.Builder<T> listeners(@NonNull Collection<BiConsumer<Option<List<T>>, List<T>>> listeners) {
+            delegate.listeners(listeners);
+            return this;
+        }
+
+        @Override
+        public ListOption<T> build() {
+            ListOption<T> option = delegate.build();
+            PRESET_OPTIONS.add(option);
+            return option;
+        }
     }
 }

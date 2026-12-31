@@ -1,7 +1,6 @@
 package com.qendolin.betterclouds;
 
 import com.qendolin.betterclouds.compat.*;
-import com.qendolin.betterclouds.config.Config;
 import com.qendolin.betterclouds.config.ConfigManager;
 import com.qendolin.betterclouds.config.preset.PresetLoader;
 import com.qendolin.betterclouds.generator.RandomPath;
@@ -9,7 +8,6 @@ import com.qendolin.betterclouds.platform.EventHooks;
 import com.qendolin.betterclouds.platform.ModLoader;
 import com.qendolin.betterclouds.renderdoc.RenderDoc;
 import com.qendolin.betterclouds.util.*;
-import dev.isxander.yacl3.config.v2.api.ConfigClassHandler;
 import org.apache.logging.log4j.LogManager;
 
 public class BetterClouds extends BetterCloudsStatic {
@@ -64,16 +62,6 @@ public class BetterClouds extends BetterCloudsStatic {
     public static boolean isEnabled() {
         if (!ConfigManager.isInitialized()) return false;
         return ConfigManager.instance().enabled &&
-                (ConfigManager.instance().irisSupport || !IrisCompat.instance.isShadersEnabled());
-    }
-
-    @Deprecated
-    public static Config getConfig() {
-        return ConfigManager.instance();
-    }
-
-    @Deprecated
-    public static ConfigClassHandler<Config> getConfigHandler() {
-        return ConfigManager.handler();
+                (ConfigManager.preset().irisSupport || !IrisCompat.instance.isShadersEnabled());
     }
 }

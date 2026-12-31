@@ -4,7 +4,7 @@ import com.mojang.renderpearl.api.commands.RenderPass;
 import com.qendolin.betterclouds.BetterCloudsStatic;
 import com.qendolin.betterclouds.config.ConfigManager;
 import com.qendolin.betterclouds.generator.ChunkedGenerator;
-import com.qendolin.betterclouds.mixin.provider.CloudinessProvider;
+import lombok.Getter;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.culling.Frustum;
@@ -20,7 +20,7 @@ import org.joml.Matrix4f;
 import org.joml.Vector3d;
 import org.jspecify.annotations.NonNull;
 
-import java.util.*;
+import java.util.Objects;
 
 import static com.qendolin.betterclouds.compat.ProfilerWrapper.getProfiler;
 
@@ -36,6 +36,7 @@ public abstract class CloudRenderer implements AutoCloseable {
     protected ClientLevel level;
     protected long worldSeed = 0;
 
+    @Getter
     protected float cloudHeight;
 
     protected boolean closed = false;
@@ -63,6 +64,10 @@ public abstract class CloudRenderer implements AutoCloseable {
         generator = new ChunkedGenerator(getWorldSeed());
     }
 
+    public void regenerateClouds() {
+        generator.regenerate();
+    }
+
     public @NonNull PrepareResult checkAndPrepare(Matrix4f viewMat, Matrix4f projMat, long cloudTicks, long clientTicks, float tickDelta, Vector3d cam, Frustum frustum, FogData fogData) {
         if (!Objects.equals(level, client.level))
             setLevel(client.level);
@@ -73,7 +78,7 @@ public abstract class CloudRenderer implements AutoCloseable {
         if (!client.gameRenderer.mainCamera().getFogType().equals(FogType.NONE))
             return PrepareResult.NO_RENDER;
 
-        cloudHeight = level.environmentAttributes().getValue(EnvironmentAttributes.CLOUD_HEIGHT, new Vec3(cam.x, cam.y, cam.z)) + ConfigManager.instance().yOffset;
+        cloudHeight = level.environmentAttributes().getValue(EnvironmentAttributes.CLOUD_HEIGHT, new Vec3(cam.x, cam.y, cam.z)) + ConfigManager.preset().yOffset;
         return prepare(viewMat, projMat, cloudTicks, clientTicks, tickDelta, cam, frustum, fogData);
     }
 
@@ -115,10 +120,6 @@ public abstract class CloudRenderer implements AutoCloseable {
         return worldSeed;
     }
 
-    public float getCloudHeight() {
-        return cloudHeight;
-    }
-
     public void setLevel(ClientLevel level) {
         this.level = level;
         // Biome seeds are no longer exposed on the client since 26.4. Use a random
@@ -127,9 +128,7 @@ public abstract class CloudRenderer implements AutoCloseable {
     }
 
     public void updateGenerator(Vector3d cam, long cloudTicks, long clientTicks, float tickDelta) {
-        float cloudiness = CloudinessProvider.getCloudiness(level, tickDelta);
-
-        generator.update(cam, cloudTicks, clientTicks, tickDelta, ConfigManager.instance(), cloudiness);
+        generator.update(cam, cloudTicks, clientTicks, tickDelta, ConfigManager.preset());
         if (generator.canSwap()) {
             getProfiler().popPush("swap");
             generator.swap();

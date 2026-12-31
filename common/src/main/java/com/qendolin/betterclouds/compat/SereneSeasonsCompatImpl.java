@@ -37,7 +37,7 @@ public class SereneSeasonsCompatImpl extends SereneSeasonsCompat {
     private float getSeasonCloudiness(Object season) {
         String key = seasonName(season).toLowerCase(Locale.ROOT);
         return SUB_SEASON_CLOUDINESS_LOOKUP.getOrDefault(key, config -> 1.0f)
-                .apply(ConfigManager.instance().sereneSeasonsConfig);
+                .apply(ConfigManager.preset().sereneSeasonsConfig);
     }
 
     private int getSubSeasonTicks(Object state) throws InvocationTargetException, IllegalAccessException {
@@ -75,7 +75,7 @@ public class SereneSeasonsCompatImpl extends SereneSeasonsCompat {
             if (API.getDayDuration != null) {
                 dayDuration = (int) API.getDayDuration.invoke(state);
             }
-            int transitionTicks = (int) (ConfigManager.instance().sereneSeasonsConfig.transitionDays * dayDuration);
+            int transitionTicks = (int) (ConfigManager.preset().sereneSeasonsConfig.transitionDays * dayDuration);
             transitionTicks = Math.min(transitionTicks, seasonDuration);
 
             if (transitionTicks <= 0) {

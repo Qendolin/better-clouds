@@ -17,8 +17,7 @@ layout (std140) uniform CloudVertexData {
     float uCameraX, uCameraZ;
     float uBlockDistance, uCloudHeightRange, uScaleFalloffMin;
     float uWindEffectFactor, uWindSpeedFactor;
-    float uFogDensityFactor, uFogRangeFactor, uFogStart, uFogEnd;
-    float worldCurvatureSize;
+    float uOpacityFalloff, worldCurvatureSize;
 };
 
 invariant gl_Position;
@@ -40,7 +39,7 @@ float calcFogFade(float distance) {
     #else
     float nearFade = 1;
     #endif
-    float farFade = clamp(1 / pow(e, ((distance - uFogStart) / (uFogEnd - uFogStart)) * uFogDensityFactor), 0, 1);
+    float farFade = clamp(1.0 - pow(distance / uBlockDistance, uOpacityFalloff), 0, 1);
     return nearFade * nearFade * farFade * farFade;
 }
 
