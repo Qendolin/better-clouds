@@ -5,6 +5,9 @@ import com.qendolin.betterclouds.config.preset.CloudPreset;
 // generated from scripts/generate-config-code.py    
 public class ConfigTransition {
     public static void approach(CloudPreset current, CloudPreset target, int transitionTime) {
+        current.title = target.title;
+        current.description = target.description;
+        current.editable = target.editable;
         current.sereneSeasonsConfig = target.sereneSeasonsConfig;
         current.randomPlacement = CloudPreset.approachFloat(current.randomPlacement, target.randomPlacement, transitionTime);
         current.cloudiness = CloudPreset.approachFloat(current.cloudiness, target.cloudiness, transitionTime);
@@ -27,12 +30,14 @@ public class ConfigTransition {
         current.chunkSize = CloudPreset.approachInt(current.chunkSize, target.chunkSize, transitionTime);
         current.samplingScale = CloudPreset.approachFloat(current.samplingScale, target.samplingScale, transitionTime);
         current.scaleFalloffMin = CloudPreset.approachFloat(current.scaleFalloffMin, target.scaleFalloffMin, transitionTime);
+        current.timeSource = target.timeSource;
         current.usePersistentBuffers = target.usePersistentBuffers;
         current.useFrustumCulling = target.useFrustumCulling;
         current.useSamplerCaching = target.useSamplerCaching;
         current.irisSupport = target.irisSupport;
         current.cloudOverride = target.cloudOverride;
         current.depthTest = target.depthTest;
+        current.enabledDimensions = target.enabledDimensions;
         current.cloudsDisabledMessageEnabled = target.cloudsDisabledMessageEnabled;
         current.upscaleResolutionFactor = CloudPreset.approachFloat(current.upscaleResolutionFactor, target.upscaleResolutionFactor, transitionTime);
         current.gamma = CloudPreset.approachFloat(current.gamma, target.gamma, transitionTime);
@@ -54,5 +59,6 @@ public class ConfigTransition {
         current.bottomColorBlue = CloudPreset.approachFloat(current.bottomColorBlue, target.bottomColorBlue, transitionTime);
         current.colorTransitionEnd = CloudPreset.approachFloat(current.colorTransitionEnd, target.colorTransitionEnd, transitionTime);
         current.worldCurvatureSize = CloudPreset.approachInt(current.worldCurvatureSize, target.worldCurvatureSize, transitionTime);
+        current.noiseOctaves = target.noiseOctaves;
     }
 }
