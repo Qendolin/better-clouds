@@ -2,6 +2,7 @@ package com.qendolin.betterclouds.config.preset;
 
 import com.google.gson.*;
 import com.qendolin.betterclouds.config.ConfigV2;
+import net.minecraft.resources.ResourceKey;
 
 import java.lang.reflect.Type;
 
@@ -9,6 +10,7 @@ public final class CloudPresetSerializer implements JsonSerializer<CloudPreset> 
     public static final CloudPresetSerializer INSTANCE = new CloudPresetSerializer();
     private static final Gson DELEGATE = new GsonBuilder()
             .setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
+            .registerTypeAdapter(ResourceKey.class, ConfigV2.REGISTRY_KEY_SERIALIZER)
             .create();
 
     private CloudPresetSerializer() {
