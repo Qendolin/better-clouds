@@ -3,6 +3,7 @@ package com.qendolin.betterclouds.config.migration;
 import com.qendolin.betterclouds.config.ConfigManager;
 import com.qendolin.betterclouds.config.ConfigV2;
 import com.qendolin.betterclouds.config.preset.CloudPreset;
+import com.qendolin.betterclouds.config.preset.PresetLoader;
 import com.qendolin.betterclouds.config.preset.old.ShaderPresetConfig;
 
 import java.util.ArrayList;
@@ -13,7 +14,7 @@ public class MigrationsV2 {
     private static final List<Consumer<ConfigV2>> MIGRATIONS = new ArrayList<>();
 
     static {
-        MIGRATIONS.add(ConfigV2::loadDefaultPresets);
+        MIGRATIONS.add(config -> PresetLoader.CLOUD.runOnPresetsLoaded(config::loadDefaultPresets));
     }
 
     public static void migrate(ConfigV2 config) {
