@@ -449,7 +449,7 @@ public class Blaze3DRenderer extends CloudRenderer {
         if (generator.points().isEmpty()) return;
 
         CloudPreset preset = ConfigManager.preset();
-        int chunkPointCount = (int) (generator.getMaxChunkCount() * preset.chunkSize * preset.chunkSize * (1 + preset.bottomSparsity));
+        int estimatedMaxPointCount = (int) (generator.getMaxChunkCount() * preset.chunkSize * preset.chunkSize * (1 + preset.bottomSparsity));
         worldCloudPosBuffer.write(
                 b -> {
                     for (ChunkedGenerator.Point p : generator.points()) {
@@ -458,7 +458,7 @@ public class Blaze3DRenderer extends CloudRenderer {
                         b.putFloat(p.z());
                     }
                 },
-                Math.max(generator.points().size(), chunkPointCount) * 3 * Float.BYTES
+                Math.max(generator.points().size(), estimatedMaxPointCount) * 3 * Float.BYTES
         );
     }
 

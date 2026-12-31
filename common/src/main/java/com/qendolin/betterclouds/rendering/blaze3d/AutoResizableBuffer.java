@@ -48,7 +48,10 @@ public class AutoResizableBuffer implements AutoCloseable {
 
     @Override
     public void close() {
-        if (gpuBuffer != null)
+        if (gpuBuffer != null) {
             gpuBuffer.close();
+            gpuBuffer = null;
+            lastCapacity = 0;
+        }
     }
 }
