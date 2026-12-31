@@ -108,8 +108,8 @@ public class ConfigV2 {
         conditionalPresets = rebuilt;
     }
 
-    public CloudPreset firstPreset() {
-        return savedPresets.getFirst();
+    public CloudPreset lastPreset() {
+        return savedPresets.getLast();
     }
 
     public <T extends AbstractPresetConfig> void loadDefaultPreset(

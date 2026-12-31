@@ -1,6 +1,5 @@
 package com.qendolin.betterclouds.config.gui;
 
-import com.qendolin.betterclouds.config.ActiveConfig;
 import com.qendolin.betterclouds.config.ConfigV2;
 import com.qendolin.betterclouds.config.preset.CloudPreset;
 import com.qendolin.betterclouds.mixin.duck.ListOptionDuck;
@@ -36,7 +35,7 @@ public class GenerationGUI {
                 .build();
         ListOption<String> noiseBuilder = ConfigGUI.<String>presetListOption("noise.builder")
                 .binding(
-                        defaults.firstPreset().octavesToStringList(),
+                        defaults.lastPreset().octavesToStringList(),
                         () -> config.selectedCloudPreset().octavesToStringList(),
                         l -> configInvalidLabel.requestSet(Component.translatable(
                                 config.selectedCloudPreset().octavesFromStringList(l) ? "betterclouds.config.entry.noiseOctaves.label.valid" :
@@ -59,43 +58,43 @@ public class GenerationGUI {
                         .name(groupLabel("generation.visual"))
                         .options(List.of(
                                 presetOption(float.class, "randomPlacement")
-                                        .binding(defaults.firstPreset().randomPlacement, () -> config.selectedCloudPreset().randomPlacement, val -> config.selectedCloudPreset().randomPlacement = val)
+                                        .binding(defaults.lastPreset().randomPlacement, () -> config.selectedCloudPreset().randomPlacement, val -> config.selectedCloudPreset().randomPlacement = val)
                                         .customController(opt -> new FloatSliderController(opt, 0, 1, 0.01f, ConfigGUI::formatAsPercent))
                                         .build(),
                                 presetOption(float.class, "cloudiness")
-                                        .binding(defaults.firstPreset().cloudiness, () -> config.selectedCloudPreset().cloudiness, val -> config.selectedCloudPreset().cloudiness = val)
+                                        .binding(defaults.lastPreset().cloudiness, () -> config.selectedCloudPreset().cloudiness, val -> config.selectedCloudPreset().cloudiness = val)
                                         .customController(opt -> new FloatSliderController(opt, 0, 1, 0.01f, ConfigGUI::formatAsPercent))
                                         .build(),
                                 presetOption(float.class, "fuzziness")
-                                        .binding(defaults.firstPreset().fuzziness, () -> config.selectedCloudPreset().fuzziness, val -> config.selectedCloudPreset().fuzziness = val)
+                                        .binding(defaults.lastPreset().fuzziness, () -> config.selectedCloudPreset().fuzziness, val -> config.selectedCloudPreset().fuzziness = val)
                                         .customController(opt -> new FloatSliderController(opt, 0, 1, 0.01f, ConfigGUI::formatAsPercent))
                                         .build(),
                                 presetOption(float.class, "sparsity")
-                                        .binding(defaults.firstPreset().sparsity, () -> config.selectedCloudPreset().sparsity, val -> config.selectedCloudPreset().sparsity = val)
+                                        .binding(defaults.lastPreset().sparsity, () -> config.selectedCloudPreset().sparsity, val -> config.selectedCloudPreset().sparsity = val)
                                         .customController(opt -> new FloatSliderController(opt, 0, 1, 0.01f, ConfigGUI::formatAsPercent))
                                         .build(),
                                 presetOption(float.class, "yRange")
-                                        .binding(defaults.firstPreset().yRange, () -> config.selectedCloudPreset().yRange, val -> config.selectedCloudPreset().yRange = val)
+                                        .binding(defaults.lastPreset().yRange, () -> config.selectedCloudPreset().yRange, val -> config.selectedCloudPreset().yRange = val)
                                         .customController(opt -> new FloatSliderController(opt, 0, 265, 1))
                                         .build(),
                                 presetOption(float.class, "yOffset")
-                                        .binding(defaults.firstPreset().yOffset, () -> config.selectedCloudPreset().yOffset, val -> config.selectedCloudPreset().yOffset = val)
+                                        .binding(defaults.lastPreset().yOffset, () -> config.selectedCloudPreset().yOffset, val -> config.selectedCloudPreset().yOffset = val)
                                         .customController(opt -> new FloatSliderController(opt, -384, 256, 8))
                                         .build(),
                                 presetOption(ConfigV2.TimeSource.class, "timeSource")
-                                        .binding(defaults.firstPreset().timeSource, () -> config.selectedCloudPreset().timeSource, val -> config.selectedCloudPreset().timeSource = val)
+                                        .binding(defaults.lastPreset().timeSource, () -> config.selectedCloudPreset().timeSource, val -> config.selectedCloudPreset().timeSource = val)
                                         .customController(opt -> new EnumController<>(opt, ConfigV2.TimeSource.class))
                                         .build(),
                                 presetOption(float.class, "bottomSparsity")
-                                        .binding(defaults.firstPreset().bottomSparsity, () -> config.selectedCloudPreset().bottomSparsity, val -> config.selectedCloudPreset().bottomSparsity = val)
+                                        .binding(defaults.lastPreset().bottomSparsity, () -> config.selectedCloudPreset().bottomSparsity, val -> config.selectedCloudPreset().bottomSparsity = val)
                                         .customController(opt -> new FloatSliderController(opt, 0f, 1f, 0.01f, ConfigGUI::formatAsPercent))
                                         .build(),
                                 presetOption(float.class, "spacing")
-                                        .binding(defaults.firstPreset().spacing, () -> config.selectedCloudPreset().spacing, val -> config.selectedCloudPreset().spacing = val)
+                                        .binding(defaults.lastPreset().spacing, () -> config.selectedCloudPreset().spacing, val -> config.selectedCloudPreset().spacing = val)
                                         .customController(opt -> new FloatSliderController(opt, 2, 64, 0.25f))
                                         .build(),
                                 presetOption(float.class, "samplingScale")
-                                        .binding(defaults.firstPreset().samplingScale, () -> config.selectedCloudPreset().samplingScale, val -> config.selectedCloudPreset().samplingScale = val)
+                                        .binding(defaults.lastPreset().samplingScale, () -> config.selectedCloudPreset().samplingScale, val -> config.selectedCloudPreset().samplingScale = val)
                                         .customController(opt -> new FloatSliderController(opt, 0.25f, 4, 0.01f, ConfigGUI::formatAsTimes))
                                         .build()
                         ))
@@ -110,7 +109,7 @@ public class GenerationGUI {
                                         .customController(opt -> new IntegerSliderController(opt, 1, Math.max(defaultDistance, 128), 1, ConfigGUI::formatAsChunks))
                                         .build(),
                                 presetOption(int.class, "chunkSize")
-                                        .binding(defaults.firstPreset().chunkSize, () -> config.selectedCloudPreset().chunkSize, val -> config.selectedCloudPreset().chunkSize = val)
+                                        .binding(defaults.lastPreset().chunkSize, () -> config.selectedCloudPreset().chunkSize, val -> config.selectedCloudPreset().chunkSize = val)
                                         .customController(opt -> new IntegerSliderController(opt, 16, 128, 8))
                                         .build()
                         ))
