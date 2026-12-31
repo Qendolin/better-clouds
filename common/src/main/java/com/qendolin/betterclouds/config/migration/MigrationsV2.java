@@ -71,6 +71,7 @@ public class MigrationsV2 {
                 .enabledDimensions(configV1.enabledDimensions)
                 .cloudsDisabledMessageEnabled(configV1.cloudsDisabledMessageEnabled)
                 .upscaleResolutionFactor(sp.upscaleResolutionFactor)
+                .timeSource(configV1.timeSource)
                 .gamma(sp.gamma)
                 .sunPathAngle(sp.sunPathAngle)
                 .sunriseStartTime(sp.sunriseStartTime)
